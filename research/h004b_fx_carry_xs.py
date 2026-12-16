@@ -58,9 +58,12 @@ def usable_rates(days):
     return pd.DataFrame({c: fred.usable_daily(fred.short_rate(cc)[0], days) for c, cc in RATE_CC.items()})
 
 
-def weights(rates, rets, k=2, target_vol=0.10, max_gross=4.0, look=60):
+def weights(rates, rets, k=2, target_vol=0.10, max_gross=4.0, look=60, long_look=None):
+    """long_look (H004c): size on max(look-day, long_look-day) vol, for legs and for the book."""
     ccys = list(rets.columns)
     vol = rets.rolling(look, min_periods=look).std() * np.sqrt(PPY)
+    if long_look:
+        vol = np.maximum(vol, rets.rolling(long_look, min_periods=long_look).std() * np.sqrt(PPY))
     W = pd.DataFrame(0.0, index=rets.index, columns=ccys)
     for t in rets.index:
         rt = rates.loc[t].dropna()
@@ -76,11 +79,16 @@ def weights(rates, rets, k=2, target_vol=0.10, max_gross=4.0, look=60):
                 w[names] = side * iv / iv.sum() * 0.5          # each side = 0.5 gross notional
         if not hi or not lo:
             continue
-        win = rets.loc[:t].iloc[-look:]
-        if len(win) < look:
+        pv = 0.0
+        for L in (look, long_look) if long_look else (look,):
+            win = rets.loc[:t].iloc[-L:]
+            if len(win) < L:
+                pv = np.nan
+                break
+            cov = win[ccys].fillna(0).cov().values * PPY
+            pv = max(pv, float(np.sqrt(w.values @ cov @ w.values)))
+        if not np.isfinite(pv):
             continue
-        cov = win[ccys].fillna(0).cov().values * PPY
-        pv = float(np.sqrt(w.values @ cov @ w.values))
         if pv > 0:
             w *= min(target_vol / pv, max_gross / w.abs().sum())
         W.loc[t] = w

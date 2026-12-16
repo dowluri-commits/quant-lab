@@ -153,6 +153,20 @@ H001 long-only on the fixed engine (Sharpe 1.06, MaxDD −17%). Pass bar per che
 - **Change (one, fixed in advance):** size on max(60-day vol, 250-day vol) and cap gross at 2×. Everything else as H004b.
 - **Evidence status:** designed after seeing H004b's drawdown, so no backtest can confirm it; the bar is pre-holdout Sharpe ≥ 0.4 and MaxDD ≥ −20%, then paper trading is the out-of-sample test. Trial count 4 for the H004 family.
 
+- **Run addendum (2026-12-16, before running):** "size on max(60, 250-day vol)" applies twice: the inverse-vol leg weights and the book's 10% vol scaling (book vol = max of the 60-day and 250-day covariance estimates). Gross cap 2×. Deciding: 0.5% markup. Pass = Sharpe before 2025-07-01 ≥ 0.4 AND MaxDD ≥ −20% (whole sample). Holdout reported; it is not clean for H004c.
+
+- **Result (2026-12-16): FAIL.** Sharpe before the holdout 0.33 (bar 0.40), MaxDD −18.7% (passes), holdout +8%, full-sample Sharpe 0.40. Gross going into COVID fell from 2.72× to 2.00×, which barely changed the drawdown: the crash was faster than any vol estimate. Same-window H004b scores 0.36 before the holdout, so H004b's 0.42 leaned on its extra 2019 months. **H004 family closed** (4 trials): FX carry here is a real but thin premium (Sharpe ~0.3–0.5) whose crash risk can't be sized away.
+
+## X001: Stress correlation, crypto funding carry (H002) vs dollar-neutral FX carry (registered 2026-12-16, before running)
+- **Question:** do the two carry streams lose together in crises? If they do, combining them diversifies less than their normal-times correlation suggests.
+- **Series:** H002 at the paper spec (1.5× short leg, isolated margin, daily top-up, mark-price liquidations), daily returns; FX carry = H004c if it passes, else H004b (deciding variant). Crypto weekend returns are summed into the following Monday; both on weekdays labelled by close.
+- **Measures:** correlation of daily and weekly (Fri) returns over the overlap; correlation on days when either stream is in its worst 10%; each stream's return and their 50/50 risk-parity combination in fixed stress windows: COVID 2020-02-20..2020-04-03, crypto crash 2021-05-10..2021-06-30, Terra 2022-05-05..2022-06-30, FTX 2022-11-01..2022-11-30, yen-carry unwind 2024-07-25..2024-08-09, tariff shock 2025-04-01..2025-04-30, crypto liquidation cascade 2025-10-09..2025-10-17.
+- **Read-out (decided in advance):** "diversifying" if weekly correlation < 0.3 AND the tail correlation < 0.3 AND in no more than 2 of the 7 windows do both lose more than 1% each.
+
+- **Result (2026-12-16): DIVERSIFYING by the pre-set rule, with one big gap.** Overlap 2020-08-03..2026-11-30 (H002's point-in-time universe needs 200 days of history, so **COVID is not covered**; 6 of the 7 windows ran). Correlation daily +0.00, weekly +0.00, tail −0.13; no window where both lost >1%.
+- Why: crypto funding carry is flat on 42% of days and was flat (0.0%) through Terra, FTX and the 2025 tariff shock, because funding goes negative in crashes and the strategy exits. FX carry lost 1.8–4.7% in those windows. The "diversification" is mostly crypto carry sitting in cash when FX carry is hurting.
+- 50/50 risk parity (inverse 250-day vol): Sharpe 2.44, CAGR 4.9%, vol 1.9%, MaxDD −1.7%. By risk weights this is ~85–90% crypto carry; the FX sleeve contributes the years crypto funding was dead (2022–25).
+
 ## H005: London-open breakout, GBPUSD/EURUSD (open)
 - **Mechanism:** liquidity arriving at 07:00–08:00 UTC resolves the Asia range directionally.
 - **Needs:** 1m bid/ask data; test entry on the Asia-range break with ATR stops; costs from real spread at 07:00 UTC.

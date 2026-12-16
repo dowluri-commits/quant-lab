@@ -87,6 +87,18 @@ def events(held: pd.DataFrame, hi: pd.DataFrame, cl: pd.DataFrame, lev: float, p
     return cost, ev
 
 
+def paper_spec_returns(lev: float = 1.5) -> pd.Series:
+    """Daily returns of the paper-trading spec: mark-price liquidations, isolated margin, daily top-up."""
+    res, ever, index = build_book()
+    held = res.weights.shift(1).fillna(0) > 0
+    start = res.weights.abs().sum(axis=1).gt(0).idxmax()
+    hi, cl = ohlc("mark", ever, index)
+    cost, _ = events(held, hi, cl, lev, "topup")
+    scale = (1 / (1 + 1 / lev)) / BASE_NOTIONAL
+    w = res.weights.shift(1).fillna(0) * scale
+    return (res.returns * scale - (w * cost).sum(axis=1))[start:]
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     res, ever, index = build_book()
