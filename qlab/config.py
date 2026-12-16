@@ -21,5 +21,8 @@ FX_UNIVERSE = {
     "USDCAD": 1e5, "USDCHF": 1e5, "NZDUSD": 1e5, "XAUUSD": 1e3,
 }
 
+# Metals beyond gold (H007). Dukascopy: XAG is spot; XPT/XPD are commodity CFDs ("CMD").
+METALS = {"XAGUSD": 1e3, "XPTCMDUSD": 1e3, "XPDCMDUSD": 1e3}
+
 CRYPTO_START = "2020-01"   # perps for most alts are liquid from ~2020
 FX_START = "2019-01-01"

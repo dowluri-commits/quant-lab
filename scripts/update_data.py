@@ -4,6 +4,7 @@
     python scripts/update_data.py crypto --interval 1m --symbols BTCUSDT ETHUSDT
     python scripts/update_data.py fx                 # 1h bid/ask, all FX_UNIVERSE (monthly files)
     python scripts/update_data.py fx --interval 1m --symbols EURUSD --start 2024-01-01
+    python scripts/update_data.py fx --interval 1d --symbols XAGUSD XPTCMDUSD XPDCMDUSD   # yearly day files: fast
 """
 from __future__ import annotations
 
@@ -31,7 +32,7 @@ def main() -> None:
                               a.start or config.CRYPTO_START)
     if a.what in ("fx", "all"):
         print("fx (dukascopy)")
-        fx_freq = a.interval if a.interval in ("1h", "1m") else "1h"
+        fx_freq = a.interval if a.interval in ("1h", "1m", "1d") else "1h"
         dukascopy.update(a.symbols or list(config.FX_UNIVERSE), a.start or config.FX_START, fx_freq)
 
 

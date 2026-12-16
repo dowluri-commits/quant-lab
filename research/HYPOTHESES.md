@@ -104,10 +104,13 @@ H001 long-only on the fixed engine (Sharpe 1.06, MaxDD −17%). Pass bar per che
   - **Also reported (not deciding):** costs ×2; per-instrument contribution; holdout.
   - **Pass bar:** Sharpe ≥ 0.3 after the 1% swap proxy AND holdout return ≥ 0. A pass only earns H003 a proper swap-modelled re-test (policy-rate data), not paper trading.
 
-## H007: Gold / precious-metals trend (open, registered 2026-12-16, not yet run)
+## H007: Gold / precious-metals trend (registered 2026-12-16) — REJECTED 2026-12-16
+- **Result:** basket Sharpe −0.04 after the 1% swap proxy; only silver positive alone (+0.24; Pt −0.39, Pd −0.16). Holdout +19% came from the 2025 metals mania alone. See `notes/2026-12-16-h007-metals-trend.md`.
 - **Mechanism:** gold trends on slow real-rate and central-bank reserve flows, unlike G10 FX, which mean-reverts within ranges.
 - **Contamination:** the idea came from H003's per-instrument split. Gold's own history is already seen (solo Sharpe +0.80). The test must use **unseen** instruments: XAGUSD, XPTUSD, XPDUSD (Dukascopy), same rules as H003, 1% swap proxy.
 - **Success:** the metals ex-gold basket has Sharpe ≥ 0.3 after swap, and ≥ 2 of 3 metals positive on their own. Then paper.
+- **Run addendum (registered 2026-12-16, before download):** Dukascopy names are XAGUSD (spot silver), **XPTCMDUSD and XPDCMDUSD** (commodity CFDs on platinum and palladium; XPTUSD/XPDUSD do not exist). Price ÷ 1000. Same H003 machinery: last hourly mid at or before 21:00 UTC, 10/20/40/80/160 ensemble, 10% vol per instrument ÷ N, gross cap 4×, cost = half measured spread + 0.5 bps, **1%/yr swap proxy deciding**. Data check before the backtest: flag any single-day move > 15% (possible futures-roll artefact); if found, report it and treat as a data question, not a result. Holdout (≥ 2025-07) is reported, but there is no separate holdout bar beyond the success criteria above. Trial count: 1.
+- **Data deviation (registered before download):** Dukascopy hourly downloads were too slow (~30 s/file, ~5 h). Daily bars instead: yearly day-candle files for 2019–2025, plus 2026 monthly hourly files aggregated to the same days. **Daily close = 00:00 UTC (end of the UTC day), not 21:00 UTC as in H003.** Zero-volume (weekend/holiday) days are dropped. Cost = half the median end-of-day bid/ask spread + 0.5 bps (midnight spreads are wider than intraday, which makes it conservative). Everything else unchanged.
 
 ## H004: FX carry with trend filter (open)
 - **Mechanism:** interest-rate differential risk premium; the trend filter avoids carry crashes (e.g. JPY unwinds).

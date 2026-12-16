@@ -24,7 +24,9 @@ import numpy as np
 import pandas as pd
 import requests
 
-from qlab.config import DATA_DIR, FX_UNIVERSE, RAW_DIR
+from qlab.config import DATA_DIR, FX_UNIVERSE, METALS, RAW_DIR
+
+DIVISOR = {**FX_UNIVERSE, **METALS}
 
 BASE = "https://datafeed.dukascopy.com/datafeed"
 _session = requests.Session()
@@ -76,7 +78,7 @@ def _fetch_day(symbol: str, day: date, side: str) -> bytes:
 
 def download(symbol: str, start: str, end: date | None = None, workers: int = 3) -> pd.DataFrame:
     """1-minute bid/ask candles. Columns: bid_*, ask_*, mid_close, spread (price units)."""
-    divisor = FX_UNIVERSE[symbol]
+    divisor = DIVISOR[symbol]
     end = end or date.today() - timedelta(days=1)
     days = [d.date() for d in pd.date_range(start, end, freq="D") if d.weekday() != 5]  # Sat: market shut
 
@@ -131,7 +133,7 @@ def _fetch_month(symbol: str, month: pd.Period, side: str) -> bytes:
 
 def download_hourly(symbol: str, start: str, workers: int = 1) -> pd.DataFrame:
     """1-hour bid/ask candles from monthly files (~30x fewer requests than 1m). Indexed by open time."""
-    divisor = FX_UNIVERSE[symbol]
+    divisor = DIVISOR[symbol]
     # Monthly files are only published once the month is complete.
     months = list(pd.period_range(pd.Period(start, "M"), pd.Period(date.today(), "M") - 1, freq="M"))
 
@@ -155,10 +157,81 @@ def download_hourly(symbol: str, start: str, workers: int = 1) -> pd.DataFrame:
     return df
 
 
+def _fetch_year(symbol: str, year: int, side: str) -> bytes:
+    dest = RAW_DIR / "dukascopy_d1" / symbol / f"{year}_{side}.bi5"
+    if dest.exists():
+        return dest.read_bytes()
+    url = f"{BASE}/{symbol}/{year}/{side}_candles_day_1.bi5"
+    delay = 5.0
+    for _ in range(8):
+        try:
+            r = _session.get(url, timeout=60)
+        except requests.RequestException:
+            time.sleep(delay)
+            delay = min(delay * 2, 60)
+            continue
+        if r.status_code == 429 or r.status_code >= 500:
+            time.sleep(delay)
+            delay = min(delay * 2, 60)
+            continue
+        if r.status_code == 404:
+            return b""
+        r.raise_for_status()
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(r.content)
+        time.sleep(PAUSE_S)
+        return r.content
+    print(f"    WARNING: gave up on {symbol} {year} {side} (daily); leaving a gap")
+    return b""
+
+
+def download_daily(symbol: str, start_year: int) -> pd.DataFrame:
+    """Daily bid/ask candles on UTC days (index = day start, 00:00 UTC).
+
+    Complete years come from one yearly day-candle file per side (published after year end);
+    the running year is rebuilt from monthly hourly files.
+    """
+    divisor = DIVISOR[symbol]
+    this_year = date.today().year
+    frames = []
+    for y in range(start_year, this_year):
+        b = parse_candles(_fetch_year(symbol, y, "BID"), date(y, 1, 1), divisor)
+        a = parse_candles(_fetch_year(symbol, y, "ASK"), date(y, 1, 1), divisor)
+        if not b.empty and not a.empty:
+            frames.append(b.add_prefix("bid_").join(a.add_prefix("ask_"), how="inner"))
+    months = pd.period_range(pd.Period(f"{this_year}-01", "M"), pd.Period(date.today(), "M") - 1, freq="M")
+    hourly = []
+    for m in months:
+        b = parse_candles(_fetch_month(symbol, m, "BID"), m.start_time.date(), divisor)
+        a = parse_candles(_fetch_month(symbol, m, "ASK"), m.start_time.date(), divisor)
+        if not b.empty and not a.empty:
+            hourly.append(b.add_prefix("bid_").join(a.add_prefix("ask_"), how="inner"))
+    if hourly:
+        h = pd.concat(hourly)
+        h = h[(h.bid_volume > 0) | (h.ask_volume > 0)]
+        g = h.resample("1D")
+        d = pd.DataFrame({f"{sd}_{f}": getattr(g[f"{sd}_{f}"], agg)()
+                          for sd in ("bid", "ask")
+                          for f, agg in (("open", "first"), ("high", "max"), ("low", "min"),
+                                         ("close", "last"), ("volume", "sum"))})
+        frames.append(d)
+    if not frames:
+        return pd.DataFrame()
+    df = pd.concat(frames).sort_index()
+    df = df[(df.bid_volume > 0) | (df.ask_volume > 0)].dropna(subset=["bid_close", "ask_close"])
+    df["mid_close"] = (df.bid_close + df.ask_close) / 2
+    df["spread"] = df.ask_close - df.bid_close
+    df.index.name = "ts"
+    return df[~df.index.duplicated(keep="last")]
+
+
 def update(symbols: list[str], start: str, freq: str = "1h") -> None:
     for s in symbols:
         t0 = time.time()
-        df = download_hourly(s, start) if freq == "1h" else download(s, start)
+        if freq == "1d":
+            df = download_daily(s, pd.Timestamp(start).year)
+        else:
+            df = download_hourly(s, start) if freq == "1h" else download(s, start)
         if df.empty:
             print(f"  {s}: no data")
             continue
