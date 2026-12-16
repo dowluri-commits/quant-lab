@@ -19,7 +19,8 @@
 - [x] H003 FX + gold trend: rejected (Sharpe −0.30 after swap proxy; only gold positive) (2026-12-16)
 - [x] H007 metals trend on unseen metals: rejected (basket Sharpe −0.04; only silver positive) (2026-12-16)
 - [x] FX rates from FRED (`qlab/data/fred.py`) and FX carry (H004): pure carry passes marginally, but is a long-USD bet; carry + trend fails
-- [ ] Dollar-neutral FX carry (H004b), ideally after adding NZD, NOK, SEK, MXN, ZAR
+- [x] Added NZD, NOK, SEK, MXN, ZAR (daily); dollar-neutral FX carry (H004b): fails MaxDD by 0.1 pp (COVID), otherwise passes
+- [ ] H004c: same with crash-aware sizing (max of 60/250-day vol, 2x gross cap)
 - [ ] Intraday FX: London-open breakout (H005) on 1m data, needs `fx --interval 1m` downloads on a faster connection
 - [ ] Walk-forward harness: rolling re-fit, parameter-stability heatmaps
 - [ ] Portfolio layer: combine strategies by risk budget; correlation monitoring

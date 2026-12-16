@@ -128,10 +128,30 @@ H001 long-only on the fixed engine (Sharpe 1.06, MaxDD −17%). Pass bar per che
 - **Caveats found after the run (not used to change the verdict):** A is net long USD on 100% of days and has 0.90 correlation to an equal-weight long-USD basket, so in this sample it is mostly a dollar bet from one Fed hiking cycle. Sensitivity: markup 1% → 0.32, costs ×2 → 0.38, 3-month rate lag → 0.32, carry threshold 0/0.5/1% → 0.47/0.39/0.33. Not robust enough to paper trade as-is; the real test of carry is H004b.
 - **Bug fixed before the reported run:** monthly rates (tz-naive) unioned with UTC days misordered silently, freezing every differential at its latest value. Fixed in `qlab/data/fred.py` with a test.
 
-## H004b: Dollar-neutral FX carry (registered 2026-12-16, after seeing H004; not run)
+## H004b: Dollar-neutral FX carry (registered 2026-12-16, after seeing H004)
 - **Mechanism:** same rate-differential premium, with the dollar bet removed, so the test isolates carry from USD direction.
 - **Rule:** each day rank the 7 currencies (USD, EUR, GBP, JPY, AUD, CAD, CHF) by usable 3M rate; long the top 2, short the bottom 2, equal risk (10% vol), expressed through the USD pairs so USD exposure nets to ~0. Same costs, lag and 0.5% markup as H004.
 - **Status of evidence:** designed after seeing H004's dollar beta, so the holdout is not clean for it. Bar: Sharpe ≥ 0.4 on pre-2025-07 data AND holdout ≥ 0; then paper trading is its out-of-sample test. Adding NZD (and more currencies: NOK, SEK, MXN, ZAR) via the FX downloader is the main upgrade; 7 currencies is a thin cross-section.
+
+- **Run addendum (2026-12-16, before running; data downloaded, no returns looked at):**
+  - **Universe:** 12 currencies: USD, EUR, GBP, JPY, AUD, CAD, CHF, NZD, NOK, SEK, MXN, ZAR. NZDUSD has a data gap in July 2026 (Dukascopy refused the file twice); those days are treated as missing.
+  - **Common clock:** every pair's daily close is the last mid of the UTC day (00:00 UTC label). The original 6 are rebuilt from their hourly data; the 5 new ones come from Dukascopy's daily files. Each currency's price is its USD value (XXXUSD, or 1/USDXXX).
+  - **Rates:** 3M interbank, usable from month M+2 (as H004). All 5 new countries have complete 3M series through 2026-11.
+  - **Book:** rank the 12 by usable rate. Long the top 2, short the bottom 2. Non-USD legs sized by inverse 60-day vol, then each side rescaled to equal gross notional, so net USD exposure is 0. If USD lands in the top or bottom 2, its leg is simply absent. Whole book scaled to 10% vol using the trailing 60-day covariance; gross cap 4×; 0.5% no-trade band.
+  - **P&L:** currency return + (r_ccy − r_USD)/260 per weekday − costs (median half-spread at the daily close + 0.5 bps) − 0.5%/yr markup on gross (deciding).
+  - **Trial count:** 3 for the H004 family (A, B, this). DSR with n = 3.
+  - **Pass:** Sharpe ≥ 0.4 on data before 2025-07-01 AND holdout ≥ 0 AND MaxDD ≥ −20%.
+  - **Reported, not deciding:** markup 1%, costs ×2, top/bottom 3, correlation to the long-USD basket and to H004-A.
+
+- **Result (2026-12-16): FAIL on MaxDD by 0.1 pp.** Sharpe before the holdout 0.42 (bar 0.40), DSR 0.32 (n = 3), holdout +17.6%, MaxDD −20.1% (bar −20%). Full-sample Sharpe 0.54, CAGR +5%, vol 11%.
+- The drawdown is COVID: peak 2020-02-20, trough 2020-04-04, recovered 2022-04-09. The book ran 2.7× gross into the crash because 60-day vol was low; the next-worst drawdown (2025-04, tariff shock) was −16.8%.
+- Earned almost entirely from carry (+57% gross) with price −2%: long MXN + ZAR, short CHF + JPY (and EUR in 2019–22) nearly the whole time. Net USD exposure 0.002, correlation −0.23 to the long-USD basket and +0.06 to H004-A. So it is a different return stream, but a near-fixed EM-vs-funders position: risk-on beta, not a rotating cross-section.
+- Sensitivity (not deciding): markup 1% → pre-holdout 0.33; costs ×2 → 0.40; top/bottom 3 → 0.17.
+
+## H004c: Dollar-neutral FX carry with crash-aware sizing (registered 2026-12-16, after seeing H004b; not run)
+- **Why:** H004b failed only on the COVID drawdown, caused by sizing on a 60-day vol that was low going into the crash.
+- **Change (one, fixed in advance):** size on max(60-day vol, 250-day vol) and cap gross at 2×. Everything else as H004b.
+- **Evidence status:** designed after seeing H004b's drawdown, so no backtest can confirm it; the bar is pre-holdout Sharpe ≥ 0.4 and MaxDD ≥ −20%, then paper trading is the out-of-sample test. Trial count 4 for the H004 family.
 
 ## H005: London-open breakout, GBPUSD/EURUSD (open)
 - **Mechanism:** liquidity arriving at 07:00–08:00 UTC resolves the Asia range directionally.
