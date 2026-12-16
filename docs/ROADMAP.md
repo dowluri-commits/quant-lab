@@ -18,7 +18,8 @@
 - [ ] H001 v2: regime filter (BTC above 200d MA + breadth) to fix the long/short short-side bleed
 - [x] H003 FX + gold trend: rejected (Sharpe −0.30 after swap proxy; only gold positive) (2026-12-16)
 - [x] H007 metals trend on unseen metals: rejected (basket Sharpe −0.04; only silver positive) (2026-12-16)
-- [ ] FX swap/rollover model (policy-rate differentials), then FX carry (H004)
+- [x] FX rates from FRED (`qlab/data/fred.py`) and FX carry (H004): pure carry passes marginally, but is a long-USD bet; carry + trend fails
+- [ ] Dollar-neutral FX carry (H004b), ideally after adding NZD, NOK, SEK, MXN, ZAR
 - [ ] Intraday FX: London-open breakout (H005) on 1m data, needs `fx --interval 1m` downloads on a faster connection
 - [ ] Walk-forward harness: rolling re-fit, parameter-stability heatmaps
 - [ ] Portfolio layer: combine strategies by risk budget; correlation monitoring

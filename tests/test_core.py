@@ -93,3 +93,14 @@ def test_dukascopy_parser_ocLh_order():
     row = df.iloc[0]
     assert df.index[0] == pd.Timestamp("2024-01-02 00:01", tz="UTC")
     assert (row.open, row.high, row.low, row.close) == pytest.approx((1.1, 1.1002, 1.0999, 1.1001))
+
+
+def test_fred_usable_daily_lag_and_tz():
+    import pandas as pd
+    from qlab.data.fred import usable_daily
+    m = pd.Series([1.0, 2.0, 3.0], index=pd.to_datetime(["2024-01-01", "2024-02-01", "2024-03-01"]))
+    days = pd.date_range("2024-02-15", "2024-05-15", freq="D", tz="UTC")
+    u = usable_daily(m, days, lag_months=2)
+    assert pd.isna(u["2024-02-20"])                  # January's average not yet published
+    assert u["2024-03-01"] == 1.0 and u["2024-03-31"] == 1.0
+    assert u["2024-04-10"] == 2.0 and u["2024-05-15"] == 3.0

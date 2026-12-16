@@ -112,9 +112,26 @@ H001 long-only on the fixed engine (Sharpe 1.06, MaxDD −17%). Pass bar per che
 - **Run addendum (registered 2026-12-16, before download):** Dukascopy names are XAGUSD (spot silver), **XPTCMDUSD and XPDCMDUSD** (commodity CFDs on platinum and palladium; XPTUSD/XPDUSD do not exist). Price ÷ 1000. Same H003 machinery: last hourly mid at or before 21:00 UTC, 10/20/40/80/160 ensemble, 10% vol per instrument ÷ N, gross cap 4×, cost = half measured spread + 0.5 bps, **1%/yr swap proxy deciding**. Data check before the backtest: flag any single-day move > 15% (possible futures-roll artefact); if found, report it and treat as a data question, not a result. Holdout (≥ 2025-07) is reported, but there is no separate holdout bar beyond the success criteria above. Trial count: 1.
 - **Data deviation (registered before download):** Dukascopy hourly downloads were too slow (~30 s/file, ~5 h). Daily bars instead: yearly day-candle files for 2019–2025, plus 2026 monthly hourly files aggregated to the same days. **Daily close = 00:00 UTC (end of the UTC day), not 21:00 UTC as in H003.** Zero-volume (weekend/holiday) days are dropped. Cost = half the median end-of-day bid/ask spread + 0.5 bps (midnight spreads are wider than intraday, which makes it conservative). Everything else unchanged.
 
-## H004: FX carry with trend filter (open)
-- **Mechanism:** interest-rate differential risk premium; the trend filter avoids carry crashes (e.g. JPY unwinds).
-- **Needs:** policy-rate / swap-point history.
+## H004: FX carry, with and without a trend filter (registered 2026-12-16, before any rate data was fetched)
+- **Mechanism:** interest-rate differential risk premium (forward-rate bias); the trend filter avoids carry crashes (e.g. JPY unwinds).
+- **Rates:** FRED/OECD 3-month interbank rates, monthly (`IR3TIB01{US,EZ,GB,JP,AU,CA,CH}M156N`). Fallback if a series has no data for any month from 2025-07 on: the immediate rate `IRSTCI01{CC}M156N`, else forward-fill and flag it. **No look-ahead:** month M's average becomes usable only from the first trading day of month M+2 (OECD publication lag).
+- **Instruments:** the 6 USD pairs with data (EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF). Gold and NZD excluded.
+- **Carry per pair** (long the pair): r_base − r_quote, e.g. EURUSD = r_EZ − r_US, USDJPY = r_US − r_JP.
+- **Variant A, pure carry:** position = sign(carry) if |carry| ≥ 0.25%, else 0; each pair at 10% vol ÷ N (H003 sizing, gross cap 4×, 0.5% band).
+- **Variant B, carry + trend:** as A, but hold only when the H003 ensemble trend signal has the same sign (> 0 for longs, < 0 for shorts), scaled by |trend|; otherwise flat.
+- **P&L:** daily price return (last mid at or before 21:00 UTC) + carry accrual (position × carry ÷ 260 per weekday) − trading costs (H003 costs) − **broker swap markup 0.5%/yr on gross exposure** (deciding). 1%/yr is reported.
+- **Trial count:** 2 (A, B). DSR with n = 2.
+- **Pass (per variant):** Sharpe ≥ 0.4 after the 0.5% markup; holdout (≥ 2025-07) return ≥ 0; MaxDD ≥ −20%; no single pair > 60% of gross P&L (carry must not be one JPY bet in disguise).
+- **Known regime caveat:** rates sat near zero in 2019–21 for EUR/JPY/CHF, so most carry signal is from 2022 on. Year-by-year results are reported.
+
+- **Result (2026-12-16):** A (pure carry) **passes on the letter, marginally**: Sharpe 0.41 after 0.5% markup (bar 0.40), DSR 0.54, holdout +8.1%, MaxDD −8.9%, USDJPY 47% of positive P&L. B (carry + trend) **fails**: Sharpe 0.05, holdout −0.7%, USDJPY 69%.
+- **Caveats found after the run (not used to change the verdict):** A is net long USD on 100% of days and has 0.90 correlation to an equal-weight long-USD basket, so in this sample it is mostly a dollar bet from one Fed hiking cycle. Sensitivity: markup 1% → 0.32, costs ×2 → 0.38, 3-month rate lag → 0.32, carry threshold 0/0.5/1% → 0.47/0.39/0.33. Not robust enough to paper trade as-is; the real test of carry is H004b.
+- **Bug fixed before the reported run:** monthly rates (tz-naive) unioned with UTC days misordered silently, freezing every differential at its latest value. Fixed in `qlab/data/fred.py` with a test.
+
+## H004b: Dollar-neutral FX carry (registered 2026-12-16, after seeing H004; not run)
+- **Mechanism:** same rate-differential premium, with the dollar bet removed, so the test isolates carry from USD direction.
+- **Rule:** each day rank the 7 currencies (USD, EUR, GBP, JPY, AUD, CAD, CHF) by usable 3M rate; long the top 2, short the bottom 2, equal risk (10% vol), expressed through the USD pairs so USD exposure nets to ~0. Same costs, lag and 0.5% markup as H004.
+- **Status of evidence:** designed after seeing H004's dollar beta, so the holdout is not clean for it. Bar: Sharpe ≥ 0.4 on pre-2025-07 data AND holdout ≥ 0; then paper trading is its out-of-sample test. Adding NZD (and more currencies: NOK, SEK, MXN, ZAR) via the FX downloader is the main upgrade; 7 currencies is a thin cross-section.
 
 ## H005: London-open breakout, GBPUSD/EURUSD (open)
 - **Mechanism:** liquidity arriving at 07:00–08:00 UTC resolves the Asia range directionally.
