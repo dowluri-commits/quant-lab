@@ -2,9 +2,9 @@
 
 ## Phase 0: foundation (done 2026-12-16)
 - [x] Crypto data: 16 liquid pairs, spot + USD-M perp 1h, funding, 2020→
-- [x] FX data: 7 majors + XAUUSD, 1h bid/ask, 2019→
+- [~] FX data: 7 majors + XAUUSD, 1h bid/ask, 2019→ (downloader done; history fills incrementally, Dukascopy throttles)
 - [x] Vectorised backtester (next-bar, turnover costs, carry), cost presets, DSR
-- [x] Baselines for H001–H003 (see `research/notes/2026-12-16-baselines.md`)
+- [x] Baselines for H001–H002 (H003 pending FX data) (see `research/notes/2026-12-16-baselines.md`)
 
 ## Phase 1: research depth (next)
 - [ ] H002 v2: carry on the *excess* over the 10.95%/yr baseline funding; top-K ranking; add Bybit/OKX funding (needs data source reachable from runner)
