@@ -1,0 +1,34 @@
+# Roadmap
+
+## Phase 0: foundation (done 2026-12-16)
+- [x] Crypto data: 16 liquid pairs, spot + USD-M perp 1h, funding, 2020→
+- [x] FX data: 7 majors + XAUUSD, 1h bid/ask, 2019→
+- [x] Vectorised backtester (next-bar, turnover costs, carry), cost presets, DSR
+- [x] Baselines for H001–H003 (see `research/notes/2026-12-16-baselines.md`)
+
+## Phase 1: research depth (next)
+- [ ] H002 v2: carry on the *excess* over the 10.95%/yr baseline funding; top-K ranking; add Bybit/OKX funding (needs data source reachable from runner)
+- [ ] H001 v2: regime filter (BTC above 200d MA + breadth) to fix the long/short short-side bleed
+- [ ] H003 v2: FX swap/rollover model (policy-rate differentials), then FX carry (H004)
+- [ ] Intraday FX: London-open breakout (H005) on 1m data, needs `fx --interval 1m` downloads on a faster connection
+- [ ] Walk-forward harness: rolling re-fit, parameter-stability heatmaps
+- [ ] Portfolio layer: combine strategies by risk budget; correlation monitoring
+
+## Phase 2: paper trading
+- [ ] Runner on a small always-on VPS (a non-US region; Binance/Bybit APIs geo-block some cloud regions)
+- [ ] Crypto: Binance Futures testnet / Bybit testnet via `ccxt` sandbox mode
+- [ ] FX: OANDA practice or IBKR paper API
+- [ ] Journal every fill: expected vs. realised price → calibrates `costs.py`
+- [ ] Daily P&L reconciliation and a drift alarm (live Sharpe vs. backtest band)
+
+## Phase 3: live (small)
+- [ ] Venue selection and licensing check (DFSA/SCA for FX, VARA for crypto)
+- [ ] Start at 10–20% of the target risk, scale with realised Sharpe
+
+## Promotion gates
+
+| Gate | Requirement |
+|---|---|
+| Backtest → paper | ≥200 trades (or ≥5 yrs daily), Deflated Sharpe ≥ 0.90 with honest trial count, profitable with costs ×1.5, parameter ±20% stays profitable, works on ≥2/3 of related instruments, holdout Sharpe > 0 |
+| Paper → live | ≥3 months, realised slippage within 1.5× model, live Sharpe inside backtest 90% band, no unexplained P&L |
+| Live scale-up | 6 months live within band; max drawdown < 1.5× backtest max DD |
