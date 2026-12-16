@@ -166,3 +166,18 @@ def test_missing_close_waits_then_carries_on(tmp_path):
     assert eng.process_day(gap_day) is True                     # gives up waiting
     d = led.daily()
     assert "USDZAR" in d.detail.iloc[-1]
+
+
+def test_fresh_bot_starts_in_the_rules_stop_state(tmp_path):
+    """Crash inside the bootstrap history: a bot started right after it must begin FLAT, like the backtest."""
+    src = FakeSource(n_days=330, crash_at=200)
+    cfg = FxConfig(db_path=str(tmp_path / "w.db"), commission_bps=0.5, history_days=10_000)
+    ref_net, ref_shadow, stops = backtest_reference(src, cfg)
+    first_stop_i = [i for i, d in enumerate(src.days) if pd.Timestamp(d, tz="UTC") + pd.Timedelta("1D") == stops[0]][0]
+    boot = first_stop_i + 3                         # start the bot 2 days after the stop fired
+    eng, led, _ = run_bot(src, tmp_path, boot_days=boot, stop_after=0, cfg=cfg)
+    st = led.get("stop")
+    assert st["inn"] is False and st["days_since_stop"] == 2
+    src.t = src.days[boot] + timedelta(days=1)
+    eng.process_day(src.days[boot])
+    assert led.daily().in_market.iloc[-1] == 0 and pd.Series(led.get("live_pos")).abs().sum() == 0

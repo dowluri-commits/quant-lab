@@ -67,14 +67,41 @@ class FxEngine:
                   if (p, "bid") in row.index and np.isfinite(row[(p, "bid")]) and np.isfinite(row[(p, "ask")])}
             self.led.save_closes(str(day), cl)
         model = half_spread_bps(self.led.closes()).median() + self.cfg.commission_bps
+        model = model.fillna(model.max())
         last = str(max(hist.index))
+        st, eq_hist = self.warm_stop(self.led.closes(), model)
         for k, v in {"last_day": last, "started_day": last, "equity": self.cfg.capital_usd,
                      "shadow_equity": self.cfg.capital_usd, "live_pos": {}, "shadow_pos": {},
-                     "stop": fc.StopState(days_since_reentry=-1).to_dict(), "shadow_eq_hist": [],
-                     "model_cost_bps": model.fillna(model.max()).round(3).to_dict(), "stops": 0}.items():
+                     "stop": st.to_dict(), "shadow_eq_hist": eq_hist,
+                     "model_cost_bps": model.round(3).to_dict(), "stops": 0}.items():
             self.led.set(k, v)
         self.led.commit()
-        log.info("Bootstrapped %d days; trading starts after %s", len(hist), last)
+        log.info("Bootstrapped %d days; trading starts after %s; stop rule says %s", len(hist), last,
+                 "IN" if st.inn else f"FLAT ({st.days_since_stop} days since the stop)")
+
+    def warm_stop(self, closes: pd.DataFrame, model_bps: pd.Series) -> tuple[fc.StopState, list[float]]:
+        """Replay the no-stop book over the bootstrap history so a fresh bot starts in the stop state
+        the rule is actually in (e.g. flat after a recent stop), not blindly in the market."""
+        cfg = self.cfg
+        vals = usd_values(closes)
+        vals.index = pd.DatetimeIndex([pd.Timestamp(d, tz="UTC") + pd.Timedelta("1D") for d in vals.index])
+        rets = vals.pct_change(fill_method=None)
+        monthly = self.src.rates_monthly()
+        rates = pd.DataFrame({c: fred.usable_daily(monthly[cc], vals.index, cfg.rate_lag_months)
+                              for c, cc in fc.RATE_CC.items()})
+        carry = rates[CCYS].sub(rates["USD"], axis=0)
+        W = fc.weights(rates, rets[CCYS], cfg.k, cfg.target_vol, cfg.max_gross, cfg.vol_look)
+        shadow, *_ = fc.backtest(W, rets[CCYS], carry, model_bps.reindex(CCYS), cfg.swap_markup,
+                                 buffer=cfg.buffer)
+        eq = (1 + shadow.fillna(0)).cumprod().to_numpy()
+        ma = vals.rolling(cfg.reentry_sma, min_periods=cfg.reentry_sma).mean()
+        st = fc.StopState(days_since_reentry=-1)
+        for i, t in enumerate(W.index):
+            longs = W.columns[W.loc[t] > 0]
+            above = len(longs) > 0 and bool((vals.loc[t, longs] > ma.loc[t, longs]).all())
+            st, _ = fc.stop_step(st, eq[:i + 1], above, cfg.stop, cfg.cooldown, cfg.stop_look)
+        hist = (eq[-(cfg.stop_look + 5):] / eq[-1] * cfg.capital_usd).tolist()
+        return st, hist
 
     # ---------- daily step ----------
     def pending_days(self) -> list[date]:

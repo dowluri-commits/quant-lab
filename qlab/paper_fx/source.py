@@ -39,8 +39,8 @@ class Dukascopy:
         for pair, _ in PAIRS.values():
             div = dukascopy.DIVISOR[pair]
             try:   # throttling or a file not published yet: treat as missing, the engine retries later
-                b = dukascopy.parse_candles(dukascopy._fetch_day(pair, day, "BID"), day, div)
-                a = dukascopy.parse_candles(dukascopy._fetch_day(pair, day, "ASK"), day, div)
+                b = dukascopy.parse_candles(dukascopy._fetch_day(pair, day, "BID", tries=3), day, div)
+                a = dukascopy.parse_candles(dukascopy._fetch_day(pair, day, "ASK", tries=3), day, div)
             except Exception as e:  # noqa: BLE001
                 log.warning("%s %s: %s", pair, day, e)
                 continue

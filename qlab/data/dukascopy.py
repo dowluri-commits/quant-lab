@@ -49,13 +49,13 @@ def parse_candles(blob: bytes, day: date, divisor: float) -> pd.DataFrame:
     return df
 
 
-def _fetch_day(symbol: str, day: date, side: str) -> bytes:
+def _fetch_day(symbol: str, day: date, side: str, tries: int = 8) -> bytes:
     dest = RAW_DIR / "dukascopy" / symbol / f"{day:%Y}" / f"{day:%m%d}_{side}.bi5"
     if dest.exists():
         return dest.read_bytes()
     url = f"{BASE}/{symbol}/{day.year}/{day.month - 1:02d}/{day.day:02d}/{side}_candles_min_1.bi5"
     delay = 2.0
-    for _ in range(8):
+    for _ in range(tries):
         try:
             r = _session.get(url, timeout=30)
         except requests.RequestException:

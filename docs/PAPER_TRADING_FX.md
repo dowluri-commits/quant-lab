@@ -15,7 +15,8 @@ After a UTC day closes and Dukascopy publishes its file (usually a few hours lat
 4. Trades through a 0.5% no-trade band. Fills at the close **bid/ask** + 0.5 bps commission, logged against
    the backtest's modelled cost.
 
-If the laptop sleeps, it catches up day by day on the next run. A missing close is waited for up to
+On first start it replays the strategy over its history so it begins in the stop state the rule is in
+(e.g. flat after a recent stop). If the laptop sleeps, it catches up day by day on the next run. A missing close is waited for up to
 3 days, then that currency is held unchanged for the day.
 
 ## Run it
@@ -31,6 +32,14 @@ Needs `datafeed.dukascopy.com` and `fred.stlouisfed.org`.
 
 Simplest schedule: run `cycle` once a day (e.g. 06:00 Dubai time, 02:00 UTC) from cron or Task Scheduler,
 instead of leaving `run` open.
+
+## Verified so far
+- **Synthetic data:** the bot, stepping day by day, reproduces the vectorised backtest (300 days: −5.94% vs
+  −5.96%, daily correlation 0.99999, identical stop dates). Tests: `tests/test_paper_fx.py`.
+- **Real data replay** (`python scripts/replay_fx_bot.py`): Sep–Nov 2026 on downloaded Dukascopy closes and real
+  FRED rates: bot −11.55% vs backtest −11.63%, daily correlation 1.0000; close-of-day costs 1.63 bps vs 2.02 modelled.
+- **Not yet verified:** the live Dukascopy fetch of each new day. Dukascopy rate-limited the cloud sandbox
+  this was built in, so the first `check` on your machine is the live test.
 
 ## What this paper phase can and can't tell you
 - **Can:** that the pipeline works forward in time on data it has never seen; real daily close spreads vs
