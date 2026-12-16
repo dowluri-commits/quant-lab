@@ -24,12 +24,7 @@ HOLDOUT_START = "2025-07-01"
 PPY = 260
 OUT = Path(__file__).parent / "results"
 # currency -> (pair, True if the pair is XXXUSD i.e. price = USD value of 1 unit)
-PAIRS = {"EUR": ("EURUSD", True), "GBP": ("GBPUSD", True), "JPY": ("USDJPY", False),
-         "AUD": ("AUDUSD", True), "CAD": ("USDCAD", False), "CHF": ("USDCHF", False),
-         "NZD": ("NZDUSD", True), "NOK": ("USDNOK", False), "SEK": ("USDSEK", False),
-         "MXN": ("USDMXN", False), "ZAR": ("USDZAR", False)}
-RATE_CC = {"USD": "US", "EUR": "EZ", "GBP": "GB", "JPY": "JP", "AUD": "AU", "CAD": "CA", "CHF": "CH",
-           "NZD": "NZ", "NOK": "NO", "SEK": "SE", "MXN": "MX", "ZAR": "ZA"}
+from qlab.strategies.fx_carry import PAIRS, RATE_CC, backtest, weights  # noqa: E402,F401
 MARKUP = 0.005
 
 
@@ -56,63 +51,6 @@ def load():
 
 def usable_rates(days):
     return pd.DataFrame({c: fred.usable_daily(fred.short_rate(cc)[0], days) for c, cc in RATE_CC.items()})
-
-
-def weights(rates, rets, k=2, target_vol=0.10, max_gross=4.0, look=60, long_look=None):
-    """long_look (H004c): size on max(look-day, long_look-day) vol, for legs and for the book."""
-    ccys = list(rets.columns)
-    vol = rets.rolling(look, min_periods=look).std() * np.sqrt(PPY)
-    if long_look:
-        vol = np.maximum(vol, rets.rolling(long_look, min_periods=long_look).std() * np.sqrt(PPY))
-    W = pd.DataFrame(0.0, index=rets.index, columns=ccys)
-    for t in rets.index:
-        rt = rates.loc[t].dropna()
-        avail = [c for c in rt.index if c == "USD" or (c in ccys and np.isfinite(vol.at[t, c]))]
-        if len(avail) < 2 * k + 1:
-            continue
-        rk = rt[avail].sort_values()
-        lo, hi = [c for c in rk.index[:k] if c != "USD"], [c for c in rk.index[-k:] if c != "USD"]
-        w = pd.Series(0.0, index=ccys)
-        for side, names in ((1, hi), (-1, lo)):
-            if names:
-                iv = 1 / vol.loc[t, names]
-                w[names] = side * iv / iv.sum() * 0.5          # each side = 0.5 gross notional
-        if not hi or not lo:
-            continue
-        pv = 0.0
-        for L in (look, long_look) if long_look else (look,):
-            win = rets.loc[:t].iloc[-L:]
-            if len(win) < L:
-                pv = np.nan
-                break
-            cov = win[ccys].fillna(0).cov().values * PPY
-            pv = max(pv, float(np.sqrt(w.values @ cov @ w.values)))
-        if not np.isfinite(pv):
-            continue
-        if pv > 0:
-            w *= min(target_vol / pv, max_gross / w.abs().sum())
-        W.loc[t] = w
-    return W
-
-
-def backtest(W, rets, carry, cost_bps, markup=MARKUP, cost_mult=1.0, buffer=0.005):
-    held_target = W.copy()
-    held = pd.DataFrame(0.0, index=W.index, columns=W.columns)
-    cur = pd.Series(0.0, index=W.columns)
-    for t in W.index:
-        tgt = held_target.loc[t]
-        chg = (tgt - cur).abs() > buffer
-        chg |= (tgt == 0) & (cur != 0)
-        chg |= np.sign(tgt) != np.sign(cur)
-        cur = cur.where(~chg, tgt)
-        held.loc[t] = cur
-    pos = held.shift(1).fillna(0)          # weights decided at t earn t+1
-    price = (pos * rets.fillna(0)).sum(axis=1)
-    carry_pnl = (pos * carry.fillna(0) / 100 / PPY).sum(axis=1)
-    turn = held.diff().abs().fillna(held.abs())
-    tc = (turn * cost_bps * cost_mult / 1e4).sum(axis=1)
-    mk = pos.abs().sum(axis=1) * markup / PPY
-    return price + carry_pnl - tc - mk, held, price, carry_pnl
 
 
 def main():

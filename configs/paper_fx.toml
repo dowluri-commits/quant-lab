@@ -1,0 +1,31 @@
+# H004d FX carry paper bot. Defaults follow research/notes/2026-12-16-h004d-fx-carry-stop.md.
+# Any key left out uses the default in qlab/paper_fx/config.py.
+
+[account]
+mode = "sim"               # Dukascopy daily closes, simulated fills at the close bid/ask; no account needed
+capital_usd = 10000
+
+[book]                     # H004b
+k = 2                      # long the 2 highest-rate currencies, short the 2 lowest (of 12, incl. USD)
+target_vol = 0.10
+max_gross = 4.0
+vol_look = 60
+buffer = 0.005
+rate_lag_months = 2
+
+[stop]                     # H004d
+stop = 0.05                # flat when the no-stop book is 5% below its 20-day high
+stop_look = 20
+cooldown = 10              # re-enter no sooner than 10 trading days later...
+reentry_sma = 20           # ...and only if every long currency is above its 20-day average
+
+[costs]
+commission_bps = 0.5
+swap_markup = 0.005        # set this to your broker's real markup once known
+max_wait_days = 3
+
+[files]
+poll_minutes = 60
+history_days = 400
+db_path = "paper/fx_state.db"
+log_path = "paper/fx_bot.log"

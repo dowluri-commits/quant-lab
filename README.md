@@ -37,6 +37,9 @@ The first strategy in paper trading is **H002 funding carry** (1.5× short leg, 
 It runs on your own machine with live Binance public data and simulated fills: see
 [`docs/PAPER_TRADING.md`](docs/PAPER_TRADING.md).
 
+The second is **H004d dollar-neutral FX carry** with its drawdown stop, on free Dukascopy closes and FRED rates
+(no broker account): see [`docs/PAPER_TRADING_FX.md`](docs/PAPER_TRADING_FX.md) and `python -m qlab.paper_fx check`.
+
 ```bash
 python -m qlab.paper check    # connectivity + preview
 python -m qlab.paper run      # start the bot

@@ -15,29 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import h004b_fx_carry_xs as b  # noqa: E402
 from qlab import metrics  # noqa: E402
+from qlab.strategies.fx_carry import gate  # noqa: E402
 
 OUT = Path(__file__).parent / "results"
-
-
-def gate(shadow: pd.Series, W: pd.DataFrame, vals: pd.DataFrame, stop=0.05, cooldown=10, look=20, sma=20):
-    """1 = in the market for weights decided at that close, 0 = flat. Also returns stop dates."""
-    ma = vals.rolling(sma, min_periods=sma).mean()
-    eq = (1 + shadow.fillna(0)).cumprod()
-    mask = pd.Series(1.0, index=W.index)
-    inn, last_stop_i, reentry_i, stops = True, None, 0, []
-    for i, t in enumerate(W.index):
-        if inn:
-            ref = eq.iloc[max(i - look + 1, reentry_i):i + 1].max()
-            if eq.iloc[i] / ref - 1 <= -stop:
-                inn, last_stop_i = False, i
-                stops.append(t)
-        else:
-            longs = W.columns[W.loc[t] > 0]
-            ok = len(longs) > 0 and bool((vals.loc[t, longs] > ma.loc[t, longs]).all())
-            if i - last_stop_i >= cooldown and ok:
-                inn, reentry_i = True, i
-        mask.iloc[i] = 1.0 if inn else 0.0
-    return mask, stops
 
 
 def main():
