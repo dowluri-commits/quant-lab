@@ -13,9 +13,9 @@
 - [x] H002 liquidation stress test → 1.5× isolated + daily top-up (2026-12-16)
 - [ ] Verify portfolio-margin collateral haircuts on the target venue (upgrade path to 2–3×)
 - [ ] Cross-venue funding data (Bybit/OKX) to raise invested days
-- [ ] H001d trend on PIT majors (top-5)
+- [x] H001d trend on PIT top-5: fails (in-sample Sharpe 0.58 vs BTC 0.85); crypto trend closed as alpha, kept as overlay
 - [ ] H002 v2: carry on the *excess* over the 10.95%/yr baseline funding; top-K ranking; add Bybit/OKX funding (needs data source reachable from runner)
-- [ ] H001 v2: regime filter (BTC above 200d MA + breadth) to fix the long/short short-side bleed
+- [x] H001 v2 regime filter (H001b): rejected
 - [x] H003 FX + gold trend: rejected (Sharpe −0.30 after swap proxy; only gold positive) (2026-12-16)
 - [x] H007 metals trend on unseen metals: rejected (basket Sharpe −0.04; only silver positive) (2026-12-16)
 - [x] FX rates from FRED (`qlab/data/fred.py`) and FX carry (H004): pure carry passes marginally, but is a long-USD bet; carry + trend fails

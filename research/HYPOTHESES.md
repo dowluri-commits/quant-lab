@@ -33,12 +33,17 @@ H001 long-only on the fixed engine (Sharpe 1.06, MaxDD −17%). Pass bar per che
 
 **Promote to paper** if R1–R7 all pass. R7 is the decisive check: if it fails, every crypto result here is survivorship-inflated.
 
-## H001d: Trend on point-in-time crypto majors (open, registered 2026-12-16, not yet run)
+## H001d: Trend on point-in-time crypto majors (registered 2026-12-16)
 - **Mechanism:** R7 attribution: trend P&L concentrates in coins with persistent capital inflows (BTC, ETH, BNB, SOL, XRP); mid-cap churners whipsaw.
 - **Rules:** H001 long-only, universe = monthly PIT top-5 by trailing 30d quote volume (`top_n_by_volume(n=5)`), all else unchanged.
 - **Contamination:** idea derived from full-sample R7 attribution (holdout included).
 - **Trial count:** H001 family becomes 5.
 - **Success (strict):** in-sample (< 2025-07) Sharpe ≥ 0.80 AND > BTC buy & hold over the same window; MaxDD ≥ −25%; top-3/5/8 all > BTC buy & hold Sharpe; then paper trading as the true out-of-sample test.
+- **Run addendum (2026-12-16, before running):** same data and engine as R7 (daily 00:00 UTC closes, perp taker costs, funding charged, 0.5% band, PIT membership from all 935 perps). All three conditions are judged on the window from the first trade to 2025-06-30: Sharpe, MaxDD and the top-3/5/8 comparison, each against BTC buy & hold (perp, funding charged) on the same days. DSR with n = 5. Full-sample and holdout (≥ 2025-07) are reported but contaminated.
+
+- **Result (2026-12-16): FAIL on all four conditions.** In-sample (2020-08 → 2025-06) top-5 Sharpe 0.58 (bar 0.80, DSR 0.28) vs BTC buy & hold 0.85; MaxDD −27.4% (bar −25%). Top-3 0.97 beats BTC, but top-5 (0.58) and top-8 (0.48) don't, so the result hinges on one universe size. Holdout: top-5 −1%, top-3 −3% (BTC −60%).
+- The volume top-5 is not "the majors": DOGE (853 days, −4.7%) and XRP (1,415 days, −3.0%) were the biggest losers; BTC +26.8%, ETH +17.1%, SOL +12.6% made the money. BNB was in the top 5 for only 306 days.
+- **Crypto trend family closed as an alpha source (5 trials).** Long-only trend stays parked as a crash-protection overlay (drawdown ~−27% vs BTC −79%), not as a return engine.
 
 ## H001b: Crypto trend + market-regime filter
 - **Status:** rejected 2026-12-16 (failed "beat both H001 variants"; long-only dominates; see `notes/2026-12-16-h001b-regime.md`)
