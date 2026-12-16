@@ -157,6 +157,20 @@ H001 long-only on the fixed engine (Sharpe 1.06, MaxDD −17%). Pass bar per che
 
 - **Result (2026-12-16): FAIL.** Sharpe before the holdout 0.33 (bar 0.40), MaxDD −18.7% (passes), holdout +8%, full-sample Sharpe 0.40. Gross going into COVID fell from 2.72× to 2.00×, which barely changed the drawdown: the crash was faster than any vol estimate. Same-window H004b scores 0.36 before the holdout, so H004b's 0.42 leaned on its extra 2019 months. **H004 family closed** (4 trials): FX carry here is a real but thin premium (Sharpe ~0.3–0.5) whose crash risk can't be sized away.
 
+## H004d: Dollar-neutral FX carry with a drawdown stop (registered 2026-12-16, after seeing the COVID path; before running)
+- **Why:** H004b's COVID loss built over six weeks (−8% by day 7, −20% at the bottom); the user's view is that a trader could have stepped aside. This turns that into a rule.
+- **Base:** H004b exactly (12 currencies, long top 2 / short bottom 2 by rate, dollar-neutral, 10% vol on 60-day cov, gross cap 4×, 0.5% markup).
+- **Stop:** the "shadow" book = H004b's returns, whether or not we are in. At each daily close, if shadow equity is ≥ 5% below its highest close of the last 20 trading days (but never counting days before the latest re-entry), go flat from the next day.
+- **Re-entry:** at a close at least 10 trading days after the stop, if every currency the book would be long that day is above its 20-day average (in USD terms). Positions are rebuilt in full at that close; exits and re-entries pay normal one-way costs.
+- **Trial count:** 5 for the H004 family. DSR with n = 5.
+- **Pass:** Sharpe before 2025-07-01 ≥ 0.4 AND MaxDD ≥ −15% AND holdout ≥ 0. Because the rule was designed after seeing COVID, a pass means "worth paper trading", not "proven".
+- **Reported, not deciding:** stop at 4% / 6%; cooldown 5 / 20 days; number of stops; return lost after stops vs avoided.
+
+- **Result (2026-12-16): PASS on the letter, but it is a one-event rule.** Sharpe before the holdout 0.46 (bar 0.40), MaxDD −14.8% (bar −15%), holdout +16.8%; full-sample Sharpe 0.59 vs 0.54 unstopped. DSR 0.17 (n = 5).
+- 12 stops in 7.7 years, flat 10% of the time. Losses avoided while flat 15.2%, gains missed 15.1%: net zero. COVID alone avoided 12.4% (flat 84% of 20 Feb – 10 Apr 2020); the other 11 stops avoided 2.8% and missed 15.1%. Outside COVID the stop is a ~1.6%/yr insurance premium.
+- Neighbours: stop 6% → 0.53, cooldown 20 → 0.56 (pass); stop 4% → 0.37, cooldown 5 → 0.37 (fail). 3 of 5 settings pass.
+- **Decision:** eligible for paper trading as the FX sleeve, with the stop treated as crash insurance with a known cost, not as alpha. Paper trading and the next real crash are its out-of-sample test.
+
 ## X001: Stress correlation, crypto funding carry (H002) vs dollar-neutral FX carry (registered 2026-12-16, before running)
 - **Question:** do the two carry streams lose together in crises? If they do, combining them diversifies less than their normal-times correlation suggests.
 - **Series:** H002 at the paper spec (1.5× short leg, isolated margin, daily top-up, mark-price liquidations), daily returns; FX carry = H004c if it passes, else H004b (deciding variant). Crypto weekend returns are summed into the following Monday; both on weekdays labelled by close.

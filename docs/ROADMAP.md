@@ -21,6 +21,8 @@
 - [x] FX rates from FRED (`qlab/data/fred.py`) and FX carry (H004): pure carry passes marginally, but is a long-USD bet; carry + trend fails
 - [x] Added NZD, NOK, SEK, MXN, ZAR (daily); dollar-neutral FX carry (H004b): fails MaxDD by 0.1 pp (COVID), otherwise passes
 - [x] H004c crash-aware sizing: fails (pre-holdout Sharpe 0.33); H004 family closed
+- [x] H004d drawdown stop: passes (pre-holdout Sharpe 0.46, MaxDD −14.8%), but the benefit is almost all COVID
+- [ ] Paper-trade the FX sleeve (H004d) once an ECN/prime account with interbank swaps is chosen
 - [x] X001: crypto funding carry vs FX carry are uncorrelated, including in 6 stress windows (COVID not covered)
 - [ ] Intraday FX: London-open breakout (H005) on 1m data, needs `fx --interval 1m` downloads on a faster connection
 - [ ] Walk-forward harness: rolling re-fit, parameter-stability heatmaps
