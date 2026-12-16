@@ -1,5 +1,10 @@
 # 2026-12-16 · First baselines (H001, H002; H003 pending FX data)
 
+> **Correction (later the same day):** the H001 trend rows below came from an engine with a no-trade band
+> that was too wide (positions rarely closed). Corrected numbers are in `2026-12-16-h001b-regime.md` and
+> `results/baselines.csv`: long/short Sharpe 0.65, MaxDD −29%; **long-only Sharpe 1.06, MaxDD −17%**,
+> holdout +2%/yr. Carry (H002) did not use the band and is unchanged.
+
 Data: Binance spot + USD-M perps, 1h, 16 pairs, 2020-01 → 2026-12-15.
 In-sample < 2025-07-01 ≤ holdout. Parameters are pre-registered defaults, not tuned.
 Reproduce: `python research/run_baselines.py` → `research/results/baselines.csv`.

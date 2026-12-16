@@ -37,8 +37,44 @@ def vol_target_weights(px: pd.DataFrame, signal: pd.DataFrame, target_vol: float
     return w.mul(scale, axis=0)
 
 
-def crypto_trend(daily_px: pd.DataFrame, long_only: bool = False, **kw) -> pd.DataFrame:
+def market_regime(daily_px: pd.DataFrame, btc: str = "BTCUSDT", btc_ma: int = 200,
+                  breadth_ma: int = 100, min_history: int = 200) -> pd.DataFrame:
+    """Per-day market state, using only data up to that day's close.
+
+    bull    : BTC close > its `btc_ma`-day SMA (NaN during warm-up)
+    breadth : share of eligible coins above their own `breadth_ma`-day SMA
+    """
+    b = daily_px[btc]
+    sma = b.rolling(btc_ma, min_periods=btc_ma).mean()
+    bull = (b > sma).astype(float).where(sma.notna())
+    above = daily_px > daily_px.rolling(breadth_ma, min_periods=breadth_ma).mean()
+    eligible = (daily_px.notna().cumsum() >= min_history) & daily_px.rolling(breadth_ma).mean().notna()
+    breadth = (above & eligible).sum(axis=1) / eligible.sum(axis=1).replace(0, np.nan)
+    return pd.DataFrame({"bull": bull, "breadth": breadth})
+
+
+def regime_scales(regime: pd.DataFrame, breadth_thr: float = 0.5,
+                  bear_long_scale: float = 0.5) -> pd.DataFrame:
+    """Long/short multipliers. Unknown regime -> cautious (half longs, no shorts)."""
+    bull = regime["bull"]
+    long_s = np.where(bull == 1, 1.0, bear_long_scale)
+    short_ok = (bull == 0) & (regime["breadth"] < breadth_thr)
+    return pd.DataFrame({"long": long_s, "short": short_ok.astype(float)}, index=regime.index)
+
+
+def apply_regime(signal: pd.DataFrame, scales: pd.DataFrame) -> pd.DataFrame:
+    s = scales.reindex(signal.index)
+    return signal.clip(lower=0).mul(s["long"], axis=0) + signal.clip(upper=0).mul(s["short"], axis=0)
+
+
+def crypto_trend(daily_px: pd.DataFrame, long_only: bool = False, regime: dict | None = None,
+                 **kw) -> pd.DataFrame:
+    """H001 (regime=None) or H001b (regime=dict of market_regime/regime_scales kwargs)."""
     sig = tsmom_signal(daily_px, kw.pop("lookbacks", (10, 20, 40, 80, 160)))
     if long_only:
         sig = sig.clip(lower=0)
+    if regime is not None:
+        r = dict(regime)
+        state = market_regime(daily_px, btc_ma=r.pop("btc_ma", 200), breadth_ma=r.pop("breadth_ma", 100))
+        sig = apply_regime(sig, regime_scales(state, **r))
     return vol_target_weights(daily_px, sig, **kw)

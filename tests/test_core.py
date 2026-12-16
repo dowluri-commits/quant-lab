@@ -50,9 +50,41 @@ def test_buffer_suppresses_small_changes():
     assert out["A"].tolist() == pytest.approx([0.50, 0.50, 0.50, 0.70])
 
 
+def test_buffer_always_honours_exits_and_flips():
+    idx = _idx(4)
+    # held 0.03 -> small change ignored -> exit to 0 honoured even though |dw| > band anyway
+    w = pd.DataFrame({"A": [0.03, 0.025, 0.01, 0.0]}, index=idx)
+    assert backtest._apply_buffer(w, 0.05)["A"].tolist() == pytest.approx([0.0, 0.0, 0.0, 0.0])
+    w = pd.DataFrame({"A": [0.06, 0.05, 0.01, 0.0]}, index=idx)  # exit (0.01 -> 0) inside band
+    assert backtest._apply_buffer(w, 0.05)["A"].tolist() == pytest.approx([0.06, 0.06, 0.06, 0.0])
+    w = pd.DataFrame({"A": [0.06, 0.06, -0.01, -0.01]}, index=idx)  # small flip still trades
+    assert backtest._apply_buffer(w, 0.05)["A"].tolist() == pytest.approx([0.06, 0.06, -0.01, -0.01])
+
+
 def test_hysteresis():
     s = pd.DataFrame({"A": [0.1, 0.2, 0.1, -0.1, 0.1, np.nan]})
     assert hysteresis(s, enter=0.15, exit=0.0)["A"].tolist() == [0, 1, 1, 0, 0, 0]
+
+
+def test_regime_scaling_rules():
+    from qlab.strategies.trend import apply_regime, regime_scales
+    idx = _idx(4)
+    regime = pd.DataFrame({"bull": [1.0, 0.0, 0.0, np.nan], "breadth": [0.7, 0.6, 0.3, 0.2]}, index=idx)
+    s = regime_scales(regime)
+    assert s["long"].tolist() == [1.0, 0.5, 0.5, 0.5]   # warm-up treated as cautious
+    assert s["short"].tolist() == [0.0, 0.0, 1.0, 0.0]  # shorts only in bear + weak breadth
+    sig = pd.DataFrame({"A": [0.6, 0.6, -0.4, -0.4]}, index=idx)
+    assert apply_regime(sig, s)["A"].tolist() == pytest.approx([0.6, 0.3, -0.4, 0.0])
+
+
+def test_regime_has_no_lookahead():
+    from qlab.strategies.trend import market_regime
+    rng = np.random.default_rng(0)
+    px = pd.DataFrame(np.exp(np.cumsum(rng.normal(0, 0.03, (400, 3)), axis=0)),
+                      index=_idx(400), columns=["BTCUSDT", "B", "C"])
+    full = market_regime(px)
+    cut = market_regime(px.iloc[:300])
+    pd.testing.assert_frame_equal(full.iloc[:300], cut)  # future data must not change the past
 
 
 def test_dukascopy_parser_ocLh_order():

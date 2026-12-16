@@ -59,7 +59,7 @@ def crypto_trend_tests() -> list[dict]:
     out.append(report("Benchmark: BTC perp buy & hold", bench, 365))
     for long_only in (False, True):
         w = trend.crypto_trend(px, long_only=long_only)
-        res = backtest.run(w, rets, cost, carry=fund_d, buffer=0.02)
+        res = backtest.run(w, rets, cost, carry=fund_d, buffer=0.005)
         tag = "long-only" if long_only else "long/short"
         out.append(report(f"H001 crypto trend {tag} (16 perps, daily, taker)", res, 365, n_trials=4))
     return out
@@ -101,7 +101,7 @@ def fx_trend_tests() -> list[dict]:
     print("\nFX one-way cost (bps):", cost.round(2).to_dict())
     w = trend.vol_target_weights(px, trend.tsmom_signal(px, (10, 20, 40, 80, 160)),
                                  target_vol=0.10, ppy=260, max_gross=4.0, min_history=170)
-    res = backtest.run(w, rets, cost, buffer=0.02)
+    res = backtest.run(w, rets, cost, buffer=0.005)
     return [report(f"H003 FX/gold trend ({len(syms)} instruments, daily, swap NOT modelled)", res, 260, n_trials=2)]
 
 

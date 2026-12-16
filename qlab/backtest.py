@@ -36,6 +36,8 @@ def run(weights: pd.DataFrame, returns: pd.DataFrame, cost_bps: float | pd.Serie
     cost_bps: one-way cost per unit turnover, scalar or per-asset.
     carry   : per-bar rate paid by a LONG position (e.g. funding); shorts receive it.
     buffer  : no-trade band; positions only change when |target - held| > buffer.
+              Exits (target 0) and sign flips always trade. Size it relative to a typical
+              per-asset weight (e.g. ~20% of it), not as a flat number.
     """
     weights = weights.reindex(returns.index).ffill().fillna(0.0)
     returns = returns.fillna(0.0)
@@ -67,7 +69,9 @@ def _apply_buffer(target: pd.DataFrame, band: float) -> pd.DataFrame:
     out = np.zeros_like(t)
     cur = np.zeros(t.shape[1])
     for i in range(len(t)):
-        move = np.abs(t[i] - cur) > band
+        move = ((np.abs(t[i] - cur) > band)
+                | ((t[i] == 0) & (cur != 0))              # always honour exits
+                | (np.sign(t[i]) * np.sign(cur) < 0))     # always honour flips
         cur = np.where(move, t[i], cur)
         out[i] = cur
     return pd.DataFrame(out, index=target.index, columns=target.columns)
