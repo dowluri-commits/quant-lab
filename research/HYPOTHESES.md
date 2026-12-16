@@ -12,8 +12,33 @@ Status: `open` → `testing` → `rejected` | `parked` | `paper` | `live`
 - **Mechanism:** leverage cycles and retail flow make crypto returns autocorrelated over 1–6 months.
 - **Rules:** daily at 00:00 UTC on 16 Binance USD-M perps; signal = mean sign of log return over 10/20/40/80/160 days; each asset sized to 30% annual vol ÷ N; gross cap 2×; 2% no-trade band; taker costs; funding charged.
 - **Variants tried:** long/short, long-only (trial count: 2)
-- **2026-12-16 (fixed engine):** long-only Sharpe 1.06, MaxDD −17%, DSR 0.79 (n=4) / 0.88 (n=3), holdout +2%/yr vs BTC −47%/yr. Leading trend candidate; next: robustness (costs ×1.5, lookback ±20%, point-in-time universe).
+- **2026-12-16 (fixed engine):** long-only Sharpe 1.06, MaxDD −17% on the fixed survivor list.
+- **2026-12-16 (robustness, H001-R):** on a point-in-time universe, long-only Sharpe **0.45**, MaxDD −22% ≈ BTC Sharpe at a third of its drawdown. Survivorship-inflated before. Status: **parked** as a risk-overlay; alpha claim rejected.
 - **Kill if:** Deflated Sharpe < 0.5 after a regime filter, or long-only ≤ buy-and-hold risk-adjusted.
+
+## H001-R: Robustness checks for H001 long-only (registered 2026-12-16, before any run)
+- **Result 2026-12-16: NOT PROMOTED.** R1–R5 pass; R6 fails narrowly (10/16); R7 fails decisively (PIT Sharpe 0.45 vs 1.06 on survivors). See `notes/2026-12-16-h001-robustness.md`.
+Not new trials (nothing is selected from them), so the H001 family trial count stays 4. Base case:
+H001 long-only on the fixed engine (Sharpe 1.06, MaxDD −17%). Pass bar per check:
+
+| # | Check | Pass if |
+|---|---|---|
+| R1 | Costs ×1.5 and ×2 | ×1.5 Sharpe ≥ 0.80 (×2 is reported only) |
+| R2 | Lookbacks ×0.8 and ×1.2; drop each lookback in turn | every variant Sharpe ≥ 0.80 |
+| R3 | Rebalance hour 00/06/12/18 UTC | every hour Sharpe ≥ 0.80 |
+| R4 | Vol span 15/30/60 days; target vol 20/30/40% | every variant Sharpe ≥ 0.80 |
+| R5 | 200 random 8-coin subsets of the 16 | median Sharpe ≥ 0.80 and ≥ 80% of subsets > 0.50 |
+| R6 | Per coin: trend vs buy & hold, single asset | trend Sharpe > buy & hold Sharpe on ≥ 2/3 of coins |
+| R7 | **Point-in-time universe:** monthly top-16 USDT perps by trailing 30d quote volume, chosen from all 935 ever listed (dead coins included); stablecoins, indices and non-crypto excluded | Sharpe ≥ 0.80, MaxDD ≥ −25%, Sharpe > BTC buy & hold |
+
+**Promote to paper** if R1–R7 all pass. R7 is the decisive check: if it fails, every crypto result here is survivorship-inflated.
+
+## H001d: Trend on point-in-time crypto majors (open, registered 2026-12-16, not yet run)
+- **Mechanism:** R7 attribution: trend P&L concentrates in coins with persistent capital inflows (BTC, ETH, BNB, SOL, XRP); mid-cap churners whipsaw.
+- **Rules:** H001 long-only, universe = monthly PIT top-5 by trailing 30d quote volume (`top_n_by_volume(n=5)`), all else unchanged.
+- **Contamination:** idea derived from full-sample R7 attribution (holdout included).
+- **Trial count:** H001 family becomes 5.
+- **Success (strict):** in-sample (< 2025-07) Sharpe ≥ 0.80 AND > BTC buy & hold over the same window; MaxDD ≥ −25%; top-3/5/8 all > BTC buy & hold Sharpe; then paper trading as the true out-of-sample test.
 
 ## H001b: Crypto trend + market-regime filter
 - **Status:** rejected 2026-12-16 (failed "beat both H001 variants"; long-only dominates; see `notes/2026-12-16-h001b-regime.md`)

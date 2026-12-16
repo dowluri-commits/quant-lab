@@ -128,6 +128,40 @@ def download_funding(symbol: str, start: str = "2020-01", workers: int = 8) -> p
     return out[~out.index.duplicated(keep="last")].sort_index()
 
 
+def list_symbols(market: str = "um", quote: str = "USDT") -> list[str]:
+    """Every symbol that ever had archived klines, delisted ones included (survivorship-free)."""
+    import re
+    url = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
+    prefix = f"data/{MARKET_PATH[market]}/monthly/klines/"
+    out, marker = [], ""
+    while True:
+        r = _session.get(url, params={"delimiter": "/", "prefix": prefix, "marker": marker}, timeout=60)
+        r.raise_for_status()
+        out += re.findall(rf"<Prefix>{re.escape(prefix)}([^/]+)/</Prefix>", r.text)
+        if "<IsTruncated>true" not in r.text:
+            break
+        marker = re.findall(r"<NextMarker>([^<]+)</NextMarker>", r.text)[0]
+    return sorted(s for s in out if s.endswith(quote))
+
+
+def update_daily_universe(market: str = "um", start: str = "2020-01", workers: int = 32) -> None:
+    """1d klines for every symbol ever listed: input for point-in-time universe selection."""
+    syms = list_symbols(market)
+    print(f"  {len(syms)} {market} symbols ever listed")
+    out_dir = DATA_DIR / "crypto" / market / "1d"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    def one(s: str) -> int:
+        df = download_klines(s, market, "1d", start, workers=4)
+        if not df.empty:
+            df.to_parquet(out_dir / f"{s}.parquet")
+        return len(df)
+
+    with ThreadPoolExecutor(max(1, workers // 4)) as ex:
+        n = list(ex.map(one, syms))
+    print(f"  saved {sum(1 for x in n if x)} symbols with data since {start}")
+
+
 def update(symbols: list[str], interval: str = "1h", start: str = "2020-01") -> None:
     for s in symbols:
         for market in ("spot", "um"):

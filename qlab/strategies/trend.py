@@ -25,11 +25,16 @@ def tsmom_signal(px: pd.DataFrame, lookbacks=(10, 20, 40, 80, 160)) -> pd.DataFr
 
 def vol_target_weights(px: pd.DataFrame, signal: pd.DataFrame, target_vol: float = 0.30,
                        vol_span: int = 30, ppy: float = 365, max_gross: float = 2.0,
-                       min_history: int = 200) -> pd.DataFrame:
-    """Each asset sized to `target_vol` annualised, split across available assets."""
+                       min_history: int = 200, universe: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Each asset sized to `target_vol` annualised, split across available assets.
+
+    universe: optional boolean point-in-time membership mask (dates x assets).
+    """
     rets = px.pct_change(fill_method=None)
     vol = rets.ewm(span=vol_span, min_periods=vol_span).std() * np.sqrt(ppy)
     eligible = px.notna().cumsum() >= min_history
+    if universe is not None:
+        eligible &= universe.reindex(index=px.index, columns=px.columns).fillna(False).astype(bool)
     n = eligible.sum(axis=1).replace(0, np.nan)
     w = (signal * (target_vol / vol)).div(n, axis=0).where(eligible).fillna(0.0)
     gross = w.abs().sum(axis=1)

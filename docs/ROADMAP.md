@@ -7,6 +7,10 @@
 - [x] Baselines for H001–H002 (H003 pending FX data) (see `research/notes/2026-12-16-baselines.md`)
 
 ## Phase 1: research depth (next)
+- [x] H001 robustness (R1–R7): mechanically robust, but survivorship-inflated → not promoted (2026-12-16)
+- [x] Point-in-time crypto universe (`qlab/universe.py`, 935 perps incl. delisted). **Use it for all new crypto tests.**
+- [ ] H002 carry re-run on the PIT universe (required before any promotion)
+- [ ] H001d trend on PIT majors (top-5)
 - [ ] H002 v2: carry on the *excess* over the 10.95%/yr baseline funding; top-K ranking; add Bybit/OKX funding (needs data source reachable from runner)
 - [ ] H001 v2: regime filter (BTC above 200d MA + breadth) to fix the long/short short-side bleed
 - [ ] H003 v2: FX swap/rollover model (policy-rate differentials), then FX carry (H004)
