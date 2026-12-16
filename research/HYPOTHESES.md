@@ -93,11 +93,21 @@ H001 long-only on the fixed engine (Sharpe 1.06, MaxDD −17%). Pass bar per che
 - **Decision rule (pre-committed):** paper-trade at the **highest leverage** whose mark-price, daily-top-up case has ≤ 1 liquidation per year across the book AND net CAGR ≥ 4% AND MaxDD ≥ −5%. Last-price and no-top-up cases are reported as stress, not used to pick.
 
 ## H003: FX + gold time-series trend
-- **Status:** testing (baseline run 2026-12-16)
+- **Status:** rejected 2026-12-16. Sharpe −0.30 after the 1% swap proxy (−0.12 at 0% swap), holdout −3.5%. All 6 FX pairs are negative; only gold is positive. See `notes/2026-12-16-h003-fx-trend.md`.
 - **Mechanism:** slow central-bank cycles and macro flows trend; gold trends on real-rate and reserve-flow cycles.
 - **Rules:** daily at 21:00 UTC mid; same ensemble signal as H001; 10% annual vol per asset ÷ N; gross cap 4×; cost = half median spread + 0.5 bps. **Swap not modelled yet.**
 - **Variants tried:** 1
 - **Kill if:** Sharpe < 0.3 after swap costs.
+- **Run addendum (registered 2026-12-16, before the run):**
+  - **Instruments:** 7, not 8. NZDUSD's download was cut off. Month-long gaps: USDJPY 2021-04, AUDUSD 2022-09, USDCAD 2019-01 (starts Feb 2019), USDCHF 2025-09. Gap days get no signal (weight 0), and the move across a gap is not earned. Note for the record: XAUUSD is gold, so this tests an FX + gold book.
+  - **Swap:** no swap/rollover history is available, so a decision needs a swap-cost proxy: the net result after a flat **1%/yr on gross exposure** (a retail-markup-plus-adverse-carry assumption). Also reported: 0%, 0.5% and 2%. The 0.5% and 2% rows are not used to decide.
+  - **Also reported (not deciding):** costs ×2; per-instrument contribution; holdout.
+  - **Pass bar:** Sharpe ≥ 0.3 after the 1% swap proxy AND holdout return ≥ 0. A pass only earns H003 a proper swap-modelled re-test (policy-rate data), not paper trading.
+
+## H007: Gold / precious-metals trend (open, registered 2026-12-16, not yet run)
+- **Mechanism:** gold trends on slow real-rate and central-bank reserve flows, unlike G10 FX, which mean-reverts within ranges.
+- **Contamination:** the idea came from H003's per-instrument split. Gold's own history is already seen (solo Sharpe +0.80). The test must use **unseen** instruments: XAGUSD, XPTUSD, XPDUSD (Dukascopy), same rules as H003, 1% swap proxy.
+- **Success:** the metals ex-gold basket has Sharpe ≥ 0.3 after swap, and ≥ 2 of 3 metals positive on their own. Then paper.
 
 ## H004: FX carry with trend filter (open)
 - **Mechanism:** interest-rate differential risk premium; the trend filter avoids carry crashes (e.g. JPY unwinds).

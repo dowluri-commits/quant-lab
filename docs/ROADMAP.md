@@ -16,7 +16,9 @@
 - [ ] H001d trend on PIT majors (top-5)
 - [ ] H002 v2: carry on the *excess* over the 10.95%/yr baseline funding; top-K ranking; add Bybit/OKX funding (needs data source reachable from runner)
 - [ ] H001 v2: regime filter (BTC above 200d MA + breadth) to fix the long/short short-side bleed
-- [ ] H003 v2: FX swap/rollover model (policy-rate differentials), then FX carry (H004)
+- [x] H003 FX + gold trend: rejected (Sharpe −0.30 after swap proxy; only gold positive) (2026-12-16)
+- [ ] H007 metals trend on unseen metals (XAG, XPT, XPD)
+- [ ] FX swap/rollover model (policy-rate differentials), then FX carry (H004)
 - [ ] Intraday FX: London-open breakout (H005) on 1m data, needs `fx --interval 1m` downloads on a faster connection
 - [ ] Walk-forward harness: rolling re-fit, parameter-stability heatmaps
 - [ ] Portfolio layer: combine strategies by risk budget; correlation monitoring

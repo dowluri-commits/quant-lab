@@ -91,8 +91,9 @@ def fx_trend_tests() -> list[dict]:
         return []
     bars = {s: store.load_fx(s, "1h") for s in syms}
     # Daily close at 21:00 UTC (~NY 5pm rollover region; avoids the illiquid rollover hour itself).
+    # Last hourly mid in (D-1 21:00, D 21:00] UTC (exact-21:00 sampling dropped gold days; see H003 note).
     px = pd.DataFrame({s: b.mid_close for s, b in bars.items()})
-    px = px[px.index.hour == 21]
+    px = px.resample("1D", label="right", closed="right", offset="21h").last()
     px = px[px.index.dayofweek < 5]
     rets = px.pct_change(fill_method=None)
     # cost = half the median spread at that hour + broker commission/slippage
