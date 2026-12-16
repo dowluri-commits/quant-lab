@@ -67,7 +67,7 @@ H001 long-only on the fixed engine (Sharpe 1.06, MaxDD −17%). Pass bar per che
 - **Rules:** hourly; signal = trailing 72h realised funding annualised; enter > 15%, exit < 0% (hysteresis); fixed 1/16 capital slot per pair, 0.75 notional per leg; costs both legs.
 - **Variants tried:** enter/exit 15/0 and 25/5, taker and maker (trial count: 4)
 - **Kill if:** net return < cash yield on USDT/USDC over a full cycle.
-- **Status 2026-12-16:** survives the PIT universe → **paper (pending)**; regime-dependent (≈0% in 2025–26).
+- **Status 2026-12-16:** survives the PIT universe → **paper (pending)** at 1.5× short-leg leverage with daily top-up (H002-S); realistic ≈4.6%/yr long-run, regime-dependent (≈0% in 2025–26).
 
 ## H002-R: Funding carry on the point-in-time universe (registered 2026-12-16, before any run)
 - **Result 2026-12-16: PASSES all 5 bars** (PIT taker: CAGR 7.0%, daily Sharpe 6.18, MaxDD −0.5%). Daily-vs-hourly validation failed as written (Sharpe at different sampling frequencies) and passes like-for-like (+16%). Promote to paper with conditions: see `notes/2026-12-16-h002-pit.md`.
@@ -77,6 +77,20 @@ H001 long-only on the fixed engine (Sharpe 1.06, MaxDD −17%). Pass bar per che
 - **Not trials:** taker vs maker reported, nothing selected; H002 family trial count stays 4.
 - **Pass (promote to paper):** full-sample Sharpe ≥ 1.5; MaxDD ≥ −10%; CAGR ≥ 4% (cash-yield hurdle on stablecoins); holdout return ≥ 0; ≤ 50% of P&L from any single coin.
 - **Diagnostics:** worst single-day pair loss (basis blowout), P&L from coins that later died, share of days invested.
+
+## H002-S: Short-leg liquidation stress test (registered 2026-12-16, before any run)
+- **Result 2026-12-16:** decision rule picks **1.5×** isolated with daily top-up (0.8 liq/yr, CAGR 4.6%, Sharpe 3.5, MaxDD −1.7%). The 3× H002-R book drops to ≈0% CAGR after liquidations. No-top-up fails at every leverage. Portfolio margin at 3× ≈ 5.9% if the assumed haircuts hold. See `notes/2026-12-16-h002-stress.md`.
+- **Question:** how much leverage can the short perp leg run before liquidations eat the carry?
+- **Setup:** H002-R PIT book (taker). Each held pair-day, the short's adverse excursion = day high ÷ reference − 1, using (a) **mark-price** highs (what Binance liquidates on) and (b) last-price highs (conservative wicks).
+- **Margin policies:**
+  - *Isolated, daily top-up*: margin reset to target at each 00:00 UTC; reference = prior close.
+  - *Isolated, no top-up* (worst case): reference = entry price; margin erodes as price rises; resets after a liquidation.
+  - *Portfolio/unified margin*: spot leg is collateral at haircut h (BTC/ETH 0.95, others 0.80, **assumed**; check venue tables before live). Liquidation when price multiple x > (1 + m) / (1 − h + mmr).
+- **Liquidation threshold (isolated):** excursion > m − mmr, with m = 1/leverage, mmr = 2% (conservative across tiers).
+- **Cost per liquidation event:** notional × [(high − close)/reference (unhedged retrace to the close re-hedge) + mmr + 1.25% liquidation fee] + perp re-entry taker cost.
+- **Capital:** a slot holds spot N plus margin m·N, so N = slot / (1 + m); returns scale with N (current book: N = 0.75 at 3×).
+- **Grid:** short-leg leverage 1×, 1.5×, 2×, 3×, 5×.
+- **Decision rule (pre-committed):** paper-trade at the **highest leverage** whose mark-price, daily-top-up case has ≤ 1 liquidation per year across the book AND net CAGR ≥ 4% AND MaxDD ≥ −5%. Last-price and no-top-up cases are reported as stress, not used to pick.
 
 ## H003: FX + gold time-series trend
 - **Status:** testing (baseline run 2026-12-16)

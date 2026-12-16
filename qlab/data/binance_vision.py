@@ -76,21 +76,24 @@ def _to_utc(ts: pd.Series) -> pd.DatetimeIndex:
 
 
 def download_klines(symbol: str, market: str = "um", interval: str = "1h",
-                    start: str = "2020-01", workers: int = 8) -> pd.DataFrame:
-    """Download and parse klines; returns OHLCV indexed by bar close time (UTC)."""
+                    start: str = "2020-01", workers: int = 8, kind: str = "klines") -> pd.DataFrame:
+    """Download and parse klines; returns OHLCV indexed by bar close time (UTC).
+
+    kind: "klines" (last price) or, for market="um", "markPriceKlines" / "indexPriceKlines".
+    """
     today = date.today()
     mp = MARKET_PATH[market]
     jobs = []
     for m in _months(start, today):
         fn = f"{symbol}-{interval}-{m}.zip"
-        jobs.append((f"{BASE}/{mp}/monthly/klines/{symbol}/{interval}/{fn}",
-                     RAW_DIR / "binance" / market / "klines" / symbol / interval / fn, False))
+        jobs.append((f"{BASE}/{mp}/monthly/{kind}/{symbol}/{interval}/{fn}",
+                     RAW_DIR / "binance" / market / kind / symbol / interval / fn, False))
     # Current partial month from daily archives (published with ~1 day lag).
     d = today.replace(day=1)
     while d < today - timedelta(days=1):
         fn = f"{symbol}-{interval}-{d.isoformat()}.zip"
-        jobs.append((f"{BASE}/{mp}/daily/klines/{symbol}/{interval}/{fn}",
-                     RAW_DIR / "binance" / market / "klines_daily" / symbol / interval / fn, False))
+        jobs.append((f"{BASE}/{mp}/daily/{kind}/{symbol}/{interval}/{fn}",
+                     RAW_DIR / "binance" / market / f"{kind}_daily" / symbol / interval / fn, False))
         d += timedelta(days=1)
 
     with ThreadPoolExecutor(workers) as ex:
@@ -102,7 +105,7 @@ def download_klines(symbol: str, market: str = "um", interval: str = "1h",
     df.index = _to_utc(df["open_time"]) + pd.Timedelta(INTERVAL_DELTA[interval])
     df.index.name = "ts"
     keep = ["open", "high", "low", "close", "volume", "quote_volume", "trades", "taker_buy_volume"]
-    df = df[keep].astype(float)
+    df = df[keep].apply(pd.to_numeric, errors="coerce")
     df = df[~df.index.duplicated(keep="last")].sort_index()
     return df
 

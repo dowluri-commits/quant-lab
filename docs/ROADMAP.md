@@ -10,7 +10,8 @@
 - [x] H001 robustness (R1–R7): mechanically robust, but survivorship-inflated → not promoted (2026-12-16)
 - [x] Point-in-time crypto universe (`qlab/universe.py`, 935 perps incl. delisted). **Use it for all new crypto tests.**
 - [x] H002 carry re-run on the PIT universe: passes, survivorship-neutral (2026-12-16)
-- [ ] H002 intraday liquidation stress test (hourly highs; unified-margin assumptions)
+- [x] H002 liquidation stress test → 1.5× isolated + daily top-up (2026-12-16)
+- [ ] Verify portfolio-margin collateral haircuts on the target venue (upgrade path to 2–3×)
 - [ ] Cross-venue funding data (Bybit/OKX) to raise invested days
 - [ ] H001d trend on PIT majors (top-5)
 - [ ] H002 v2: carry on the *excess* over the 10.95%/yr baseline funding; top-K ranking; add Bybit/OKX funding (needs data source reachable from runner)
@@ -25,6 +26,7 @@
 - [ ] Crypto: Binance Futures testnet / Bybit testnet via `ccxt` sandbox mode
 - [ ] FX: OANDA practice or IBKR paper API
 - [ ] Journal every fill: expected vs. realised price → calibrates `costs.py`
+- [ ] H002 bot: 1.5× short leg, daily 00:00 UTC margin top-up, intraday alarm at +40% excursion
 - [ ] Daily P&L reconciliation and a drift alarm (live Sharpe vs. backtest band)
 
 ## Phase 3: live (small)
