@@ -24,9 +24,9 @@ import numpy as np
 import pandas as pd
 import requests
 
-from qlab.config import DATA_DIR, FX_UNIVERSE, METALS, RAW_DIR
+from qlab.config import DATA_DIR, FX_CARRY_EXTRA, FX_UNIVERSE, METALS, RAW_DIR
 
-DIVISOR = {**FX_UNIVERSE, **METALS}
+DIVISOR = {**FX_UNIVERSE, **FX_CARRY_EXTRA, **METALS}
 
 BASE = "https://datafeed.dukascopy.com/datafeed"
 _session = requests.Session()

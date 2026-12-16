@@ -21,6 +21,9 @@ FX_UNIVERSE = {
     "USDCAD": 1e5, "USDCHF": 1e5, "NZDUSD": 1e5, "XAUUSD": 1e3,
 }
 
+# Extra currencies for the FX carry cross-section (H004b). NZDUSD is also in FX_UNIVERSE.
+FX_CARRY_EXTRA = {"NZDUSD": 1e5, "USDNOK": 1e5, "USDSEK": 1e5, "USDMXN": 1e5, "USDZAR": 1e5}
+
 # Metals beyond gold (H007). Dukascopy: XAG is spot; XPT/XPD are commodity CFDs ("CMD").
 METALS = {"XAGUSD": 1e3, "XPTCMDUSD": 1e3, "XPDCMDUSD": 1e3}
 
