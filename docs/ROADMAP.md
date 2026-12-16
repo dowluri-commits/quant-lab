@@ -9,7 +9,9 @@
 ## Phase 1: research depth (next)
 - [x] H001 robustness (R1–R7): mechanically robust, but survivorship-inflated → not promoted (2026-12-16)
 - [x] Point-in-time crypto universe (`qlab/universe.py`, 935 perps incl. delisted). **Use it for all new crypto tests.**
-- [ ] H002 carry re-run on the PIT universe (required before any promotion)
+- [x] H002 carry re-run on the PIT universe: passes, survivorship-neutral (2026-12-16)
+- [ ] H002 intraday liquidation stress test (hourly highs; unified-margin assumptions)
+- [ ] Cross-venue funding data (Bybit/OKX) to raise invested days
 - [ ] H001d trend on PIT majors (top-5)
 - [ ] H002 v2: carry on the *excess* over the 10.95%/yr baseline funding; top-K ranking; add Bybit/OKX funding (needs data source reachable from runner)
 - [ ] H001 v2: regime filter (BTC above 200d MA + breadth) to fix the long/short short-side bleed
@@ -18,7 +20,7 @@
 - [ ] Walk-forward harness: rolling re-fit, parameter-stability heatmaps
 - [ ] Portfolio layer: combine strategies by risk budget; correlation monitoring
 
-## Phase 2: paper trading
+## Phase 2: paper trading (first candidate: H002 funding carry)
 - [ ] Runner on a small always-on VPS (a non-US region; Binance/Bybit APIs geo-block some cloud regions)
 - [ ] Crypto: Binance Futures testnet / Bybit testnet via `ccxt` sandbox mode
 - [ ] FX: OANDA practice or IBKR paper API

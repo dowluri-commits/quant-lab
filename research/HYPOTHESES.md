@@ -67,6 +67,16 @@ H001 long-only on the fixed engine (Sharpe 1.06, MaxDD −17%). Pass bar per che
 - **Rules:** hourly; signal = trailing 72h realised funding annualised; enter > 15%, exit < 0% (hysteresis); fixed 1/16 capital slot per pair, 0.75 notional per leg; costs both legs.
 - **Variants tried:** enter/exit 15/0 and 25/5, taker and maker (trial count: 4)
 - **Kill if:** net return < cash yield on USDT/USDC over a full cycle.
+- **Status 2026-12-16:** survives the PIT universe → **paper (pending)**; regime-dependent (≈0% in 2025–26).
+
+## H002-R: Funding carry on the point-in-time universe (registered 2026-12-16, before any run)
+- **Result 2026-12-16: PASSES all 5 bars** (PIT taker: CAGR 7.0%, daily Sharpe 6.18, MaxDD −0.5%). Daily-vs-hourly validation failed as written (Sharpe at different sampling frequencies) and passes like-for-like (+16%). Promote to paper with conditions: see `notes/2026-12-16-h002-pit.md`.
+- **Universe:** monthly PIT top-16 USDT perps by trailing 30d quote volume (same as H001-R R7: 935 perps incl. dead, TradFi excluded), and a Binance **spot** pair must exist with data that day (otherwise the trade is impossible).
+- **Rules:** H002 unchanged (enter > 15%/yr trailing 3-day realised funding, exit < 0%, 1/16 fixed slot, 0.75 notional per leg, taker costs on both legs). Leaving the universe or delisting forces an exit.
+- **Resolution:** daily bars (00:00 UTC) instead of hourly, to keep the 144-coin download small. Validated first on the fixed 16: daily must give Sharpe within ±25% and CAGR within 2 pp of the hourly result (2.85 / 6.8%).
+- **Not trials:** taker vs maker reported, nothing selected; H002 family trial count stays 4.
+- **Pass (promote to paper):** full-sample Sharpe ≥ 1.5; MaxDD ≥ −10%; CAGR ≥ 4% (cash-yield hurdle on stablecoins); holdout return ≥ 0; ≤ 50% of P&L from any single coin.
+- **Diagnostics:** worst single-day pair loss (basis blowout), P&L from coins that later died, share of days invested.
 
 ## H003: FX + gold time-series trend
 - **Status:** testing (baseline run 2026-12-16)

@@ -128,8 +128,7 @@ def r7(rows):
             if not f.empty:
                 f.to_parquet(fund_dir / f"{s}.parquet")
     have = [s for s in ever if (fund_dir / f"{s}.parquet").exists()]
-    fund = store.funding_panel(have, px.index - pd.Timedelta("1D"))  # daily bar (t-1d, t]
-    fund.index = px.index
+    fund = store.funding_panel(have, px.index)  # event e -> first bar close >= e, i.e. bar (t-1d, t]
     fund = fund.reindex(columns=px.columns).fillna(0.0)
 
     px_u, fund_u, mem_u = px[ever], fund[ever], member[ever]
