@@ -20,6 +20,8 @@ qlab/
   backtest.py            vectorised engine: next-bar execution, turnover costs, carry/funding
   metrics.py             Sharpe/Sortino/MaxDD, Probabilistic & Deflated Sharpe
   strategies/            one module per hypothesis family
+  universe.py            point-in-time universe (survivorship-free)
+  paper/                 H002 paper bot: engine, simulated broker, SQLite ledger, report, CLI
 research/
   HYPOTHESES.md          pre-registered hypothesis log (write BEFORE testing)
   run_baselines.py       reproducible baseline runs
@@ -27,6 +29,18 @@ research/
   results/               small CSV outputs (tracked)
 docs/ROADMAP.md          phases and promotion gates
 tests/                   engine and parser tests
+```
+
+## Paper trading
+
+The first strategy in paper trading is **H002 funding carry** (1.5× short leg, daily margin top-up).
+It runs on your own machine with live Binance public data and simulated fills: see
+[`docs/PAPER_TRADING.md`](docs/PAPER_TRADING.md).
+
+```bash
+python -m qlab.paper check    # connectivity + preview
+python -m qlab.paper run      # start the bot
+python -m qlab.paper report   # P&L and execution quality
 ```
 
 ## Quick start

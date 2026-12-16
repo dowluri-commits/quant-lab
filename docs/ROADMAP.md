@@ -26,7 +26,9 @@
 - [ ] Crypto: Binance Futures testnet / Bybit testnet via `ccxt` sandbox mode
 - [ ] FX: OANDA practice or IBKR paper API
 - [ ] Journal every fill: expected vs. realised price → calibrates `costs.py`
-- [ ] H002 bot: 1.5× short leg, daily 00:00 UTC margin top-up, intraday alarm at +40% excursion
+- [x] H002 bot (sim mode): 1.5× short leg, daily 00:05 UTC top-up, +40% alarm, mark-high liquidation check, SQLite ledger, report (2026-12-16)
+- [ ] Run H002 paper for ≥ 3 months on the user's machine; review KPIs in `docs/PAPER_TRADING.md`
+- [ ] Testnet/live executor behind the same broker interface
 - [ ] Daily P&L reconciliation and a drift alarm (live Sharpe vs. backtest band)
 
 ## Phase 3: live (small)

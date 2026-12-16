@@ -1,0 +1,38 @@
+# H002 funding-carry paper bot. Defaults follow the H002-S spec (research/notes/2026-12-16-h002-stress.md).
+# Any key left out uses the default in qlab/paper/config.py.
+
+[account]
+mode = "sim"               # live public data, simulated fills; no API keys, no orders
+capital_usdt = 10000
+reserve_frac = 0.20        # unallocated cash for margin top-ups
+
+[universe]
+universe_size = 16         # monthly point-in-time top-N by 30-day perp volume
+universe_candidates = 40
+min_listing_days = 200
+n_slots = 16
+
+[signal]
+signal_window_h = 72       # trailing realised funding, annualised
+enter_ann = 0.15
+exit_ann = 0.0
+max_spot_perp_gap = 0.10
+
+[risk]
+leverage = 1.5             # short perp leg (H002-S decision)
+topup_alarm = 0.40         # immediate top-up if mark rises 40% since last top-up
+release_excess_above = 1.5
+mmr = 0.02
+
+[costs]
+fee_spot = 0.0010          # 0.075% with BNB fee discount
+fee_perp = 0.0005
+model_pair_cost_bps = 18.0
+
+[schedule]
+poll_seconds = 300
+daily_cycle_utc = "00:05"
+
+[files]
+db_path = "paper/state.db"
+log_path = "paper/bot.log"
