@@ -35,7 +35,7 @@ Pt −15%), 2026-02-07 (Ag +16%). Cross-metal, same-day moves after the 2025 run
 
 ## Read-out
 1. **The gold result from H003 does not generalise to other precious metals.** The strong holdout (+19%)
-   is one regime, the 2025 metals mania. The trend book lost money in 4 of the 6 prior years.
+   is one regime, the 2025 metals mania. The trend book lost money in 5 of the 6 prior years (2020 was the only gain).
 2. Platinum and palladium behave like industrial commodities: long range-bound or declining stretches with
    violent reversals. Silver sits in between (weakly positive).
 3. **Gold-only trend stays unproven.** It cannot be tested cleanly on gold's own history, which has been
