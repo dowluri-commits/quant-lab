@@ -611,6 +611,7 @@ def build(beats, out, work, model, tail=1.6, scale=1, crf=18, length_scale=1.0, 
                            "-r", str(FPS), "-i", "-", "-i", f"{work}/mix.wav", "-c:v", "libx264", "-preset", "medium",
                            "-crf", str(crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-c:a", "aac",
                            "-b:a", "256k", "-shortest", out], stdin=subprocess.PIPE)
+    open_idx, clips = -1, {}
     for f in range(nf):
         gt = f / FPS
         idx = len(timeline) - 1
@@ -620,6 +621,18 @@ def build(beats, out, work, model, tail=1.6, scale=1, crf=18, length_scale=1.0, 
         tl = timeline[idx]
         lt = gt - tl["t"]
         NOW[0] = gt
+        if idx != open_idx:  # stream this beat's footage
+            for cl in clips.values():
+                cl.close()
+            clips = {}
+            for name, spec in tl["beat"].get("clips", {}).items():
+                from vox import Clip
+                clips[name] = Clip(spec["path"], Wp, Hp, start=spec.get("start", 0), grade=spec.get("grade", "noir"),
+                                   speed=spec.get("speed", 1.0))
+            tl["ev"].clips = clips
+            open_idx = idx
+        for cl in clips.values():
+            cl.next()
         rgb(c, VOID); c.paint()
         c.save()
         z, cx, cy = 1 + 0.035 * clamp(lt / tl["d"]), W / 2, 470
@@ -670,6 +683,8 @@ def build(beats, out, work, model, tail=1.6, scale=1, crf=18, length_scale=1.0, 
         ff.stdin.write(bytes(surf.get_data()))
         if preview and f % preview == 0:
             surf.write_to_png(f"{work}/pv_{f:05d}.png")
+    for cl in clips.values():
+        cl.close()
     ff.stdin.close(); ff.wait()
     return total
 
