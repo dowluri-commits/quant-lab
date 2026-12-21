@@ -1,14 +1,15 @@
 # EP01 — Upload kit
 
 ## Title (use A first)
-- **A:** Why Your Dentist Suddenly Wants $4,000
-- **B (A/B test):** Wall Street Is Buying Your Dentist. Here's the Playbook.
+- **A:** Wall Street Quietly Bought Your Dentist
+- **B (A/B test):** Why Your Dentist Suddenly Wants $4,000
 - **C (backup):** The Secret Reason Your Dentist Bill Exploded
 
 Use YouTube Studio → *Test & compare* with A vs B (same thumbnail) for the first 7 days.
 
 ## Thumbnail
-- `thumbnail.jpg` — 1280×720, ~115 KB (upload this, under 2 MB limit)
+- `thumbnail_A.jpg` — 1280×720 (upload this)
+- `thumbnail.jpg` — backup for Test & compare
 - `thumbnail_4k.png` — master
 - Read at phone size: one number ("$4,000?"), one 3-word kicker, a worried face, a villain. Nothing else.
 
@@ -21,17 +22,17 @@ Private equity firms have been quietly buying dental practices across America. T
 
 ⏱ CHAPTERS
 0:00 Jake's $4,200 bill
-0:46 The offer Dr. Miller couldn't refuse
-1:30 Step 1: Buy
-2:01 Step 2: Borrow
-2:38 Step 3: Squeeze
-3:27 The 50-dentist experiment
-4:08 Step 4: Finance
-4:49 Step 5: Flip
-5:07 The fair part
-5:26 The 3 questions that protect you
-6:00 What Jake did
-6:14 It's not just dentists
+0:49 The offer Dr. Miller couldn't refuse
+1:37 Step 1: Buy
+2:08 Step 2: Borrow
+2:45 Step 3: Squeeze
+3:39 The 50-dentist experiment
+4:21 Step 4: Finance
+5:03 Step 5: Flip
+5:26 The fair part
+5:48 The 3 questions that protect you
+6:24 What Jake did
+6:37 It's not just dentists
 
 📚 SOURCES
 • American Dental Association, Health Policy Institute — dentist affiliation with dental support organizations (DSOs)
