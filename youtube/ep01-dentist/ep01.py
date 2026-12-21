@@ -484,7 +484,7 @@ add("So right there at the front desk, before you leave, someone slides over a f
     SHOT("a", ann=[("big", "interest", "0% INTEREST!", 470, (0.3, 0.95, 0.5), 150)]), clips={"a": C("card_terminal")}, hud=HUD(4200),
     sfx=[("interest", "chime")])
 add("It's a medical credit card. And here's the {catch}.",
-    SHOT("a", ann=[("chip", 0.3, "MEDICAL CREDIT CARD"), ("stamp", "catch", 1300, 600, "THE CATCH", CRIMSON, 90, -8)]),
+    SHOT("a", ann=[("chip", 0.3, 120, 200, "MEDICAL CREDIT CARD"), ("stamp", "catch", 1300, 600, "THE CATCH", CRIMSON, 90, -8)]),
     clips={"a": C("typing_card")}, hud=HUD(4200), sfx=[("catch", "hit")])
 add("On a lot of these cards, if you haven't paid off every last cent when the promo ends, they charge you all the interest, [backdated] to day one. Often at more than {twenty five percent}.",
     SHOT("a", dark=0.3, ann=[("stamp", "backdated", 960, 380, "DEFERRED INTEREST", CRIMSON, 90, -6),
@@ -564,10 +564,16 @@ def main():
         noir.build(B, f"{WORK}/chunk_{'4k' if k4 else 'hd'}_{i:02d}.mp4", WORK, MODEL, scale=sc, crf=17 if k4 else 20,
                    frames=(a, b), video_only=True, length_scale=1.0)
         print("chunk done", i, a, b)
+    elif mode == "range":   # render [a, b) to its own part file (resumable rendering)
+        a, b = int(sys.argv[2]), int(sys.argv[3])
+        noir.build(B, f"{WORK}/part_{a:05d}.mp4", WORK, MODEL, scale=sc, crf=17, frames=(a, b), video_only=True)
+        print("part done", a, b)
     elif mode == "mux":
         n = int(sys.argv[2]); tag = "4k" if k4 else "hd"
         lst = f"{WORK}/list_{tag}.txt"
-        open(lst, "w").write("".join(f"file '{WORK}/chunk_{tag}_{i:02d}.mp4'\n" for i in range(n)))
+        files = sys.argv[3:] if len(sys.argv) > 3 and not sys.argv[3].startswith("--") else [f"{WORK}/chunk_{tag}_{i:02d}.mp4" for i in range(n)]
+        files = [f for f in files if not f.startswith("--")]
+        open(lst, "w").write("".join(f"file '{f}'\n" for f in files))
         out = os.path.join(HERE, f"EP01_Why_Your_Dentist_Wants_4000_{'4K' if k4 else 'HD'}.mp4")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", f"{WORK}/mix.wav",
                         "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", out], check=True)

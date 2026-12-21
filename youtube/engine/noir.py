@@ -622,7 +622,7 @@ def build(beats, out, work, model, tail=1.6, scale=1, crf=18, length_scale=1.0, 
     c = cairo.Context(surf); c.scale(scale, scale)
     buf = np.ndarray((Hp, Wp, 4), np.uint8, buffer=surf.get_data())
     vin = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{Wp}x{Hp}", "-r", str(FPS), "-i", "-"]
-    venc = ["-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p", "-threads", "2"]
+    venc = ["-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p", "-threads", "2", "-x264-params", "rc-lookahead=12"]
     if video_only:
         cmd = vin + venc + [out]
     else:
