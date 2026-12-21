@@ -5,7 +5,7 @@ python3 youtube/ep01-dentist/ep01.py chunk i n [--4k] # render chunk i of n (vid
 python3 youtube/ep01-dentist/ep01.py mux n [--4k]     # concat chunks + mux audio
 python3 youtube/ep01-dentist/ep01.py beats a b        # 1080p test render of beats a..b
 """
-import math, os, sys, subprocess
+import math, os, re, sys, subprocess
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "engine"))
 sys.path.insert(0, os.path.dirname(__file__))
 import lib
@@ -548,11 +548,62 @@ add("Private equity has also been buying [vet clinics], [dermatology] offices, a
 add("If your vet bill has suddenly doubled, now you know where to look.", SHOT("a", kb=(1.0, 1.25, (0, 0), (0.08, 0))), clips={"a": C("vet", start=4)})
 add("That's the next video. [Subscribe], so you don't miss it.", ENDCARD, clips={"a": C("vet")}, pause=2.5, sfx=[("Subscribe", "chime")])
 
+# ------------------------------------------------------------------ recorded voiceover
+VO_DIR = "/tmp/claude-0/s/176501027019/scratchpad/vo"
+
+def _norm(w):
+    w = w.lower().replace("dr.", "doctor")
+    return re.sub(r"[^a-z0-9]", "", w)
+
+def apply_vo():
+    """Slice the recorded voiceover per beat using Whisper word timestamps."""
+    import json, wave, difflib
+    import numpy as np
+    global WORK
+    WORK = WORK + "_vo"
+    tw_ = json.load(open(f"{VO_DIR}/words.json"))
+    with wave.open(f"{VO_DIR}/vo44.wav") as wf:
+        audio = np.frombuffer(wf.readframes(wf.getnframes()), np.int16).astype(np.float32) / 32768
+    sw, owner = [], []
+    for i, b in enumerate(B):
+        for w in lib.parse(b["text"]):
+            sw.append(w["w"]); owner.append(i)
+    a_ = [_norm(w) for w in sw]; b_ = [_norm(w[0]) for w in tw_]
+    t = [None] * len(sw)
+    for blk in difflib.SequenceMatcher(None, a_, b_, autojunk=False).get_matching_blocks():
+        for k in range(blk.size):
+            t[blk.a + k] = (tw_[blk.b + k][1], tw_[blk.b + k][2])
+    known = [k for k in range(len(t)) if t[k]]
+    print(f"aligned {len(known)}/{len(sw)} words")
+    end_audio = len(audio) / lib.SR
+    for k in range(len(t)):          # interpolate gaps
+        if t[k] is None:
+            prv = max([j for j in known if j < k], default=None); nxt = min([j for j in known if j > k], default=None)
+            t0 = t[prv][1] if prv is not None else 0.0
+            t1 = t[nxt][0] if nxt is not None else end_audio
+            n = (nxt if nxt is not None else len(t)) - (prv if prv is not None else -1)
+            pos = k - (prv if prv is not None else -1)
+            x0 = t0 + (t1 - t0) * (pos - 1) / n; x1 = t0 + (t1 - t0) * pos / n
+            t[k] = (x0, x1)
+    starts = []
+    for i in range(len(B)):
+        ks = [k for k in range(len(sw)) if owner[k] == i]
+        starts.append(max(0.0, t[ks[0]][0] - 0.12))
+    starts[0] = 0.0
+    for i, b in enumerate(B):
+        s0 = starts[i]; s1 = starts[i + 1] if i + 1 < len(B) else end_audio
+        b["audio"] = audio[int(s0 * lib.SR):int(s1 * lib.SR)].copy()
+        b["wt"] = [(t[k][0] - s0, t[k][1] - s0) for k in range(len(sw)) if owner[k] == i]
+        b["lead"] = 0.0
+        b["pause"] = 2.5 if i == len(B) - 1 else (1.2 if "[eighty] dollars" in b["text"] else 0.0)
+
 # ------------------------------------------------------------------ CLI
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "audio"
     k4 = "--4k" in sys.argv
     sc = 2 if k4 else 1
+    if "--vo" in sys.argv:
+        apply_vo()
     os.makedirs(WORK, exist_ok=True)
     if mode == "audio":
         total, nf = noir.build(B, None, WORK, MODEL, audio_only=True, length_scale=1.0)
@@ -566,7 +617,7 @@ def main():
         print("chunk done", i, a, b)
     elif mode == "range":   # render [a, b) to its own part file (resumable rendering)
         a, b = int(sys.argv[2]), int(sys.argv[3])
-        noir.build(B, f"{WORK}/part_{a:05d}.mp4", WORK, MODEL, scale=sc, crf=17, frames=(a, b), video_only=True)
+        noir.build(B, f"{WORK}/part_{'4k' if k4 else 'hd'}_{a:05d}.mp4", WORK, MODEL, scale=sc, crf=17 if k4 else 19, frames=(a, b), video_only=True)
         print("part done", a, b)
     elif mode == "mux":
         n = int(sys.argv[2]); tag = "4k" if k4 else "hd"

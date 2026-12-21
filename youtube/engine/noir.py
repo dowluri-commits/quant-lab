@@ -570,10 +570,16 @@ def build(beats, out, work, model, tail=1.6, scale=1, crf=18, length_scale=1.0, 
     t = 0.0
     for i, b in enumerate(beats):
         words = parse(b["text"])
-        a = voice(" ".join(w["w"] for w in words), f"{work}/n{i:02d}.wav", model, length_scale)
+        if b.get("audio") is not None:      # recorded voiceover slice
+            a = b["audio"]
+        else:
+            a = voice(" ".join(w["w"] for w in words), f"{work}/n{i:02d}.wav", model, length_scale)
         sp = len(a) / SR
         d = b.get("lead", 0.0) + sp + b.get("pause", 0.32)
         time_words(words, sp)
+        if b.get("wt"):
+            for w, (t0_, t1_) in zip(words, b["wt"]):
+                w["t0"], w["t1"] = t0_, t1_
         for w in words:
             w["t0"] += b.get("lead", 0.0); w["t1"] += b.get("lead", 0.0)
         timeline.append({"t": t, "d": d, "words": words, "ev": Ev(words), "beat": b})
