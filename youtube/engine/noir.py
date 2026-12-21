@@ -601,7 +601,9 @@ def build(beats, out, work, model, tail=1.6, scale=1, crf=18, length_scale=1.0, 
     env = np.zeros(n);
     for t0, a in vo:
         s = int(t0 * SR); env[s:s + len(a)] = 1
-    env = np.convolve(env, np.ones(SR // 4) / (SR // 4), "same")
+    k_ = SR // 4; cs = np.concatenate([[0.0], np.cumsum(env)])
+    i_ = np.arange(n); lo = np.clip(i_ - k_ // 2, 0, n); hi = np.clip(i_ + k_ // 2, 0, n)
+    env = (cs[hi] - cs[lo]) / k_
     mix[:n] += sc * (1 - 0.45 * env)
     mix = np.tanh(mix[:n] * 1.1) * 0.95
     st_ = np.stack([mix, mix], 1)

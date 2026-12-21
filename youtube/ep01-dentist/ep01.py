@@ -26,7 +26,7 @@ def C(name, grade="noir", start=0.0, speed=1.0):
 def char(kind, x, y, s=1.0, pose="idle", face="smile", look=0, t=0.0):
     arms = {"idle": (-18, -8, 18, 8), "wave": (-20, -10, 140, 150 + 22 * math.sin(t * 8)),
             "point": (-20, -10, 80, 85), "shrug": (-55, -130, 55, 130), "fist": (-20, -10, 150, 175),
-            "think": (-20, -10, 40, 160), "hold": (-15, -5, 25, 15)}[pose]
+            "think": (-20, -10, 40, 160), "hold": (-15, -5, 25, 15), "walk": (-18, -8, 18, 8)}[pose]
     legs = (-10, -4, 10, 4)
     if pose == "walk":
         arms, legs = lib.walk_arms(t * 9), lib.walk_legs(t * 9)
