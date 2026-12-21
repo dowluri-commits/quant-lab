@@ -49,12 +49,17 @@ def s_receipt(c, t, d, ev):
         for i, (sx, sy) in enumerate([(560, 300), (720, 290)]):
             with pop(c, sx, sy, prog(t, ts + 0.05 * i, 0.2)):
                 text(c, "!", sx, sy - 6 * abs(math.sin(t * 12)), 90, col=RED)
+
+def h_receipt(c, t, d, ev):
+    ts = ev.at("this")
     v = 4200 * ease_out(prog(t, ts, 0.7))
     counter(c, v, prog(t, ts - 0.1, 0.3), slam=prog(t, ts + 0.7, 0.25))
     burst(c, 1680, 125, 150, 320, prog(t, ts + 0.7, 0.5), col=RED)
 
-def s_items(c, t, d, ev):
+def h_bill(c, t, d, ev):
     counter(c, 4200)
+
+def s_items(c, t, d, ev):
     x0, y0, w, h = 560, 70, 800, 700
     with pop(c, 960, 430, prog(t, 0, 0.3)):
         c.save(); c.translate(8, 10)
@@ -88,9 +93,8 @@ def s_items(c, t, d, ev):
 
 def s_nothing(c, t, d, ev):
     tn = ev.at("Nothing")
-    counter(c, 4200)
     stick(c, 700, FLOOR, 2.0, arms=(-55, -130, 55, 130), face="flat")
-    qy = 260 + 10 * math.sin(t * 5)
+    qy = 200 + 10 * math.sin(t * 5)
     with pop(c, 700, qy, prog(t, 0.2, 0.3)):
         text(c, "?", 700, qy, 170, col=RED)
     with pop(c, 1280, 500, prog(t, 0.1, 0.35)):
@@ -206,9 +210,9 @@ def s_playbook(c, t, d, ev):
 
 def s_questions(c, t, d, ev):
     tt = ev.at("three")
-    rays(c, 960, 470, prog(t, tt, 0.6), col=BLUE, spin=t * 0.3)
+    rays(c, 960, 470, prog(t, 0, 0.6), col=BLUE, spin=t * 0.3)
     for i, x in enumerate((560, 960, 1360)):
-        p = prog(t, tt + i * 0.25, 0.45)
+        p = prog(t, 0.05 + i * 0.2, 0.4)
         if p <= 0:
             continue
         k = max(0.02, ease_back(p))
@@ -231,13 +235,13 @@ BEATS = [
          cam=[("Jake", 1.06, 1100, 500)]),
     dict(text="Jake went to the dentist for a simple [cleaning].", scene=s_walk_in,
          sfx=[("simple", "pop")]),
-    dict(text="Thirty minutes later, he walked out with {this}.", scene=s_receipt,
+    dict(text="Thirty minutes later, he walked out with {this}.", scene=s_receipt, hud=h_receipt,
          sfx=[(0.25, "riser"), ("this", "ding"), ("this", "boom")],
          cam=[(0.0, 1.0, 960, 470), ("this", 1.12, 900, 520)]),
     dict(text="Two [crowns]. A [deep] cleaning. And a watch spot that suddenly needed treatment {today}.",
-         scene=s_items, sfx=[("crowns", "pop"), ("deep", "pop"), ("watch", "pop"), ("today", "thud")],
+         scene=s_items, hud=h_bill, sfx=[("crowns", "pop"), ("deep", "pop"), ("watch", "pop"), ("today", "thud")],
          cam=[("crowns", 1.05, 960, 420), ("today", 1.12, 1100, 560)]),
-    dict(text="Here's the strange part. {Nothing} hurt.", scene=s_nothing, overlay=o_wait,
+    dict(text="Here's the strange part. {Nothing} hurt.", scene=s_nothing, hud=h_bill, overlay=o_wait,
          sfx=[(0.0, "scratch"), ("Nothing", "ding")], pause=0.45, cut=True,
          cam=[(0.0, 1.15, 760, 500), ("Nothing", 1.0, 960, 470)]),
     dict(text="For twelve years, Jake saw the same dentist. Doctor [Miller]. Same chair, same jokes, same [eighty] dollar bill.",

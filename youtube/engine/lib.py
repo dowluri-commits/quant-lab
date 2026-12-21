@@ -464,16 +464,16 @@ def paper():
     return _TEX
 
 # ---------------------------------------------------------------- captions / timing
-TOK = re.compile(r"(\[[^\]]+\]|\{[^}]+\}|\S+)")
+TOK = re.compile(r"(\[[^\]]+\]\S*|\{[^}]+\}\S*|\S+)")
 
 def parse(markup):
     words = []
     for tkn in TOK.findall(markup):
         col = INK
         if tkn.startswith("["):
-            col, tkn = BLUE, tkn[1:-1]
+            col, tkn = BLUE, tkn[1:].replace("]", "", 1)
         elif tkn.startswith("{"):
-            col, tkn = RED, tkn[1:-1]
+            col, tkn = RED, tkn[1:].replace("}", "", 1)
         if col is INK:
             for w in tkn.split():
                 words.append({"w": w, "col": col})
@@ -531,8 +531,11 @@ def draw_caption(c, words, t, y=1000, size=66):
     ws = [text_w(c, w["w"], size, "Patrick Hand") for w in cur]
     total = sum(ws) + sp * (len(ws) - 1)
     x = W / 2 - total / 2
-    rrect(c, x - 34, y - size * 0.72, total + 68, size * 1.44, size * 0.72)
-    rgb(c, BG, 0.92); c.fill()
+    shown = [ww for w, ww in zip(cur, ws) if t >= w["t0"] - 0.02]
+    sw = sum(shown) + sp * max(0, len(shown) - 1)
+    if shown:
+        rrect(c, x - 34, y - size * 0.72, sw + 68, size * 1.44, size * 0.72)
+        rgb(c, BG, 0.92); c.fill()
     for w, ww in zip(cur, ws):
         if t >= w["t0"] - 0.02:
             p = prog(t, w["t0"] - 0.02, 0.14)
@@ -698,6 +701,10 @@ def build(beats, out, work, model, tail=1.2, preview_every=None, music=True, len
         c.translate(W / 2 + ox, 470 + oy); c.scale(z, z); c.translate(-cx, -cy)
         tl["beat"]["scene"](c, lt, tl["d"], tl["ev"])
         c.restore()
+        if tl["beat"].get("hud"):
+            c.save(); c.translate(ox * 0.3, oy * 0.3)
+            tl["beat"]["hud"](c, lt, tl["d"], tl["ev"])
+            c.restore()
         if tl["beat"].get("overlay"):
             tl["beat"]["overlay"](c, lt, tl["d"], tl["ev"])
         draw_caption(c, tl["words"], lt)
