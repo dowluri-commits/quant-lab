@@ -444,7 +444,7 @@ def us_network(c, x0, y0, k, t, nodes, hub, p_nodes, glow_a=1.0):
     return tr
 
 # ---------------------------------------------------------------- captions
-def caption(c, words, t, y=985, size=50):
+def caption(c, words, t, y=990, size=44):
     if not words:
         return
     cur = None
@@ -544,6 +544,11 @@ def score(dur, tension_points=()):
     return 0.05 * out / np.max(np.abs(out) + 1e-9) * 3 * fade
 
 def voice(text_, path, model, length_scale=1.0):
+    rs = path.replace(".wav", "_44k.wav")
+    key = path.replace(".wav", ".txt")
+    if os.path.exists(rs) and os.path.exists(key) and open(key).read() == text_ + f"|{length_scale}|{model}":
+        with wave.open(rs) as wf:
+            return np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768
     subprocess.run(["python3", "-m", "piper", "-m", model, "-f", path, "--length-scale", str(length_scale),
                     "--sentence-silence", "0.28"], input=text_.encode(), check=True, capture_output=True)
     rs = path.replace(".wav", "_44k.wav")
@@ -551,11 +556,13 @@ def voice(text_, path, model, length_scale=1.0):
           "equalizer=f=3500:t=q:w=1.5:g=2,acompressor=threshold=-20dB:ratio=3.5:attack=5:release=80,"
           "aecho=0.85:0.6:45|70:0.12|0.07,loudnorm=I=-15:TP=-1.5")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-af", af, "-ar", "44100", "-ac", "1", rs], check=True)
+    open(key, "w").write(text_ + f"|{length_scale}|{model}")
     with wave.open(rs) as wf:
         return np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768
 
 # ---------------------------------------------------------------- build
-def build(beats, out, work, model, tail=1.6, scale=1, crf=18, length_scale=1.0, preview=None):
+def build(beats, out, work, model, tail=1.6, scale=1, crf=18, length_scale=1.0, preview=None,
+          frames=None, video_only=False, audio_only=False):
     S_OUT[0] = scale
     _CACHE.clear()
     os.makedirs(work, exist_ok=True)
@@ -598,21 +605,29 @@ def build(beats, out, work, model, tail=1.6, scale=1, crf=18, length_scale=1.0, 
     mix[:n] += sc * (1 - 0.45 * env)
     mix = np.tanh(mix[:n] * 1.1) * 0.95
     st_ = np.stack([mix, mix], 1)
-    with wave.open(f"{work}/mix.wav", "wb") as wf:
+    if frames is None or not os.path.exists(f"{work}/mix.wav"):
+      with wave.open(f"{work}/mix.wav", "wb") as wf:
         wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(SR)
         wf.writeframes((st_ * 32767).astype(np.int16).tobytes())
 
     nf = int(total * FPS)
+    if audio_only:
+        return total, nf
+    f0, f1 = frames if frames else (0, nf)
+    f1 = min(f1, nf)
     Wp, Hp = W * scale, H * scale
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, Wp, Hp)
     c = cairo.Context(surf); c.scale(scale, scale)
     buf = np.ndarray((Hp, Wp, 4), np.uint8, buffer=surf.get_data())
-    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{Wp}x{Hp}",
-                           "-r", str(FPS), "-i", "-", "-i", f"{work}/mix.wav", "-c:v", "libx264", "-preset", "medium",
-                           "-crf", str(crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-c:a", "aac",
-                           "-b:a", "256k", "-shortest", out], stdin=subprocess.PIPE)
+    vin = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{Wp}x{Hp}", "-r", str(FPS), "-i", "-"]
+    venc = ["-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p", "-threads", "2"]
+    if video_only:
+        cmd = vin + venc + [out]
+    else:
+        cmd = vin + ["-i", f"{work}/mix.wav"] + venc + ["-movflags", "+faststart", "-c:a", "aac", "-b:a", "256k", "-shortest", out]
+    ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     open_idx, clips = -1, {}
-    for f in range(nf):
+    for f in range(f0, f1):
         gt = f / FPS
         idx = len(timeline) - 1
         for j, x in enumerate(timeline):
@@ -627,8 +642,8 @@ def build(beats, out, work, model, tail=1.6, scale=1, crf=18, length_scale=1.0, 
             clips = {}
             for name, spec in tl["beat"].get("clips", {}).items():
                 from vox import Clip
-                clips[name] = Clip(spec["path"], Wp, Hp, start=spec.get("start", 0), grade=spec.get("grade", "noir"),
-                                   speed=spec.get("speed", 1.0))
+                clips[name] = Clip(spec["path"], Wp, Hp, start=spec.get("start", 0) + lt * spec.get("speed", 1.0),
+                                   grade=spec.get("grade", "noir"), speed=spec.get("speed", 1.0))
             tl["ev"].clips = clips
             open_idx = idx
         for cl in clips.values():

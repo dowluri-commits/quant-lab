@@ -19,6 +19,8 @@ GRADES = {
     "sepia": "colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131,eq=contrast=1.06:brightness=-0.03",
     "mono": "hue=s=0,eq=contrast=1.2:brightness=-0.05",
     "xray": "hue=s=0,eq=contrast=1.35,colorchannelmixer=.2:.2:.2:0:.55:.55:.55:0:.65:.65:.65",
+    "warmblur": "gblur=sigma=9,eq=contrast=1.08:saturation=0.8:brightness=-0.04,colorbalance=rm=0.06:bm=-0.05",
+    "noirblur": "gblur=sigma=9,eq=contrast=1.12:saturation=0.72:brightness=-0.06",
     "red": "hue=s=0,eq=contrast=1.2:brightness=-0.06,colorchannelmixer=.9:.2:.1:0:.15:.15:.15:0:.15:.15:.15",
 }
 
@@ -26,6 +28,12 @@ class Clip:
     """Streams frames of a video file at a fixed size (in output pixels)."""
     def __init__(self, path, w, h, start=0.0, grade="noir", fps=FPS, speed=1.0):
         self.w, self.h = int(w), int(h)
+        try:
+            dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                                       capture_output=True, text=True).stdout.strip())
+            start = start % max(dur - 0.3, 0.5)
+        except ValueError:
+            pass
         vf = [f"setpts=PTS/{speed}" if speed != 1 else None,
               f"scale={self.w}:{self.h}:force_original_aspect_ratio=increase:flags=lanczos",
               f"crop={self.w}:{self.h}", f"fps={fps}", GRADES.get(grade, grade) if grade else None, "format=bgra"]
