@@ -3,7 +3,7 @@
 ## Owner
 - Beginner in Blender. Give short, simple, step-by-step instructions.
 - Little time: do as much as possible yourself.
-- PC: Windows, 16 GB RAM, 4 GB GPU (exact model still to be checked).
+- PC: Windows 11, i7-2600, 16 GB DDR3, NVIDIA GeForce GT 710 (2 GB). Too weak for Blender rendering: all rendering happens in the cloud session.
 - Working folder: this one. Don't change files outside it without asking.
 
 ## Channel: DOWLURI
@@ -81,3 +81,4 @@ The reference is a dark 2D-style fantasy fight animation. Notes from the owner's
   - Workbench: about 1.4 s per frame.
   - Cycles CPU at 16 samples: about 22 s per frame.
   - Good for building scenes and test shots. Too slow for minutes of final action, so render those on the owner's GPU.
+- DECISION (Dec 25): no Blender on the owner's PC. Use the "simple route": the owner makes Google Flow stills and the ElevenLabs voiceover, and the cloud session animates them (parallax, zooms, impact frames, counter, choices, captions, sound) with the engine in `../engine`.
