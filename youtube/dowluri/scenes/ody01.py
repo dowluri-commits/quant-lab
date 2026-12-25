@@ -20,7 +20,10 @@ VO_DIR = f"{S}/ody_vo"
 FINAL = os.path.join(HERE, "..", "final")
 
 # ------------------------------------------------------------------ images
-PICK = {}   # id -> seed; default 1
+PICK = dict(aeolus=3, argos=3, attack=1, beggar=1, boar=1, bow=1, calypso=3, cattle=2, caveentry=2, circe=1, family=1,
+            hallfight=2, hermes=3, hero_alone=2, hero_cave=1, hero_mast=3, hero_ship=2, ithaca=2, lotus=2, mother=3, nurse=2,
+            pigs=2, poseidon=1, raft=2, ruins=2, scar=3, scylla=2, sheep=3, sirens=2, stake=1, underworld=2, windbag=3, wine=2,
+            troyburn=5, suitors=5, reunion=5, party=5, plough=4, baby=5, horse=4, axes=5, giants=5, nightisle=5, thunder=5, messenger=5)
 FLOW = {"fleet": f"{S}/flow/fleet.png", "cavef": f"{S}/flow/cave.png"}
 
 def prep():
@@ -56,6 +59,89 @@ MOVES = {
     "up": (1.16, 1.16, (0, 0.05), (0, -0.05)), "down": (1.16, 1.16, (0, -0.05), (0, 0.05)),
     "punch": (1.30, 1.42, (0, 0), (0, 0)), "slow": (1.05, 1.10, (0, 0), (0, 0)),
 }
+
+
+# ------------------------------------------------------------------ themed UI (parchment + Greek key)
+INK = (0.20, 0.11, 0.04); RED_INK = (0.62, 0.10, 0.06); PAPER0 = (0.96, 0.89, 0.72); PAPER1 = (0.80, 0.66, 0.44)
+SERIF = "Cinzel"
+
+def _torn(c, x, y, w, h, seed, j=5):
+    rnd = random.Random(seed); pts = []
+    n = max(6, int(w / 26)); m = max(4, int(h / 26))
+    for i in range(n + 1): pts.append((x + w * i / n, y + rnd.uniform(-j, j)))
+    for i in range(1, m + 1): pts.append((x + w + rnd.uniform(-j, j), y + h * i / m))
+    for i in range(1, n + 1): pts.append((x + w - w * i / n, y + h + rnd.uniform(-j, j)))
+    for i in range(1, m): pts.append((x + rnd.uniform(-j, j), y + h - h * i / m))
+    c.move_to(*pts[0])
+    for q in pts[1:]: c.line_to(*q)
+    c.close_path()
+
+def meander(c, x, y, w, u, col, a=1.0):
+    """Greek key band starting at (x,y), height 4u, repeated along width w."""
+    k = int(w // (4 * u))
+    x0 = x + (w - k * 4 * u) / 2
+    c.set_line_width(u * 0.55); c.set_line_join(cairo.LINE_JOIN_MITER)
+    for i in range(k):
+        ox = x0 + i * 4 * u
+        c.move_to(ox, y + 4 * u); c.line_to(ox, y); c.line_to(ox + 3 * u, y); c.line_to(ox + 3 * u, y + 3 * u)
+        c.line_to(ox + u, y + 3 * u); c.line_to(ox + u, y + u); c.line_to(ox + 2 * u, y + u); c.line_to(ox + 2 * u, y + 2 * u)
+        c.move_to(ox, y + 4 * u); c.line_to(ox + 4 * u, y + 4 * u)
+    rgb(c, col, a); c.stroke()
+
+def parchment(c, x, y, w, h, seed=1, key=False, alpha=1.0):
+    pad = 30
+    def draw(cc):
+        cc.save(); cc.translate(pad + 10, pad + 14); _torn(cc, 0, 0, w, h, seed); rgb(cc, (0, 0, 0), 0.45); cc.fill(); cc.restore()
+        cc.save(); cc.translate(pad, pad)
+        _torn(cc, 0, 0, w, h, seed)
+        g = cairo.RadialGradient(w / 2, h / 2, 10, w / 2, h / 2, max(w, h) * 0.75)
+        g.add_color_stop_rgb(0, *PAPER0); g.add_color_stop_rgb(1, *PAPER1)
+        cc.set_source(g); cc.fill_preserve()
+        cc.save(); cc.clip()
+        rnd = random.Random(seed * 7)
+        for i in range(10):
+            sx, sy, r = rnd.uniform(0, w), rnd.uniform(0, h), rnd.uniform(20, 90)
+            sg = cairo.RadialGradient(sx, sy, 1, sx, sy, r)
+            sg.add_color_stop_rgba(0, 0.55, 0.38, 0.18, 0.10); sg.add_color_stop_rgba(1, 0.55, 0.38, 0.18, 0)
+            cc.set_source(sg); cc.paint()
+        eg = cairo.LinearGradient(0, 0, 0, h)
+        cc.restore()
+        _torn(cc, 0, 0, w, h, seed); st(cc, 3, (0.42, 0.26, 0.10), 0.9)
+        if key and w > 200:
+            u = 6
+            meander(cc, 18, 14, w - 36, u, RED_INK, 0.85)
+            meander(cc, 18, h - 14 - 4 * u, w - 36, u, RED_INK, 0.85)
+        cc.restore()
+    blit(c, cached(("parch", int(w), int(h), seed, key), w + 2 * pad + 20, h + 2 * pad + 20, draw), x - pad, y - pad, alpha)
+
+def chip(c, x, y, label, p=1.0, size=30, accent=None, anchor="l", **kw):
+    if p <= 0:
+        return
+    size = int(size * 0.92)
+    w = tw(c, label, size, SERIF, bold=True, track=2) + 56; h = size * 1.9
+    if anchor == "c":
+        x -= w / 2
+    e = max(0.06, ease_back(clamp(p)))
+    c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(math.radians(-1.2)); c.scale(e, e); c.translate(-(x + w / 2), -(y + h / 2))
+    parchment(c, x, y, w, h, seed=len(label))
+    tx(c, label, x + w / 2, y + h / 2 + size * 0.36, size, SERIF, col=INK, bold=True, track=2)
+    c.restore()
+
+def lower_third(c, title, sub, p, x=90, y=820, flag=None):
+    if p <= 0:
+        return
+    e = ease_out(clamp(p)); w = max(tw(c, title, 64, SERIF, bold=True, track=4), tw(c, sub, 24, SERIF, bold=True, track=3)) + 110; h = 150
+    xo = x - (1 - e) * 60
+    parchment(c, xo, y - 40, w, h, seed=len(title) + 3, key=False, alpha=min(1, p * 2))
+    tx(c, title, xo + 55, y + 50, 64, SERIF, col=INK, anchor="l", bold=True, track=4, alpha=min(1, p * 2))
+    tx(c, sub, xo + 57, y + 88, 24, SERIF, col=RED_INK, anchor="l", bold=True, track=3, alpha=min(1, p * 2))
+
+def carved(c, txt, x, y, size, col=GOLD_L, glow=1.0, alpha=1.0, font=SERIF):
+    c.save()
+    for dx, dy in ((4, 5), (-2, 3), (3, -1)):
+        tx(c, txt, x + dx, y + dy, size, font, col=(0, 0, 0), bold=True, track=6, alpha=0.55 * alpha)
+    gtx(c, txt, x, y, size, font, col=col, track=6, glow=glow, bold=True, alpha=alpha)
+    c.restore()
 
 # ------------------------------------------------------------------ fx
 def fx_draw(c, t, kinds):
@@ -131,13 +217,13 @@ def ann_draw(c, t, ev, anns):
         elif kind == "big":
             _, _, txt, y, col, size = a
             with pop(c, 960, y, p):
-                gtx(c, txt, 960, y, size, "Bebas Neue", col=col, track=8, glow=1.0, shadow=0.9)
+                carved(c, txt, 960, y, int(size * 0.8), col=col)
         elif kind == "src":    # source tag, bottom-left above captions
-            chip(c, 90, 150, a[2], p, size=22, accent=STEEL)
+            chip(c, 90, 150, a[2], p, size=22)
         elif kind == "year":
-            with pop(c, 1660, 210, p):
-                rrect(c, 1470, 150, 380, 120, 14); rgb(c, (0.03, 0.05, 0.09), 0.8); c.fill_preserve(); st(c, 2, GOLD, 0.8)
-                gtx(c, a[2], 1660, 212, 64, "Bebas Neue", col=CREAM, track=4, glow=0.5)
+            with pop(c, 1660, 300, p):
+                parchment(c, 1480, 250, 360, 110, seed=21, key=False)
+                tx(c, a[2], 1660, 325, 56, SERIF, col=RED_INK, bold=True, track=4)
 
 def SHOT(*shots, fx=(), ann=(), bw=None, shake=None, flash_cuts=True):
     """shots: (key, img, move) — key 0 or a word; move name from MOVES or (z0,z1,p0,p1)."""
@@ -183,14 +269,19 @@ HERO = f"{S}/flow/hero_clean.mp4"; FIST = f"{S}/fistR/fist.mp4"
 def crew(c, v, p=1.0, hot=0.0):
     if p <= 0:
         return
-    x, y, w, h = 1450, 40, 420, 160
+    x, y, w, h = 1480, 36, 390, 190
     with pop(c, x + w / 2, y + h / 2, p):
-        rrect(c, x, y, w, h, 16); rgb(c, (0.03, 0.05, 0.09), 0.82); c.fill_preserve(); st(c, 2, GOLD, 0.9)
-        tx(c, "CREW LEFT ALIVE", x + w / 2, y + 32, 22, "Montserrat", col=GOLD_L, bold=True, track=6)
-        gtx(c, f"{int(round(v))}", x + w / 2, y + 98, 92, "Bebas Neue", col=CRIMSON if hot > 0 else CREAM, glow=1 + 2 * hot, track=3)
-        tx(c, "estimate", x + w / 2, y + 142, 15, "Montserrat", col=STEEL, track=4)
+        parchment(c, x, y, w, h, seed=77, key=False)
+        tx(c, "CREW LEFT ALIVE", x + w / 2, y + 62, 24, SERIF, col=INK, bold=True, track=4)
+        n = f"{int(round(v))}"
+        if hot > 0:
+            tx(c, n, x + w / 2, y + 140, 84, SERIF, col=RED_INK, bold=True, track=3, alpha=min(1.0, hot * 1.5))
+            tx(c, n, x + w / 2, y + 140, 84, SERIF, col=INK, bold=True, track=3, alpha=1 - min(1.0, hot * 1.5))
+        else:
+            tx(c, n, x + w / 2, y + 140, 84, SERIF, col=INK, bold=True, track=3)
+        tx(c, "estimate", x + w / 2, y + 168, 15, SERIF, col=(0.45, 0.3, 0.15), track=4)
 
-def H(v0, v1=None, kw=None, first=False, dur=0.8):
+def HC(v0, v1=None, kw=None, first=False, dur=0.8):
     def h(c, t, d, ev):
         p = prog(t, 0.2, 0.4) if first else 1.0
         if v1 is None:
@@ -224,11 +315,11 @@ def map_bg(c):
     def draw(cc):
         g = cairo.LinearGradient(0, 0, 0, H); g.add_color_stop_rgb(0, 0.05, 0.16, 0.24); g.add_color_stop_rgb(1, 0.03, 0.09, 0.15)
         cc.set_source(g); cc.paint()
-        _land(cc); rgb(cc, (0.62, 0.52, 0.36)); cc.fill_preserve(); st(cc, 2.2, (0.2, 0.14, 0.08), 0.9)
+        _land(cc); rgb(cc, (0.62, 0.52, 0.36)); cc.fill()
         rnd = random.Random(4)
         for i in range(260):
             cc.rectangle(rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(1, 3), 1); rgb(cc, (1, 1, 1), 0.05); cc.fill()
-    blit(c, cached(("odymap",), draw))
+    blit(c, cached(("odymap",), W, H, draw), 0, 0)
 
 def MAP(k, label=None, ann=(), route=True):
     """Route up to stop k; the leg k-1 -> k animates."""
@@ -255,7 +346,7 @@ def MAP(k, label=None, ann=(), route=True):
             circle(c, x, y, 13 if last else 8); rgb(c, GOLD if last else CREAM); c.fill_preserve(); st(c, 3, (0.1, 0.05, 0.02))
             if last or j == 0:
                 with pop(c, x, y - 40, q):
-                    gtx(c, nm, x, y - 40, 40 if last else 30, "Bebas Neue", col=GOLD_L if last else CREAM, track=4, glow=0.6, shadow=0.9)
+                    carved(c, nm, x, y - 40, 38 if last else 28, col=GOLD_L if last else CREAM, glow=0.6)
         # ship marker
         if route and k > 0 and p < 1:
             a, b = pts[k - 1], pts[k]; sx, sy = lerp(a[0], b[0], p), lerp(a[1], b[1], p)
@@ -269,77 +360,97 @@ def MAP(k, label=None, ann=(), route=True):
 def TITLE(c, t, d, ev):
     footage(c, ev.clips.get("a"), 0, 0, W, H, zoom=1.12, style="rect", shadow=False)
     rgb(c, (0.02, 0.04, 0.08), 0.55); c.paint(); fx_draw(c, t, ["rain"])
-    tx(c, "WHAT IF YOU WERE BORN AS", 960, 330, 40, "Montserrat", col=CREAM, bold=True, track=12, alpha=prog(t, 0.1, 0.5), shadow=0.8)
+    tx(c, "WHAT IF YOU WERE BORN AS", 960, 330, 40, SERIF, col=CREAM, bold=True, track=12, alpha=prog(t, 0.1, 0.5), shadow=0.8)
     with pop(c, 960, 470, prog(t, ev.at("Odysseus"), 0.5)):
-        gtx(c, "ODYSSEUS", 960, 470, 230, "Bebas Neue", col=GOLD_L, track=14, glow=1.6)
+        carved(c, "ODYSSEUS", 960, 490, 170, col=GOLD_L, glow=1.6, font="Cinzel Decorative")
     p = prog(t, ev.at("boar"), 0.4)
     if p > 0:
-        c.rectangle(560, 640, 800 * ease_out(p), 5); rgb(c, CRIMSON); c.fill()
-        gtx(c, "20 YEARS TO GET HOME", 960, 710, 60, "Bebas Neue", col=(1, 0.35, 0.35), track=10, alpha=p, glow=0.8)
+        meander(c, 960 - 400 * ease_out(p), 600, 800 * ease_out(p), 7, GOLD, 0.9)
+        carved(c, "20 YEARS TO GET HOME", 960, 710, 56, col=(1, 0.42, 0.35), glow=0.8, alpha=p)
 
 def CHOICE(img, a_txt, b_txt, q="WHAT WOULD YOU DO?", tkw="What"):
     def sc(c, t, d, ev):
-        plate(c, img, lerp(1.1, 1.2, t / d)); rgb(c, (0.0, 0.0, 0.03), 0.62); c.paint()
+        plate(c, img, lerp(1.1, 1.2, t / d)); rgb(c, (0.0, 0.0, 0.03), 0.6); c.paint()
+        fx_draw(c, t, ["embers"])
         k = ev.at(tkw)
-        tx(c, "YOUR CHOICE", 960, 190, 34, "Montserrat", col=GOLD_L, bold=True, track=14, alpha=prog(t, 0.1, 0.4))
-        for j, (txt, x) in enumerate(((a_txt, 520), (b_txt, 1400))):
+        carved(c, "THE CHOICE IS YOURS", 960, 200, 44, col=GOLD_L, glow=0.7, alpha=prog(t, 0.1, 0.4))
+        for j, (txt, x, rot) in enumerate(((a_txt, 540, -2.5), (b_txt, 1380, 2.0))):
             p = prog(t, 0.3 + 0.35 * j, 0.45)
             if p <= 0:
                 continue
-            with pop(c, x, 500, p):
-                rrect(c, x - 360, 330, 720, 340, 26); rgb(c, (0.05, 0.07, 0.12), 0.92); c.fill_preserve(); st(c, 3, GOLD if j == 0 else CRIMSON)
-                gtx(c, "A" if j == 0 else "B", x, 410, 80, "Bebas Neue", col=GOLD_L if j == 0 else CRIMSON, glow=0.8)
-                for li, line in enumerate(txt.split("|")):
-                    tx(c, line, x, 520 + li * 58, 44, "Montserrat", col=CREAM, bold=True)
+            e = max(0.06, ease_back(clamp(p)))
+            c.save(); c.translate(x, 490); c.rotate(math.radians(rot)); c.scale(e, e); c.translate(-x, -490)
+            parchment(c, x - 330, 320, 660, 340, seed=40 + j, key=True)
+            tx(c, "I" if j == 0 else "II", x, 450, 88, "Cinzel Decorative", col=RED_INK, bold=True)
+            for li, line in enumerate(txt.split("|")):
+                tx(c, line, x, 530 + li * 56, 42, SERIF, col=INK, bold=True, track=2)
+            c.restore()
         q_ = prog(t, k, 0.4)
         if q_ > 0:
-            with pop(c, 960, 790, q_):
-                gtx(c, q, 960, 790, 96, "Bebas Neue", col=(1, 1, 1), track=8, glow=1.0)
-            tx(c, "TELL ME IN THE COMMENTS", 960, 870, 30, "Montserrat", col=GOLD_L, bold=True, track=8, alpha=q_)
+            with pop(c, 960, 800, q_):
+                carved(c, q, 960, 800, 76, col=(1, 1, 1), glow=1.0)
+            tx(c, "TELL ME IN THE COMMENTS", 960, 870, 28, SERIF, col=GOLD_L, bold=True, track=8, alpha=q_)
     return sc
 
 def SOURCES(c, t, d, ev):
-    plate(c, "ruins", lerp(1.05, 1.15, t / d)); rgb(c, (0.0, 0.02, 0.05), 0.7); c.paint()
-    cols = [("HOMER", "Cyclops · Circe · Sirens|Scylla · the bow", GOLD, "Cyclops"),
-            ("LATER WRITERS", "The fake madness", (0.6, 0.75, 1.0), "madness"),
-            ("CAN'T BE PROVEN", "Odysseus himself|Where Ithaca was", CRIMSON, "proof")]
+    plate(c, "ruins", lerp(1.05, 1.15, t / d)); rgb(c, (0.0, 0.02, 0.05), 0.55); c.paint()
+    cols = [("HOMER", "Cyclops · Circe · Sirens|Scylla · the bow", INK, "Cyclops"),
+            ("LATER WRITERS", "The fake madness", (0.15, 0.25, 0.45), "madness"),
+            ("NO PROOF", "Odysseus himself|Where Ithaca was", RED_INK, "proof")]
     for j, (h_, body, col, kw) in enumerate(cols):
         x = 360 + j * 600; p = prog(t, ev.at(kw), 0.45)
         if p <= 0:
             continue
-        with pop(c, x, 480, p):
-            rrect(c, x - 270, 300, 540, 380, 22); rgb(c, (0.04, 0.06, 0.1), 0.92); c.fill_preserve(); st(c, 3, col)
-            gtx(c, h_, x, 380, 64, "Bebas Neue", col=col, track=6, glow=0.6)
-            for li, line in enumerate(body.split("|")):
-                tx(c, line, x, 480 + li * 52, 34, "Montserrat", col=CREAM, bold=True)
+        e = max(0.06, ease_back(clamp(p)))
+        c.save(); c.translate(x, 480); c.rotate(math.radians((-1.5, 1.0, -0.8)[j])); c.scale(e, e); c.translate(-x, -480)
+        parchment(c, x - 265, 300, 530, 360, seed=60 + j, key=True)
+        tx(c, h_, x, 410, 52, SERIF, col=col, bold=True, track=4)
+        for li, line in enumerate(body.split("|")):
+            tx(c, line, x, 500 + li * 50, 32, SERIF, col=INK, bold=True)
+        c.restore()
     p = prog(t, ev.at("1180"), 0.4)
     if p > 0:
-        chip(c, 90, 760, "TROY: REAL CITY · HISARLIK, TURKEY · DESTROYED c. 1180 BC", p, size=26)
+        chip(c, 90, 760, "TROY: A REAL CITY · HISARLIK, TURKEY · BURNED c. 1180 BC", p, size=26)
 
 def END(c, t, d, ev):
     footage(c, ev.clips.get("a"), 0, 0, W, H, zoom=1.12, style="rect", shadow=False)
     rgb(c, (0.02, 0.03, 0.06), 0.6); c.paint()
     p = prog(t, ev.at("Spartan"), 0.5)
-    tx(c, "NEXT LIFE", 960, 380, 40, "Montserrat", col=GOLD_L, bold=True, track=14, alpha=p)
+    tx(c, "NEXT LIFE", 960, 380, 40, SERIF, col=GOLD_L, bold=True, track=14, alpha=p)
     with pop(c, 960, 500, p):
-        gtx(c, "BORN AS A SPARTAN", 960, 500, 150, "Bebas Neue", col=CRIMSON, track=10, glow=1.2)
+        carved(c, "BORN AS A SPARTAN", 960, 510, 110, col=(1, 0.4, 0.32), glow=1.2)
     q = prog(t, ev.at("comments"), 0.4)
     if q > 0:
         chip(c, 960, 680, "WOULD YOU HAVE GONE HOME?  COMMENT BELOW", q, size=30, anchor="c")
 
 # ------------------------------------------------------------------ beats
 B = []
-def add(text, scene, **kw):
+def add(text, scene, ann=(), bw=None, shake=None, **kw):
+    if ann or bw or shake:
+        inner = scene
+        def scene(c, t, d, ev, inner=inner, ann=ann, bw=bw, shake=shake):
+            c.save()
+            if shake:
+                k = ev.at(shake); amt = 22 * max(0.0, 1 - (t - k) / 0.6) if t >= k else 0
+                if amt > 0:
+                    c.translate(amt * math.sin(t * 90), amt * math.cos(t * 77))
+            inner(c, t, d, ev)
+            c.restore()
+            if bw:
+                k = ev.at(bw)
+                if 0 <= t - k < 0.45:
+                    impact(c, t)
+            ann_draw(c, t, ev, ann)
     B.append(dict(text=text, scene=scene, **kw))
 
 # HOOK
 add("Six hundred men are going to follow you to war.", SHOT((0, "troywalls", "in"), fx=["dust"]),
-    hud=H(600, first=True), lead=0.3, sfx=[(0.0, "riser")])
+    hud=HC(600, first=True), lead=0.3, sfx=[(0.0, "riser")])
 add("Twenty years from now, exactly {one} of you will make it home.", SHOT((0, "hero_alone", "in"), fx=["rain", "lightning"]),
-    hud=H(600, 1, "one", dur=1.2), sfx=[("one", "braam")])
-add("And it's you.", SHOT((0, "hero_ship", "punch")), hud=H(1), sfx=[(0.0, "hit")])
+    hud=HC(600, 1, "one", dur=1.2), sfx=[("one", "braam")])
+add("And it's you.", SHOT((0, "hero_ship", "punch")), hud=HC(1), sfx=[(0.0, "hit")])
 add("Everyone else? [Eaten], [drowned], or turned into a {pig}.",
-    SHOT((0, "cyclops", "in"), ("drowned", "thunder", "punch"), ("pig", "pigs", "in"), fx=[]), hud=H(1),
+    SHOT((0, "cavef", "in"), ("drowned", "thunder", "punch"), ("pig", "pigs", "in"), fx=[]), hud=HC(1),
     sfx=[("Eaten", "hit"), ("drowned", "hit"), ("pig", "chime")])
 add("This is your life as [Odysseus]. And it starts with a {boar}.", TITLE, clips={"a": C(HERO, 4.0, 0.5)}, cut=True,
     sfx=[("Odysseus", "braam"), ("boar", "hit")], pause=0.6)
@@ -386,172 +497,172 @@ add("Homer never tells this story, by the way. It comes from later sources. But 
 
 # TROY
 add("So you sail to Troy, with [twelve] ships and, by a rough estimate, around [six hundred] men.", SHOT((0, "fleet", "out"), fx=["dust"]),
-    hud=H(600, first=True), ann=[("chip", "twelve", 90, 150, "12 SHIPS · HOMER"), ("chip", "estimate", 90, 230, "~600 MEN · ESTIMATE")],
+    hud=HC(600, first=True), ann=[("chip", "twelve", 90, 150, "12 SHIPS · HOMER"), ("chip", "estimate", 90, 230, "~600 MEN · ESTIMATE")],
     sfx=[("twelve", "hit")])
-add("The war lasts [ten years].", SHOT((0, "troywalls", "left")), hud=H(600), ann=[("year", "ten", "10 YEARS")], sfx=[("ten", "braam")])
-add("And when brute force can't break the walls, it's your trick that ends it.", SHOT((0, "troywalls", "in")), hud=H(600))
-add("A giant hollow {wooden horse}.", SHOT((0, "horse", "out")), hud=H(600), sfx=[("wooden", "braam")])
+add("The war lasts [ten years].", SHOT((0, "troywalls", "left")), hud=HC(600), ann=[("year", "ten", "10 YEARS")], sfx=[("ten", "braam")])
+add("And when brute force can't break the walls, it's your trick that ends it.", SHOT((0, "troywalls", "in")), hud=HC(600))
+add("A giant hollow {wooden horse}.", SHOT((0, "horse", "out")), hud=HC(600), sfx=[("wooden", "braam")])
 add("You and your best fighters hide inside. The Trojans drag it into their city as a trophy.", SHOT((0, "horse", "in"), ("drag", "horse", "left")),
-    hud=H(600))
-add("That night, you climb out, open the gates, and Troy {burns}.", SHOT((0, "horsenight", "in"), ("burns", "troyburn", "out"), fx=["embers"]),
-    hud=H(600), sfx=[("burns", "braam")])
-add("You've just won the most famous war in history.", SHOT((0, "troyburn", "slow"), fx=["embers"]), hud=H(600))
-add("Now you just have to get home. How hard can that be?", SHOT((0, "hero_ship", "in")), hud=H(600), pause=0.5)
+    hud=HC(600))
+add("That night, you climb out, open the gates, and Troy {burns}.", SHOT((0, "troyburn", "in"), ("burns", "troyburn", "punch"), fx=["embers"]),
+    hud=HC(600), sfx=[("burns", "braam")])
+add("You've just won the most famous war in history.", SHOT((0, "troyburn", "slow"), fx=["embers"]), hud=HC(600))
+add("Now you just have to get home. How hard can that be?", SHOT((0, "hero_ship", "in")), hud=HC(600), pause=0.5)
 
 # ISMARUS
-add("[Very]. Your first stop is a city called [Ismarus].", MAP(1), hud=H(600), sfx=[(0.0, "swish")])
+add("[Very]. Your first stop is a city called [Ismarus].", MAP(1), hud=HC(600), sfx=[(0.0, "swish")])
 add("You raid it, which goes well, until your men refuse to leave. They stay on the beach to drink and feast.",
-    SHOT((0, "party", "in"), ("stay", "party", "right"), fx=["embers"]), hud=H(600))
-add("By morning, the neighbours arrive with an [army].", SHOT((0, "attack", "in")), hud=H(600), sfx=[("army", "braam")])
+    SHOT((0, "party", "in"), ("stay", "party", "right"), fx=["embers"]), hud=HC(600))
+add("By morning, the neighbours arrive with an [army].", SHOT((0, "attack", "in")), hud=HC(600), sfx=[("army", "braam")])
 add("You lose six men from every ship. {Seventy-two} men, gone, because nobody wanted to leave a party.",
-    SHOT((0, "attack", "punch")), hud=H(600, 528, "Seventy"), bw="Seventy", sfx=[("Seventy", "hit")])
+    SHOT((0, "attack", "punch")), hud=HC(600, 528, "Seventy"), bw="Seventy", sfx=[("Seventy", "hit")])
 
 # LOTUS
-add("Next, you land on an island where the locals offer your scouts a sweet plant called the [lotus].", MAP(2), hud=H(528),
+add("Next, you land on an island where the locals offer your scouts a sweet plant called the [lotus].", MAP(2), hud=HC(528),
     sfx=[(0.0, "swish")])
-add("One bite, and they forget about home completely.", SHOT((0, "lotus", "in"), fx=["magic"]), hud=H(528))
-add("You have to drag them back to the ships, crying, and tie them to the benches.", SHOT((0, "lotus", "left"), fx=["magic"]), hud=H(528))
+add("One bite, and they forget about home completely.", SHOT((0, "lotus", "in"), fx=["magic"]), hud=HC(528))
+add("You have to drag them back to the ships, crying, and tie them to the benches.", SHOT((0, "lotus", "left"), fx=["magic"]), hud=HC(528))
 
 # CYCLOPS
-add("Then you reach the land of the [Cyclopes].", MAP(3), hud=H(528), sfx=[(0.0, "swish"), ("Cyclopes", "braam")])
-add("You find a huge cave full of cheese and lambs, and you take twelve men inside to look around.", SHOT((0, "caveentry", "in")), hud=H(528))
-add("Your men beg you to grab the food and leave. You say no. [Bad idea].", SHOT((0, "hero_cave", "in")), hud=H(528),
+add("Then you reach the land of the [Cyclopes].", MAP(3), hud=HC(528), sfx=[(0.0, "swish"), ("Cyclopes", "braam")])
+add("You find a huge cave full of cheese and lambs, and you take twelve men inside to look around.", SHOT((0, "caveentry", "in")), hud=HC(528))
+add("Your men beg you to grab the food and leave. You say no. [Bad idea].", SHOT((0, "hero_cave", "in")), hud=HC(528),
     ann=[("big", "Bad", "BAD IDEA.", 300, CRIMSON, 120)], sfx=[("Bad", "hit")])
-add("The owner comes home.", SHOT((0, "cavef", "in"), fx=["dark"]), hud=H(528), sfx=[(0.0, "heart")])
+add("The owner comes home.", SHOT((0, "cavef", "in"), fx=["dark"]), hud=HC(528), sfx=[(0.0, "heart")])
 add("He's a giant with one eye in the middle of his forehead, and his name is [Polyphemus].", SHOT((0, "cavef", "punch"), fx=["glow"]),
-    hud=H(528), ann=[("lt", "Polyphemus", "POLYPHEMUS", "CYCLOPS · SON OF POSEIDON")], sfx=[("Polyphemus", "braam")])
-add("He rolls a boulder across the entrance, a rock so heavy that [twenty-two] wagons couldn't move it.", SHOT((0, "cyclops", "in")),
-    hud=H(528), ann=[("chip", "twenty", 90, 150, "22 WAGONS COULDN'T MOVE IT")], sfx=[("boulder", "hit")])
+    hud=HC(528), ann=[("lt", "Polyphemus", "POLYPHEMUS", "CYCLOPS · SON OF POSEIDON")], sfx=[("Polyphemus", "braam")])
+add("He rolls a boulder across the entrance, a rock so heavy that [twenty-two] wagons couldn't move it.", SHOT((0, "cavef", "in")),
+    hud=HC(528), ann=[("chip", "twenty", 90, 150, "22 WAGONS COULDN'T MOVE IT")], sfx=[("boulder", "hit")])
 add("Then he grabs two of your men, {smashes} them against the floor, and eats them.", CLIPSHOT(bw="smashes", z=(1.0, 1.05)),
-    clips={"a": C(FIST, 2.6)}, hud=H(528, 526, "smashes"), sfx=[("smashes", "hit"), ("smashes", "braam")])
+    clips={"a": C(FIST, 2.6)}, hud=HC(528, 526, "smashes"), sfx=[("smashes", "hit"), ("smashes", "braam")])
 add("{Two at a time.} For dinner. And then two more for [breakfast].", SHOT((0, "cavef", "punch"), fx=["glow"]),
-    hud=H(526, 524, "breakfast"), ann=[("big", "Two", "TWO AT A TIME.", 800, CRIMSON, 100)], sfx=[("Two", "hit"), ("breakfast", "hit")])
+    hud=HC(526, 524, "breakfast"), ann=[("big", "Two", "TWO AT A TIME.", 800, CRIMSON, 100)], sfx=[("Two", "hit"), ("breakfast", "hit")])
 
 # CHOICE
-add("So here's your choice. You're trapped in a cave with a giant who eats people.", SHOT((0, "cyclops", "slow"), fx=["dark"]), hud=H(524),
+add("So here's your choice. You're trapped in a cave with a giant who eats people.", SHOT((0, "cavef", "slow"), fx=["dark"]), hud=HC(524),
     sfx=[(0.0, "riser")])
 add("You could kill him in his sleep with your sword. But then nobody can move the boulder, and you all die in here anyway. What would you do?",
-    CHOICE("cyclops", "KILL HIM|IN HIS SLEEP", "SOMETHING|SMARTER?"), hud=H(524), sfx=[("What", "braam")], pause=1.0)
-add("Because you have a better idea.", SHOT((0, "hero_cave", "punch")), hud=H(524))
+    CHOICE("cavef", "KILL HIM|IN HIS SLEEP", "SOMETHING|SMARTER?"), hud=HC(524), sfx=[("What", "braam")], pause=1.0)
+add("Because you have a better idea.", SHOT((0, "hero_cave", "punch")), hud=HC(524))
 
 # NOBODY
-add("You offer the giant some very strong [wine]. He loves it.", SHOT((0, "wine", "in"), fx=["glow"]), hud=H(524))
-add("He asks your name. You tell him, my name is [Nobody].", SHOT((0, "wine", "punch")), hud=H(524),
+add("You offer the giant some very strong [wine]. He loves it.", SHOT((0, "wine", "in"), fx=["glow"]), hud=HC(524))
+add("He asks your name. You tell him, my name is [Nobody].", SHOT((0, "wine", "punch")), hud=HC(524),
     ann=[("big", "Nobody", "\u201cNOBODY\u201d", 300, GOLD_L, 140)], sfx=[("Nobody", "chime")])
-add("He drinks until he passes out.", SHOT((0, "wine", "out")), hud=H(524, 522, 0.3))
+add("He drinks until he passes out.", SHOT((0, "wine", "out")), hud=HC(524, 522, 0.3))
 add("Then you and your men take a huge olive wood stake, heat the tip in the fire, and drive it straight into his {eye}.",
-    SHOT((0, "stake", "in"), ("eye", "cavef", "punch"), fx=["embers"]), hud=H(522), bw="eye", shake="eye", sfx=[("eye", "hit"), ("eye", "braam")])
-add("He screams for help. His neighbours shout, is someone hurting you?", SHOT((0, "cyclops", "in")), hud=H(522))
-add("And he yells back, [Nobody is hurting me]! So they go back to bed.", SHOT((0, "cyclops", "punch")), hud=H(522),
+    SHOT((0, "stake", "in"), ("eye", "cavef", "punch"), fx=["embers"]), hud=HC(522), bw="eye", shake="eye", sfx=[("eye", "hit"), ("eye", "braam")])
+add("He screams for help. His neighbours shout, is someone hurting you?", SHOT((0, "cavef", "in")), hud=HC(522))
+add("And he yells back, [Nobody is hurting me]! So they go back to bed.", SHOT((0, "cavef", "punch")), hud=HC(522),
     ann=[("big", "Nobody", "\u201cNOBODY IS HURTING ME!\u201d", 300, GOLD_L, 96)], sfx=[("Nobody", "hit")])
-add("In the morning, the blind giant lets his sheep out to graze, feeling each one's back as it walks past.", SHOT((0, "sheep", "in")), hud=H(522))
+add("In the morning, the blind giant lets his sheep out to graze, feeling each one's back as it walks past.", SHOT((0, "sheep", "in")), hud=HC(522))
 add("But you and your men are clinging underneath their bellies. You're out. Six men are dead, but you're out.",
-    SHOT((0, "sheep", "punch")), hud=H(522))
+    SHOT((0, "sheep", "punch")), hud=HC(522))
 
 # CURSE
-add("And then, you make the worst mistake of your life.", SHOT((0, "hero_ship", "slow")), hud=H(522), sfx=[(0.0, "heart")])
+add("And then, you make the worst mistake of your life.", SHOT((0, "hero_ship", "slow")), hud=HC(522), sfx=[(0.0, "heart")])
 add("As your ship pulls away, you can't resist. You shout back, if anyone asks who blinded you, tell them it was [Odysseus], king of Ithaca.",
-    SHOT((0, "boulder", "in"), ("Odysseus", "boulder", "punch")), hud=H(522), sfx=[("Odysseus", "braam")])
+    SHOT((0, "hero_ship", "in"), ("Odysseus", "cavef", "punch"), fx=["glow"]), hud=HC(522), sfx=[("Odysseus", "braam")])
 add("Turns out, the giant's father is [Poseidon], god of the sea. And you are a sailor.", SHOT((0, "poseidon", "in"), fx=["lightning", "rain"]),
-    hud=H(522), ann=[("lt", "Poseidon", "POSEIDON", "GOD OF THE SEA")], sfx=[("Poseidon", "braam")])
+    hud=HC(522), ann=[("lt", "Poseidon", "POSEIDON", "GOD OF THE SEA")], sfx=[("Poseidon", "braam")])
 add("Polyphemus prays to his father that you never get home. Or if you do, that you arrive [late], [alone], and find [trouble in your house].",
-    SHOT((0, "poseidon", "punch"), fx=["lightning"]), hud=H(522),
+    SHOT((0, "poseidon", "punch"), fx=["lightning"]), hud=HC(522),
     ann=[("chip", "late", 90, 150, "LATE"), ("chip", "alone", 90, 230, "ALONE"), ("chip", "trouble", 90, 310, "TROUBLE AT HOME")],
     sfx=[("late", "tick"), ("alone", "tick"), ("trouble", "hit")])
-add("Every word of that curse is about to {come true}.", SHOT((0, "poseidon", "out"), fx=["rain"]), hud=H(522), sfx=[("come", "braam")])
+add("Every word of that curse is about to {come true}.", SHOT((0, "poseidon", "out"), fx=["rain"]), hud=HC(522), sfx=[("come", "braam")])
 
 # AEOLUS
-add("Next, the king of the winds gives you a gift.", MAP(4), hud=H(522), sfx=[(0.0, "swish")])
+add("Next, the king of the winds gives you a gift.", MAP(4), hud=HC(522), sfx=[(0.0, "swish")])
 add("A leather bag with every storm wind tied up inside it, leaving only a gentle breeze to carry you home.", SHOT((0, "aeolus", "in"), fx=["dust"]),
-    hud=H(522))
-add("For [nine days] and nine nights you sail. On the tenth day, you can see [Ithaca].", MAP(5, "SO CLOSE"), hud=H(522))
-add("You can see the fires on the shore.", SHOT((0, "nightisle", "in")), hud=H(522))
-add("And then, for the first time in nine days, you fall asleep.", SHOT((0, "nightisle", "slow")), hud=H(522))
-add("Your crew thinks it's full of gold. So they {open it}.", SHOT((0, "windbag", "in")), hud=H(522), sfx=[("open", "hit")])
+    hud=HC(522))
+add("For [nine days] and nine nights you sail. On the tenth day, you can see [Ithaca].", MAP(5, "SO CLOSE"), hud=HC(522))
+add("You can see the fires on the shore.", SHOT((0, "nightisle", "in")), hud=HC(522))
+add("And then, for the first time in nine days, you fall asleep.", SHOT((0, "nightisle", "slow")), hud=HC(522))
+add("Your crew thinks it's full of gold. So they {open it}.", SHOT((0, "windbag", "in")), hud=HC(522), sfx=[("open", "hit")])
 add("Every wind in the world bursts out at once, and blows you all the way {back} to where you started.",
-    SHOT((0, "windbag", "punch"), ("back", "windbag", "out"), fx=["rain", "lightning"]), hud=H(522), shake="bursts",
+    SHOT((0, "windbag", "punch"), ("back", "windbag", "out"), fx=["rain", "lightning"]), hud=HC(522), shake="bursts",
     sfx=[("bursts", "braam"), ("back", "swish")])
-add("You were close enough to see home.", MAP(6, "BLOWN ALL THE WAY BACK"), hud=H(522))
+add("You were close enough to see home.", MAP(6, "BLOWN ALL THE WAY BACK"), hud=HC(522))
 
 # GIANTS
-add("It gets worse. You reach a harbour surrounded by cliffs.", MAP(7), hud=H(522), sfx=[(0.0, "swish")])
-add("Eleven of your ships sail inside. Yours waits outside. The locals are giants too, and they're hungry.", SHOT((0, "giants", "in")), hud=H(522))
+add("It gets worse. You reach a harbour surrounded by cliffs.", MAP(7), hud=HC(522), sfx=[(0.0, "swish")])
+add("Eleven of your ships sail inside. Yours waits outside. The locals are giants too, and they're hungry.", SHOT((0, "giants", "in")), hud=HC(522))
 add("They throw boulders down from the cliffs, smash every ship in the harbour, and spear your men like {fish}.",
-    SHOT((0, "giants", "punch")), hud=H(522), bw="smash", shake="smash", sfx=[("smash", "hit"), ("fish", "hit")])
-add("You cut your rope and row for your life.", SHOT((0, "hero_ship", "in"), fx=["rain"]), hud=H(522))
+    SHOT((0, "giants", "punch")), hud=HC(522), bw="smash", shake="smash", sfx=[("smash", "hit"), ("fish", "hit")])
+add("You cut your rope and row for your life.", SHOT((0, "hero_ship", "in"), fx=["rain"]), hud=HC(522))
 add("In one afternoon, you lose {eleven ships}. You started with twelve. Now you have one ship, and roughly [forty-five] men.",
-    SHOT((0, "giants", "out")), hud=H(522, 45, "eleven", dur=1.4),
+    SHOT((0, "giants", "out")), hud=HC(522, 45, "eleven", dur=1.4),
     ann=[("big", "eleven", "11 SHIPS. GONE.", 300, CRIMSON, 120)], sfx=[("eleven", "braam")])
 
 # CIRCE
-add("On the next island lives [Circe], a goddess and a witch.", SHOT((0, "circe", "in"), fx=["magic"]), hud=H(45),
+add("On the next island lives [Circe], a goddess and a witch.", SHOT((0, "circe", "in"), fx=["magic"]), hud=HC(45),
     ann=[("lt", "Circe", "CIRCE", "GODDESS · WITCH")], sfx=[("Circe", "chime")])
 add("She invites half your crew in for dinner, and turns them into {pigs}. Actual pigs.", SHOT((0, "circe", "punch"), ("pigs", "pigs", "in"), fx=["magic"]),
-    hud=H(45), sfx=[("pigs", "hit")])
+    hud=HC(45), sfx=[("pigs", "hit")])
 add("You march in to save them, but on the way the god [Hermes] stops you and hands you a magic herb that protects you from her spells.",
-    SHOT((0, "hermes", "in"), fx=["magic"]), hud=H(45), ann=[("lt", "Hermes", "HERMES", "MESSENGER OF THE GODS")])
+    SHOT((0, "hermes", "in"), fx=["magic"]), hud=HC(45), ann=[("lt", "Hermes", "HERMES", "MESSENGER OF THE GODS")])
 add("Her potion doesn't work on you. She's so impressed that she turns your men back, younger and better looking than before.",
-    SHOT((0, "circe", "left"), fx=["magic"]), hud=H(45))
+    SHOT((0, "circe", "left"), fx=["magic"]), hud=HC(45))
 add("And then you stay with her for a [whole year]. Your crew finally has to remind you that you have a wife.",
-    SHOT((0, "circe", "out")), hud=H(45), ann=[("year", "whole", "1 YEAR")], sfx=[("whole", "tick")])
+    SHOT((0, "circe", "out")), hud=HC(45), ann=[("year", "whole", "1 YEAR")], sfx=[("whole", "tick")])
 
 # UNDERWORLD
 add("To find your way home, Circe says you must do something no living man does. Sail to the edge of the world, and talk to the {dead}.",
-    SHOT((0, "underworld", "in"), fx=["fog"]), hud=H(45), sfx=[("dead", "braam")])
+    SHOT((0, "underworld", "in"), fx=["fog"]), hud=HC(45), sfx=[("dead", "braam")])
 add("There, the prophet [Tiresias] warns you about the cattle of the sun god. {Do not touch them}.", SHOT((0, "underworld", "punch"), fx=["fog"]),
-    hud=H(45), ann=[("lt", "Tiresias", "TIRESIAS", "BLIND PROPHET"), ("big", "touch", "DO NOT TOUCH THEM", 300, CRIMSON, 100)])
-add("And then you see your mother. You didn't even know she had died.", SHOT((0, "mother", "in"), fx=["fog"]), hud=H(45), sfx=[(0.0, "heart")])
-add("She tells you she died of grief, waiting for you to come home.", SHOT((0, "mother", "slow"), fx=["fog", "sepia"]), hud=H(45))
-add("You try to hug her three times. Three times, she slips through your arms like smoke.", SHOT((0, "mother", "punch"), fx=["fog"]), hud=H(45))
+    hud=HC(45), ann=[("lt", "Tiresias", "TIRESIAS", "BLIND PROPHET"), ("big", "touch", "DO NOT TOUCH THEM", 300, CRIMSON, 100)])
+add("And then you see your mother. You didn't even know she had died.", SHOT((0, "mother", "in"), fx=["fog"]), hud=HC(45), sfx=[(0.0, "heart")])
+add("She tells you she died of grief, waiting for you to come home.", SHOT((0, "mother", "slow"), fx=["fog", "sepia"]), hud=HC(45))
+add("You try to hug her three times. Three times, she slips through your arms like smoke.", SHOT((0, "mother", "punch"), fx=["fog"]), hud=HC(45))
 
 # SIRENS
-add("Next come the [Sirens].", MAP(9), hud=H(45), sfx=[(0.0, "swish")])
-add("Their song is so beautiful that sailors steer straight into the rocks just to hear more.", SHOT((0, "sirens", "in"), fx=["magic"]), hud=H(45))
-add("So you plug your crew's ears with beeswax and have them tie you to the mast.", SHOT((0, "hero_mast", "in")), hud=H(45))
-add("You tell them, no matter what I say, {do not untie me}.", SHOT((0, "hero_mast", "punch")), hud=H(45),
+add("Next come the [Sirens].", MAP(9), hud=HC(45), sfx=[(0.0, "swish")])
+add("Their song is so beautiful that sailors steer straight into the rocks just to hear more.", SHOT((0, "sirens", "in"), fx=["magic"]), hud=HC(45))
+add("So you plug your crew's ears with beeswax and have them tie you to the mast.", SHOT((0, "hero_mast", "in")), hud=HC(45))
+add("You tell them, no matter what I say, {do not untie me}.", SHOT((0, "hero_mast", "punch")), hud=HC(45),
     ann=[("big", "untie", "DO NOT UNTIE ME", 300, GOLD_L, 100)])
 add("When the song starts, you beg. You scream. You order them to let you go. They just tie the ropes [tighter].",
-    SHOT((0, "sirens", "punch"), ("tighter", "hero_mast", "in"), fx=["magic"]), hud=H(45), shake="scream", sfx=[("scream", "hit")])
-add("You become one of the only men to ever hear the Sirens and [live].", SHOT((0, "sirens", "out")), hud=H(45), sfx=[("live", "chime")])
+    SHOT((0, "sirens", "punch"), ("tighter", "hero_mast", "in"), fx=["magic"]), hud=HC(45), shake="scream", sfx=[("scream", "hit")])
+add("You become one of the only men to ever hear the Sirens and [live].", SHOT((0, "sirens", "out")), hud=HC(45), sfx=[("live", "chime")])
 
 # SCYLLA
-add("Then you have to choose between two monsters.", MAP(10), hud=H(45), sfx=[(0.0, "swish")])
+add("Then you have to choose between two monsters.", MAP(10), hud=HC(45), sfx=[(0.0, "swish")])
 add("On one side, [Charybdis], a whirlpool that swallows entire ships. On the other side, [Scylla], a monster with six heads on long necks.",
-    SHOT((0, "scylla", "right"), ("Scylla", "scylla", "punch")), hud=H(45),
+    SHOT((0, "scylla", "right"), ("Scylla", "scylla", "punch")), hud=HC(45),
     ann=[("chip", "Charybdis", 1300, 150, "CHARYBDIS · LOSE EVERYONE"), ("chip", "Scylla", 90, 150, "SCYLLA · LOSE SIX")])
 add("You choose [Scylla]. Lose six men instead of everyone. You keep this plan to yourself.",
-    CHOICE("scylla", "SCYLLA|LOSE 6 MEN", "CHARYBDIS|RISK EVERYONE", q="WOULD YOU TELL YOUR CREW?", tkw="keep"), hud=H(45))
+    CHOICE("scylla", "SCYLLA|LOSE 6 MEN", "CHARYBDIS|RISK EVERYONE", q="WOULD YOU TELL YOUR CREW?", tkw="keep"), hud=HC(45))
 add("As you row past, six heads drop down, and six of your men are lifted into the air, screaming your {name}.",
-    SHOT((0, "scylla", "punch")), hud=H(45, 39, "lifted"), bw="lifted", shake="lifted", sfx=[("lifted", "hit"), ("name", "braam")])
+    SHOT((0, "scylla", "punch")), hud=HC(45, 39, "lifted"), bw="lifted", shake="lifted", sfx=[("lifted", "hit"), ("name", "braam")])
 
 # SUN CATTLE
 add("Finally, you land on the island of the sun god. The cattle Tiresias warned you about are right there.", SHOT((0, "cattle", "in"), fx=["dust"]),
-    hud=H(39))
-add("You make your men swear not to touch them. Then the wind dies, and you're stuck there for [a month].", SHOT((0, "cattle", "left")), hud=H(39),
+    hud=HC(39))
+add("You make your men swear not to touch them. Then the wind dies, and you're stuck there for [a month].", SHOT((0, "cattle", "left")), hud=HC(39),
     ann=[("year", "month", "1 MONTH")])
-add("The food runs out. And while you're asleep, your crew kills the cattle and eats them.", SHOT((0, "cattle", "punch")), hud=H(39),
+add("The food runs out. And while you're asleep, your crew kills the cattle and eats them.", SHOT((0, "cattle", "punch")), hud=HC(39),
     sfx=[("eats", "hit")])
 add("When you sail away, Zeus sends a {thunderbolt}. The ship is torn apart.", SHOT((0, "thunder", "in"), fx=["rain", "lightning"]),
-    hud=H(39), bw="thunderbolt", shake="thunderbolt", sfx=[("thunderbolt", "hit"), ("thunderbolt", "braam")])
-add("Every single man {drowns}. Except [you].", SHOT((0, "hero_alone", "in"), fx=["rain"]), hud=H(39, 0, "drowns", dur=1.6),
+    hud=HC(39), bw="thunderbolt", shake="thunderbolt", sfx=[("thunderbolt", "hit"), ("thunderbolt", "braam")])
+add("Every single man {drowns}. Except [you].", SHOT((0, "hero_alone", "in"), fx=["rain"]), hud=HC(39, 0, "drowns", dur=1.6),
     sfx=[("drowns", "braam")], pause=0.6)
 
 # CALYPSO
-add("You wash up on the island of [Calypso], a nymph who falls in love with you.", MAP(12), hud=H(0), sfx=[(0.0, "swish")])
-add("She keeps you there for [seven years]. And she offers you something no human would turn down.", SHOT((0, "calypso", "in")), hud=H(0),
+add("You wash up on the island of [Calypso], a nymph who falls in love with you.", MAP(12), hud=HC(0), sfx=[(0.0, "swish")])
+add("She keeps you there for [seven years]. And she offers you something no human would turn down.", SHOT((0, "calypso", "in")), hud=HC(0),
     ann=[("year", "seven", "7 YEARS")])
 add("Stay with me, and you will never grow old, and {never die}.", CHOICE("calypso", "LIVE FOREVER|WITH A GODDESS", "GO HOME|AND GROW OLD",
-    q="WHICH WOULD YOU PICK?", tkw="never die"), hud=H(0), sfx=[("never die", "braam")], pause=0.8)
-add("You say [no]. Every day, you sit on the beach and cry, looking out at the sea, toward home.", SHOT((0, "calypso", "slow")), hud=H(0))
+    q="WHICH WOULD YOU PICK?", tkw="never die"), hud=HC(0), sfx=[("never die", "braam")], pause=0.8)
+add("You say [no]. Every day, you sit on the beach and cry, looking out at the sea, toward home.", SHOT((0, "calypso", "slow")), hud=HC(0))
 add("Finally, the gods order her to let you go. You build a raft. Poseidon {smashes} it.", SHOT((0, "raft", "in"), fx=["rain", "lightning"]),
-    hud=H(0), shake="smashes", sfx=[("smashes", "hit")])
+    hud=HC(0), shake="smashes", sfx=[("smashes", "hit")])
 add("You swim for two days until you wash up, half dead, on an island of friendly sailors, who finally take you home.", MAP(14, "HOME"),
-    hud=H(0))
+    hud=HC(0))
 
 # HOME
-add("Twenty years after you left, you wake up on a beach in [Ithaca].", SHOT((0, "ithaca", "in"), fx=["dust"]), hud=H(0),
+add("Twenty years after you left, you wake up on a beach in [Ithaca].", SHOT((0, "ithaca", "in"), fx=["dust"]), hud=HC(0),
     ann=[("year", "Twenty", "20 YEARS")], sfx=[("Ithaca", "chime")])
-add("And the curse comes true. Your house is full of men.", SHOT((0, "suitors", "in")), hud=H(0), sfx=[("curse", "braam")])
+add("And the curse comes true. Your house is full of men.", SHOT((0, "suitors", "in")), hud=HC(0), sfx=[("curse", "braam")])
 add("[One hundred and eight] suitors, eating your food, drinking your wine, and demanding that your wife marry one of them, because surely you must be dead by now.",
     SHOT((0, "suitors", "left")), ann=[("big", "hundred", "108 SUITORS", 300, CRIMSON, 120)], sfx=[("hundred", "hit")])
 add("So the goddess Athena disguises you as an old [beggar]. Nobody recognises you.", SHOT((0, "beggar", "in"), fx=["dust"]))
@@ -580,7 +691,7 @@ add("The Cyclops, the witch, and the six-headed monster all come from Homer's po
 add("Troy was a real city. Archaeologists found it in modern Turkey, and it was destroyed around 1180 BC. But there is no proof that Odysseus ever lived. Even Ithaca is debated.",
     SOURCES)
 add("But maybe that's not the point. Six hundred men followed you to war. Every one of them died along the way.", SHOT((0, "fleet", "slow")),
-    hud=H(600, 0, 2.0, dur=2.5))
+    hud=HC(600, 0, 2.0, dur=2.5))
 add("And you still chose home over a goddess, over living forever, over everything.", SHOT((0, "calypso", "slow")))
 add("Twenty years, for one house, on one rocky island.", SHOT((0, "ithaca", "out"), fx=["dust"]))
 add("So, would you have done the same? Tell me in the [comments]. And next time, you'll be born as a [Spartan], where childhood ends at age seven.",
