@@ -5,9 +5,10 @@ What If You Were Born as Odysseus?
 
 A/B test option: 600 Men Left for War. Only You Came Home.
 
-## Thumbnail
-- Main: `thumbnail_C.jpg`: a tighter crop on the glowing eye over the tiny ship
-- Test & compare: `thumbnail_A.jpg` (wide eye shot), `thumbnail_B.jpg` (warrior close-up)
+## Thumbnail (ChatGPT versions beat our own)
+- Main: `thumb_GPT1_mast.jpg`: screaming face tied to the mast, with sirens
+- Test & compare: `thumb_GPT2_eye.jpg` (giant eye) and `thumb_GPT3_youngold.jpg` (young vs old)
+- Spare: `thumb_GPT4_600to1.jpg`
 
 ## Description
 Six hundred men follow you to war. Twenty years later, exactly one of you makes it home, and it's you.
