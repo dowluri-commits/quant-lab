@@ -4,7 +4,7 @@ sys.argv = ['x']; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.in
 import ody01
 from ody01 import *
 OUT = os.path.join(HERE, "..", "final")
-def make(name, bg, z, pan, text_x, anchor_right):
+def make(name, bg, z, pan, text_x, anchor_right, glow_at=None, big=190):
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, 1920, 1080); c = cairo.Context(s)
     if bg.endswith(".png") and "/" in bg:
         ody01._SURF[bg] = cairo.ImageSurface.create_from_png(bg)
@@ -15,7 +15,12 @@ def make(name, bg, z, pan, text_x, anchor_right):
     else:
         g.add_color_stop_rgba(0, 0, 0, 0, 0.75); g.add_color_stop_rgba(0.55, 0, 0, 0, 0)
     c.set_source(g); c.paint()
-    carved(c, "20 YEARS", text_x, 560, 190, col=GOLD_L, glow=1.4)
+    if glow_at:
+        gx, gy = glow_at
+        rg = cairo.RadialGradient(gx, gy, 0, gx, gy, 260)
+        rg.add_color_stop_rgba(0, 1, 0.55, 0.1, 0.55); rg.add_color_stop_rgba(1, 1, 0.4, 0, 0)
+        c.set_operator(cairo.OPERATOR_ADD); c.set_source(rg); c.paint(); c.set_operator(cairo.OPERATOR_OVER)
+    carved(c, "20 YEARS", text_x, 560, big, col=GOLD_L, glow=1.4)
     carved(c, "TO GET HOME", text_x, 720, 104, col=(1, 0.95, 0.85), glow=1.0)
     parchment(c, text_x - 230, 790, 460, 150, seed=77, key=False)
     tx(c, "CREW LEFT ALIVE", text_x, 845, 30, SERIF, col=INK, bold=True, track=4)
@@ -30,5 +35,6 @@ ody01._SURF["warrior"] = None
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{S}/gen/thumb_1.png", "-vf", "scale=1920:1080:flags=lanczos,unsharp=5:5:0.6", f"{SEL}/warrior.png"], check=True)
 del ody01._SURF["warrior"]
 make("thumbnail_A", "cavef", 1.0, (0, 0), 1420, True)
+make("thumbnail_C", "cavef", 1.32, (0.08, -0.12), 1440, True, glow_at=(940, 330), big=185)
 make("thumbnail_B", "warrior", 1.06, (-0.025, 0), 1420, True)
 print("ok")

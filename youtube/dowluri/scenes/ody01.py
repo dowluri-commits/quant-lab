@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "engine")); sys.path.insert(0,
 from vox import *
 import noir, lib
 import numpy as np
-noir.STYLE["vignette"] = 0.4
+noir.STYLE.update(vignette=0.4, arrive=0.035, leave=0.0, leak=False, dip=0.10, auto_swish=False)  # subtle cuts
 
 S = "/tmp/claude-0/s/176501027019/scratchpad"
 GEN = f"{S}/gen/shots"; SEL = f"{S}/ody_sel"; WORK = f"{S}/ody01"
@@ -225,7 +225,7 @@ def ann_draw(c, t, ev, anns):
                 parchment(c, 1480, 250, 360, 110, seed=21, key=False)
                 tx(c, a[2], 1660, 325, 56, SERIF, col=RED_INK, bold=True, track=4)
 
-def SHOT(*shots, fx=(), ann=(), bw=None, shake=None, flash_cuts=True):
+def SHOT(*shots, fx=(), ann=(), bw=None, shake=None, xfade=0.3):
     """shots: (key, img, move) — key 0 or a word; move name from MOVES or (z0,z1,p0,p1)."""
     def sc(c, t, d, ev):
         starts = [0.0 if s[0] == 0 else ev.at(s[0]) for s in shots]
@@ -238,15 +238,20 @@ def SHOT(*shots, fx=(), ann=(), bw=None, shake=None, flash_cuts=True):
             k = ev.at(shake); amt = 22 * max(0.0, 1 - (t - k) / 0.6) if t >= k else 0
             if amt > 0:
                 c.translate(amt * math.sin(t * 90), amt * math.cos(t * 77))
-        plate(c, shots[idx][1], lerp(z0, z1, e), (lerp(p0[0], p1[0], e), lerp(p0[1], p1[1], e)))
+        if idx > 0 and t - s0 < xfade:   # soft crossfade from previous shot (no flash)
+            ps = shots[idx - 1]; pz0, pz1, pp0, pp1 = MOVES[ps[2]] if isinstance(ps[2], str) else ps[2]
+            plate(c, ps[1], pz1, pp1)
+            c.push_group()
+            plate(c, shots[idx][1], lerp(z0, z1, e), (lerp(p0[0], p1[0], e), lerp(p0[1], p1[1], e)))
+            c.pop_group_to_source(); c.paint_with_alpha(ease_io((t - s0) / xfade))
+        else:
+            plate(c, shots[idx][1], lerp(z0, z1, e), (lerp(p0[0], p1[0], e), lerp(p0[1], p1[1], e)))
         c.restore()
         fx_draw(c, t, fx)
         if bw:
             k = ev.at(bw)
             if 0 <= t - k < 0.45:
                 impact(c, t)
-        if flash_cuts and idx > 0 and t - s0 < 0.12:
-            rgb(c, (1, 1, 1), 0.35 * (1 - (t - s0) / 0.12)); c.paint()
         ann_draw(c, t, ev, ann)
     sc.shots = shots
     return sc
@@ -698,21 +703,6 @@ add("And you still chose home over a goddess, over living forever, over everythi
 add("Twenty years, for one house, on one rocky island.", SHOT((0, "ithaca", "out"), fx=["dust"]))
 add("So, would you have done the same? Tell me in the [comments]. And next time, you'll be born as a [Spartan], where childhood ends at age seven.",
     END, clips={"a": C(HERO, 0.0, 0.6)}, pause=2.5, sfx=[("Spartan", "braam")])
-
-# whoosh on every image change (sub-shot cuts + new image at beat start)
-_prev = None
-for b in B:
-    sh = getattr(b["scene"], "shots", None)
-    sf = list(b.get("sfx", []))
-    if sh:
-        if sh[0][1] != _prev and not any(x[0] == 0.0 for x in sf):
-            sf.append((0.0, "swish"))
-        for k in sh[1:]:
-            sf.append((k[0], "swish"))
-        _prev = sh[-1][1]
-    else:
-        _prev = None
-    b["sfx"] = sf
 
 # ------------------------------------------------------------------ voiceover alignment
 def _norm(w):

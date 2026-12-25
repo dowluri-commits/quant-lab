@@ -27,7 +27,7 @@ SKIN = (0.95, 0.86, 0.74)
 DARKINK = (0.08, 0.08, 0.1)
 LEATHER = (0.20, 0.12, 0.08)
 
-STYLE = {"vignette": 0.75}  # per-project look overrides
+STYLE = {"vignette": 0.75, "arrive": 0.22, "leave": 0.10, "leak": True, "dip": 0.55, "auto_swish": True}  # per-project look overrides
 S_OUT = [1]  # output supersample factor (set by build)
 
 # ---------------------------------------------------------------- text
@@ -595,7 +595,7 @@ def build(beats, out, work, model, tail=1.6, scale=1, crf=18, length_scale=1.0, 
         ev_ = tl["ev"]
         tl["shake"], tl["ca"] = [], []
         sl = list(tl["beat"].get("sfx", []))
-        if i > 0 and not tl["beat"].get("cut"):
+        if i > 0 and not tl["beat"].get("cut") and STYLE["auto_swish"]:
             sl.append((0.0, "swish"))
         for when, kind in sl:
             tt = ev_.at(when) if isinstance(when, str) else when
@@ -670,9 +670,9 @@ def build(beats, out, work, model, tail=1.6, scale=1, crf=18, length_scale=1.0, 
                 a = 18 * math.exp(-(lt - s_) * 9)
                 ox += a * math.sin(lt * 97); oy += a * math.cos(lt * 83)
         if not tl["beat"].get("cut") and idx > 0:   # arrive: zoom-through from 1.22x
-            z *= 1 + 0.22 * (1 - ease_out(prog(lt, 0, 0.45)))
+            z *= 1 + STYLE["arrive"] * (1 - ease_out(prog(lt, 0, 0.45)))
         if idx < len(timeline) - 1 and not timeline[idx + 1]["beat"].get("cut"):  # leave: accelerate in
-            z *= 1 + 0.10 * prog(lt, tl["d"] - 0.22, 0.22) ** 2
+            z *= 1 + STYLE["leave"] * prog(lt, tl["d"] - 0.22, 0.22) ** 2
         c.translate(W / 2 + ox, 470 + oy); c.scale(z, z); c.translate(-cx, -cy)
         tl["beat"]["scene"](c, lt, tl["d"], tl["ev"])
         c.restore()
@@ -680,10 +680,11 @@ def build(beats, out, work, model, tail=1.6, scale=1, crf=18, length_scale=1.0, 
             tl["beat"]["hud"](c, lt, tl["d"], tl["ev"])
         vignette(c, STYLE["vignette"])
         if not tl["beat"].get("cut") and idx > 0:
-            light_leak(c, prog(lt, 0, 0.5))
+            if STYLE["leak"]:
+                light_leak(c, prog(lt, 0, 0.5))
             fi = 1 - prog(lt, 0, 0.18)
-            if fi > 0:
-                rgb(c, (0, 0, 0), 0.55 * fi); c.paint()
+            if fi > 0 and STYLE["dip"] > 0:
+                rgb(c, (0, 0, 0), STYLE["dip"] * fi); c.paint()
         for s_ in tl["ca"]:
             flash(c, prog(lt, s_, 0.25), col=(1, 0.95, 0.9), a=0.25)
         g = cairo.LinearGradient(0, H - 230, 0, H)

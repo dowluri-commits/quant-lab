@@ -6,8 +6,8 @@ What If You Were Born as Odysseus?
 A/B test option: 600 Men Left for War. Only You Came Home.
 
 ## Thumbnail
-- A (main): `thumbnail_A.jpg`: the giant's glowing eye over your ship, with "20 YEARS TO GET HOME" and "CREW LEFT ALIVE 600 → 1"
-- B (test): `thumbnail_B.jpg`: a warrior close-up with the same text
+- Main: `thumbnail_C.jpg`: a tighter crop on the glowing eye over the tiny ship
+- Test & compare: `thumbnail_A.jpg` (wide eye shot), `thumbnail_B.jpg` (warrior close-up)
 
 ## Description
 Six hundred men follow you to war. Twenty years later, exactly one of you makes it home, and it's you.
