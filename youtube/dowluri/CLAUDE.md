@@ -1,0 +1,78 @@
+# DOWLURI — project brief (read this first)
+
+## Owner
+- Beginner in Blender. Give short, simple, step-by-step instructions.
+- Little time: do as much as possible yourself.
+- PC: Windows, 16 GB RAM, 4 GB GPU (exact model still to be checked).
+- Working folder: this one. Don't change files outside it without asking.
+
+## Channel: DOWLURI
+- Faceless long-form YouTube, 16:9, about 10 min, mainly US viewers.
+- Series: "What If You Were Born As...". The viewer lives one life from birth to death, told in second person ("you").
+- Earlier history videos got very few views. The owner disliked flat, slow scripts, the AI-picture look and basic code-drawn cartoons.
+- ARCHIVEX already does "born as" history and myth lives without narration. Stand out with a strong narrator, viewer choices and an on-screen counter.
+
+## Video 1: "What If You Were Born as Odysseus?"
+- Why now: Nolan's *The Odyssey* made over $1.8B and returned to US theaters on Dec 11, 2026.
+- Use Homer's story only. Never copy the film's costumes, shots, music or actors.
+- Thumbnail text: "20 YEARS TO GET HOME"
+
+Story beats:
+1. Boyhood: a wild boar nearly kills you and leaves a scar.
+2. You fake madness to avoid the war, and get caught.
+3. The wooden horse and the fall of Troy.
+4. The Cyclops cave (the BIG 3D scene).
+5. Circe turns your men into pigs.
+6. The Sirens.
+7. You lose every ship and every man.
+8. Calypso's island, then home after 20 years to suitors in your house, and the bow.
+
+Devices:
+- On-screen counter "CREW LEFT ALIVE" that falls until only you are left.
+- A choice for the viewer every few minutes.
+- Ending: what comes from Homer, what comes from later sources, and what historians can't prove.
+
+Accuracy:
+- Check facts before scripting.
+- The fake-madness story is from later sources, not Homer's main story.
+- Homer gives 12 ships but no exact crew total, so label any total as an estimate.
+
+Next video ideas: Spartan, Mafia, Pharaoh, Ninja, billionaire's kid.
+
+## Look
+The reference is a dark 2D-style fantasy fight animation. Notes from the owner's 21-second reference clip:
+- A simple round-headed character with thick black outlines and flat cartoon shading.
+- Detailed painted-looking backgrounds: dark blue and teal forests and docks, with one glowing accent colour (electric blue).
+- Fast action, then a sudden black-and-white impact frame with speed lines.
+- Extreme close-ups of hands and weapons.
+- A big fight followed by a funny cut (a calm bar scene).
+- It doesn't need to match exactly; slightly lower quality is fine.
+- Design an ORIGINAL main character. Don't copy the one in the reference.
+
+## Build plan
+- Blender with Eevee, toon shading and outlines. Avoid heavy Cycles scenes because of the 4 GB GPU.
+- One rigged main character, reused at different ages.
+- About 2 min full action, 5 min simple character scenes, 3 min maps and stills.
+- The owner generates background images and short clips in Google Flow. Give full, ready-to-paste prompts.
+- Render image sequences so a crash doesn't lose work. Join with ffmpeg.
+- Save numbered versions. Never overwrite the only copy.
+- Fast pace: a new visual every few seconds, subtle zooms and punch-ins, side callouts with arrows.
+
+## Voice and script
+- ElevenLabs voice: "Bateman - Deep and Seductive".
+- The voiceover is plain paragraphs only: no notes, no break tags, clean wording.
+- A very strong hook in the first seconds, light dark humour, no filler.
+- The owner generates the audio and puts it in `audio/`. Time the video to it (use Whisper word timestamps, like EP01 in `../engine` and `../ep01-dentist`).
+- For thumbnails, give a ready-to-paste image prompt.
+
+## Folders
+`script/`, `audio/`, `characters/`, `backgrounds/`, `scenes/`, `renders/`, `final/`
+
+## Workflow gate
+- Don't write the script or build the full video until the owner says "begin".
+- After "begin": first make one 10-second test shot from the Cyclops cave, with Odysseus, a dark blue cave, one glowing light and one impact frame. Measure render time per frame, estimate the time for the full video, and show the test before doing anything else.
+
+## Setup status (Dec 25, 2026)
+- Folders created.
+- The Blender, ffmpeg, GPU and Blender MCP checks are NOT done yet. They need a session that runs on the owner's Windows PC; a cloud session can't reach it.
+- Official MCP is Blender Lab's add-on (needs Blender 5.1+), with setup at https://lab.blender.org/mcp-server/. Claude listing: https://claude.com/connectors/blender. Follow that page; don't use the community "MCP for Blender" or the PyPI `blender-mcp` package.
