@@ -1,0 +1,7 @@
+Music: Mixkit Stock Music Free License (https://mixkit.co/license/#musicFree)
+- 597 Vertigo (Film Score)
+- 678 Epical Drums 03 (Orchestral Hybrid)
+- 552 Masking the Masters (Orchestral Hybrid)
+- 633 Xanthos (Drone Music)
+- 677 Epical Drums 02 (Percussion Trailer)
+- 188 Echoes (Atmospheres)

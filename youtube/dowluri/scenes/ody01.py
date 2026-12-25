@@ -11,6 +11,35 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "engine")); sys.path.insert(0,
 from vox import *
 import noir, lib
 import numpy as np
+# ---- music bed: Mixkit tracks per chapter, level-matched, crossfaded, kept subtle under the voice
+MUSIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio", "music")
+MUSIC_PLAN = [  # (start sec in video, track id, offset into track)
+    (0, 597, 0), (114, 678, 0), (187, 552, 40), (318, 633, 20), (450, 677, 0), (536, 188, 12), (619, 552, 140), (654, 597, 60)]
+MUSIC_DB = -34.0
+def _track(i):
+    out = f"{S}/mus_{i}.raw"
+    if not os.path.exists(out):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{MUSIC_DIR}/m{i}.mp3", "-ac", "1", "-ar", str(lib.SR), "-f", "f32le", out], check=True)
+    return np.fromfile(out, np.float32)
+def music_bed(dur, *a, **k):
+    n = int(dur * lib.SR); out = np.zeros(n, np.float32); xf = int(2.5 * lib.SR)
+    for j, (t0, tid, off) in enumerate(MUSIC_PLAN):
+        t1 = MUSIC_PLAN[j + 1][0] if j + 1 < len(MUSIC_PLAN) else dur
+        s0, s1 = int(t0 * lib.SR), min(n, int(t1 * lib.SR) + xf)
+        L = s1 - s0
+        tr = _track(tid)[int(off * lib.SR):]
+        while len(tr) < L: tr = np.concatenate([tr, _track(tid)])
+        seg = tr[:L].copy()
+        rms = np.sqrt(np.mean(seg ** 2)) + 1e-9
+        seg *= 10 ** (MUSIC_DB / 20) / rms
+        env = np.ones(L, np.float32)
+        if j > 0: env[:xf] = np.linspace(0, 1, xf)
+        if s1 < n or j + 1 < len(MUSIC_PLAN): env[-xf:] = np.minimum(env[-xf:], np.linspace(1, 0, xf))
+        out[s0:s1] += seg * env
+    fade = np.minimum(1, np.minimum(np.arange(n) / (1.5 * lib.SR), (n - np.arange(n)) / (3.0 * lib.SR)))
+    return out * fade
+noir.score = music_bed
+
 noir.STYLE.update(vignette=0.4, arrive=0.035, leave=0.0, leak=False, dip=0.10, auto_swish=False)  # subtle cuts
 
 S = "/tmp/claude-0/s/176501027019/scratchpad"
@@ -453,7 +482,7 @@ def add(text, scene, ann=(), bw=None, shake=None, **kw):
 # HOOK
 add("Six hundred men are going to follow you to war.", SHOT((0, "troywalls", "in"), fx=["dust"]),
     hud=HC(600, first=True), lead=0.3, sfx=[(0.0, "riser")])
-add("Twenty years from now, exactly {one} of you will make it home.", SHOT((0, "hero_alone", "in"), fx=["rain", "lightning"]),
+add("Twenty years from now, exactly {one} of you will make it home.", SHOT((0, "raft", "in"), fx=["rain", "lightning"]),
     hud=HC(600, 1, "one", dur=1.2), sfx=[("one", "braam")])
 add("And it's you.", CLIPSHOT(z=(1.1, 1.25)), clips={"a": C(HERO, 6.0)}, hud=HC(1), sfx=[(0.0, "hit")])
 add("Everyone else? [Eaten], [drowned], or turned into a {pig}.",
@@ -651,7 +680,7 @@ add("The food runs out. And while you're asleep, your crew kills the cattle and 
     sfx=[("eats", "hit")])
 add("When you sail away, Zeus sends a {thunderbolt}. The ship is torn apart.", SHOT((0, "thunder", "in"), fx=["rain", "lightning"]),
     hud=HC(39), bw="thunderbolt", shake="thunderbolt", sfx=[("thunderbolt", "hit"), ("thunderbolt", "braam")])
-add("Every single man {drowns}. Except [you].", SHOT((0, "hero_alone", "in"), fx=["rain"]), hud=HC(39, 0, "drowns", dur=1.6),
+add("Every single man {drowns}. Except [you].", SHOT((0, "thunder", "in"), fx=["rain", "lightning"]), hud=HC(39, 0, "drowns", dur=1.6),
     sfx=[("drowns", "braam")], pause=0.6)
 
 # CALYPSO
