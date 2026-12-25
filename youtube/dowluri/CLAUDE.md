@@ -76,3 +76,8 @@ The reference is a dark 2D-style fantasy fight animation. Notes from the owner's
 - Folders created.
 - The Blender, ffmpeg, GPU and Blender MCP checks are NOT done yet. They need a session that runs on the owner's Windows PC; a cloud session can't reach it.
 - Official MCP is Blender Lab's add-on (needs Blender 5.1+), with setup at https://lab.blender.org/mcp-server/. Claude listing: https://claude.com/connectors/blender. Follow that page; don't use the community "MCP for Blender" or the PyPI `blender-mcp` package.
+- The cloud session can run Blender 5.3.1 as the `bpy` pip package, using Mesa software rendering (no GPU).
+  - Eevee with Freestyle at 1080p, 8 samples, on a simple scene: about 11 s per frame.
+  - Workbench: about 1.4 s per frame.
+  - Cycles CPU at 16 samples: about 22 s per frame.
+  - Good for building scenes and test shots. Too slow for minutes of final action, so render those on the owner's GPU.
