@@ -27,6 +27,7 @@ SKIN = (0.95, 0.86, 0.74)
 DARKINK = (0.08, 0.08, 0.1)
 LEATHER = (0.20, 0.12, 0.08)
 
+STYLE = {"vignette": 0.75}  # per-project look overrides
 S_OUT = [1]  # output supersample factor (set by build)
 
 # ---------------------------------------------------------------- text
@@ -677,7 +678,7 @@ def build(beats, out, work, model, tail=1.6, scale=1, crf=18, length_scale=1.0, 
         c.restore()
         if tl["beat"].get("hud"):
             tl["beat"]["hud"](c, lt, tl["d"], tl["ev"])
-        vignette(c)
+        vignette(c, STYLE["vignette"])
         if not tl["beat"].get("cut") and idx > 0:
             light_leak(c, prog(lt, 0, 0.5))
             fi = 1 - prog(lt, 0, 0.18)
