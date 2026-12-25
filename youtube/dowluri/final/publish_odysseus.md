@@ -1,9 +1,11 @@
 # EP01 — What If You Were Born as Odysseus? (publish kit)
 
 ## Title (main)
-What If You Were Born as Odysseus?
+What If You Were Born as Odysseus? (1 of 600 Survives)
 
-A/B test option: 600 Men Left for War. Only You Came Home.
+Test & compare titles:
+- 600 Men Left for War. Only You Came Home.
+- What If You Were Born as Odysseus?
 
 ## Thumbnail (ChatGPT versions beat our own)
 - Main: `thumb_GPT1_mast.jpg`: screaming face tied to the mast, with sirens
