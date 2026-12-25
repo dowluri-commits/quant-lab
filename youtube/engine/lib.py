@@ -112,7 +112,7 @@ class pop:
     def __enter__(self):
         c = self.c
         c.save()
-        s = ease_back(self.p) if self.p > 0 else 0.0001
+        s = max(0.06, ease_back(self.p)) if self.p > 0 else 0.06
         c.translate(self.cx, self.cy)
         c.scale(s, s)
         c.translate(-self.cx, -self.cy)

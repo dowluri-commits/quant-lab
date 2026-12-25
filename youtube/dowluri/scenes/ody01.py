@@ -248,6 +248,7 @@ def SHOT(*shots, fx=(), ann=(), bw=None, shake=None, flash_cuts=True):
         if flash_cuts and idx > 0 and t - s0 < 0.12:
             rgb(c, (1, 1, 1), 0.35 * (1 - (t - s0) / 0.12)); c.paint()
         ann_draw(c, t, ev, ann)
+    sc.shots = shots
     return sc
 
 def CLIPSHOT(fx=(), ann=(), bw=None, z=(1.0, 1.08)):
@@ -441,6 +442,7 @@ def add(text, scene, ann=(), bw=None, shake=None, **kw):
                 if 0 <= t - k < 0.45:
                     impact(c, t)
             ann_draw(c, t, ev, ann)
+        scene.shots = getattr(inner, "shots", None)
     B.append(dict(text=text, scene=scene, **kw))
 
 # HOOK
@@ -448,7 +450,7 @@ add("Six hundred men are going to follow you to war.", SHOT((0, "troywalls", "in
     hud=HC(600, first=True), lead=0.3, sfx=[(0.0, "riser")])
 add("Twenty years from now, exactly {one} of you will make it home.", SHOT((0, "hero_alone", "in"), fx=["rain", "lightning"]),
     hud=HC(600, 1, "one", dur=1.2), sfx=[("one", "braam")])
-add("And it's you.", SHOT((0, "hero_ship", "punch")), hud=HC(1), sfx=[(0.0, "hit")])
+add("And it's you.", CLIPSHOT(z=(1.1, 1.25)), clips={"a": C(HERO, 6.0)}, hud=HC(1), sfx=[(0.0, "hit")])
 add("Everyone else? [Eaten], [drowned], or turned into a {pig}.",
     SHOT((0, "cavef", "in"), ("drowned", "thunder", "punch"), ("pig", "pigs", "in"), fx=[]), hud=HC(1),
     sfx=[("Eaten", "hit"), ("drowned", "hit"), ("pig", "chime")])
@@ -471,7 +473,7 @@ add("Remember that scar. Twenty years from now, it will {save your life}.", SHOT
 
 # GROWING UP
 add("You grow up to be the smartest man in Greece. Not the strongest. The [smartest].",
-    SHOT((0, "hero_ship", "in")), ann=[("chip", "strongest", 90, 150, "STRONGEST ✗"), ("chip", "smartest", 90, 230, "SMARTEST ✓")],
+    CLIPSHOT(), clips={"a": C(HERO, 0.0)}, ann=[("chip", "strongest", 90, 150, "STRONGEST ✗"), ("chip", "smartest", 90, 230, "SMARTEST ✓")],
     sfx=[("strongest", "tick"), ("smartest", "chime")])
 add("You marry [Penelope], who is just as clever as you, and you have a son, [Telemachus].", SHOT((0, "family", "in"), fx=["dust"],
     ann=[("chip", "Penelope", 90, 150, "PENELOPE · WIFE"), ("chip", "Telemachus", 90, 230, "TELEMACHUS · SON")]))
@@ -507,7 +509,7 @@ add("You and your best fighters hide inside. The Trojans drag it into their city
 add("That night, you climb out, open the gates, and Troy {burns}.", SHOT((0, "troyburn", "in"), ("burns", "troyburn", "punch"), fx=["embers"]),
     hud=HC(600), sfx=[("burns", "braam")])
 add("You've just won the most famous war in history.", SHOT((0, "troyburn", "slow"), fx=["embers"]), hud=HC(600))
-add("Now you just have to get home. How hard can that be?", SHOT((0, "hero_ship", "in")), hud=HC(600), pause=0.5)
+add("Now you just have to get home. How hard can that be?", CLIPSHOT(), clips={"a": C(HERO, 3.0)}, hud=HC(600), pause=0.5)
 
 # ISMARUS
 add("[Very]. Your first stop is a city called [Ismarus].", MAP(1), hud=HC(600), sfx=[(0.0, "swish")])
@@ -526,7 +528,7 @@ add("You have to drag them back to the ships, crying, and tie them to the benche
 # CYCLOPS
 add("Then you reach the land of the [Cyclopes].", MAP(3), hud=HC(528), sfx=[(0.0, "swish"), ("Cyclopes", "braam")])
 add("You find a huge cave full of cheese and lambs, and you take twelve men inside to look around.", SHOT((0, "caveentry", "in")), hud=HC(528))
-add("Your men beg you to grab the food and leave. You say no. [Bad idea].", SHOT((0, "hero_cave", "in")), hud=HC(528),
+add("Your men beg you to grab the food and leave. You say no. [Bad idea].", SHOT((0, "caveentry", "punch")), hud=HC(528),
     ann=[("big", "Bad", "BAD IDEA.", 300, CRIMSON, 120)], sfx=[("Bad", "hit")])
 add("The owner comes home.", SHOT((0, "cavef", "in"), fx=["dark"]), hud=HC(528), sfx=[(0.0, "heart")])
 add("He's a giant with one eye in the middle of his forehead, and his name is [Polyphemus].", SHOT((0, "cavef", "punch"), fx=["glow"]),
@@ -543,7 +545,7 @@ add("So here's your choice. You're trapped in a cave with a giant who eats peopl
     sfx=[(0.0, "riser")])
 add("You could kill him in his sleep with your sword. But then nobody can move the boulder, and you all die in here anyway. What would you do?",
     CHOICE("cavef", "KILL HIM|IN HIS SLEEP", "SOMETHING|SMARTER?"), hud=HC(524), sfx=[("What", "braam")], pause=1.0)
-add("Because you have a better idea.", SHOT((0, "hero_cave", "punch")), hud=HC(524))
+add("Because you have a better idea.", SHOT((0, "stake", "slow"), fx=["embers"]), hud=HC(524))
 
 # NOBODY
 add("You offer the giant some very strong [wine]. He loves it.", SHOT((0, "wine", "in"), fx=["glow"]), hud=HC(524))
@@ -560,9 +562,9 @@ add("But you and your men are clinging underneath their bellies. You're out. Six
     SHOT((0, "sheep", "punch")), hud=HC(522))
 
 # CURSE
-add("And then, you make the worst mistake of your life.", SHOT((0, "hero_ship", "slow")), hud=HC(522), sfx=[(0.0, "heart")])
+add("And then, you make the worst mistake of your life.", CLIPSHOT(), clips={"a": C(HERO, 1.0, 0.6)}, hud=HC(522), sfx=[(0.0, "heart")])
 add("As your ship pulls away, you can't resist. You shout back, if anyone asks who blinded you, tell them it was [Odysseus], king of Ithaca.",
-    SHOT((0, "hero_ship", "in"), ("Odysseus", "cavef", "punch"), fx=["glow"]), hud=HC(522), sfx=[("Odysseus", "braam")])
+    SHOT((0, "fleet", "in"), ("Odysseus", "cavef", "punch"), fx=["glow"]), hud=HC(522), sfx=[("Odysseus", "braam")])
 add("Turns out, the giant's father is [Poseidon], god of the sea. And you are a sailor.", SHOT((0, "poseidon", "in"), fx=["lightning", "rain"]),
     hud=HC(522), ann=[("lt", "Poseidon", "POSEIDON", "GOD OF THE SEA")], sfx=[("Poseidon", "braam")])
 add("Polyphemus prays to his father that you never get home. Or if you do, that you arrive [late], [alone], and find [trouble in your house].",
@@ -589,7 +591,7 @@ add("It gets worse. You reach a harbour surrounded by cliffs.", MAP(7), hud=HC(5
 add("Eleven of your ships sail inside. Yours waits outside. The locals are giants too, and they're hungry.", SHOT((0, "giants", "in")), hud=HC(522))
 add("They throw boulders down from the cliffs, smash every ship in the harbour, and spear your men like {fish}.",
     SHOT((0, "giants", "punch")), hud=HC(522), bw="smash", shake="smash", sfx=[("smash", "hit"), ("fish", "hit")])
-add("You cut your rope and row for your life.", SHOT((0, "hero_ship", "in"), fx=["rain"]), hud=HC(522))
+add("You cut your rope and row for your life.", CLIPSHOT(fx=["rain"]), clips={"a": C(HERO, 2.0)}, hud=HC(522))
 add("In one afternoon, you lose {eleven ships}. You started with twelve. Now you have one ship, and roughly [forty-five] men.",
     SHOT((0, "giants", "out")), hud=HC(522, 45, "eleven", dur=1.4),
     ann=[("big", "eleven", "11 SHIPS. GONE.", 300, CRIMSON, 120)], sfx=[("eleven", "braam")])
@@ -618,11 +620,11 @@ add("You try to hug her three times. Three times, she slips through your arms li
 # SIRENS
 add("Next come the [Sirens].", MAP(9), hud=HC(45), sfx=[(0.0, "swish")])
 add("Their song is so beautiful that sailors steer straight into the rocks just to hear more.", SHOT((0, "sirens", "in"), fx=["magic"]), hud=HC(45))
-add("So you plug your crew's ears with beeswax and have them tie you to the mast.", SHOT((0, "hero_mast", "in")), hud=HC(45))
-add("You tell them, no matter what I say, {do not untie me}.", SHOT((0, "hero_mast", "punch")), hud=HC(45),
+add("So you plug your crew's ears with beeswax and have them tie you to the mast.", SHOT((0, "sirens", "left")), hud=HC(45))
+add("You tell them, no matter what I say, {do not untie me}.", SHOT((0, "sirens", "punch")), hud=HC(45),
     ann=[("big", "untie", "DO NOT UNTIE ME", 300, GOLD_L, 100)])
 add("When the song starts, you beg. You scream. You order them to let you go. They just tie the ropes [tighter].",
-    SHOT((0, "sirens", "punch"), ("tighter", "hero_mast", "in"), fx=["magic"]), hud=HC(45), shake="scream", sfx=[("scream", "hit")])
+    SHOT((0, "sirens", "punch"), ("tighter", "sirens", "out"), fx=["magic"]), hud=HC(45), shake="scream", sfx=[("scream", "hit")])
 add("You become one of the only men to ever hear the Sirens and [live].", SHOT((0, "sirens", "out")), hud=HC(45), sfx=[("live", "chime")])
 
 # SCYLLA
@@ -696,6 +698,21 @@ add("And you still chose home over a goddess, over living forever, over everythi
 add("Twenty years, for one house, on one rocky island.", SHOT((0, "ithaca", "out"), fx=["dust"]))
 add("So, would you have done the same? Tell me in the [comments]. And next time, you'll be born as a [Spartan], where childhood ends at age seven.",
     END, clips={"a": C(HERO, 0.0, 0.6)}, pause=2.5, sfx=[("Spartan", "braam")])
+
+# whoosh on every image change (sub-shot cuts + new image at beat start)
+_prev = None
+for b in B:
+    sh = getattr(b["scene"], "shots", None)
+    sf = list(b.get("sfx", []))
+    if sh:
+        if sh[0][1] != _prev and not any(x[0] == 0.0 for x in sf):
+            sf.append((0.0, "swish"))
+        for k in sh[1:]:
+            sf.append((k[0], "swish"))
+        _prev = sh[-1][1]
+    else:
+        _prev = None
+    b["sfx"] = sf
 
 # ------------------------------------------------------------------ voiceover alignment
 def _norm(w):
