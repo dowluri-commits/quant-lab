@@ -19,7 +19,7 @@ def paint(c,buf,f,a,b,place,name):
     if place=="cafe" and name=="cafe": F.dust(c,t); F.magic(c,t); F.thoughts(c,t,f); F.counter(c,t); F.captions(c,t); F.title(c,t); return
     u,d=(f-a)/30,(b-a)/30
     if place=="2d":
-        z=1+.045*max(0,1-u/.14)**2; c.save(); c.translate(W/2,H/2); c.scale(z,z); c.translate(-W/2,-H/2); D[name](c,t,u,d); c.restore()
+        import g2d as g_; g_.PLATE=(SL.PLATE[name],u+(sum(map(ord,name))%40)/10) if name in SL.PLATE else None; z=1+.045*max(0,1-u/.14)**2; c.save(); c.translate(W/2,H/2); c.scale(z,z); c.translate(-W/2,-H/2); D[name](c,t,u,d); c.restore(); g_.PLATE=None; F.dust(c,t)
     else:
         F.dust(c,t); p=(src(f,name))[:-4]+".json"; h=json.load(open(p)) if os.path.exists(p) else HEADS.get(name,{}); o=O.get(name); o and o(c,t,u,d,h)
     counter(c,t,name); captions(c,t)
@@ -58,7 +58,9 @@ if __name__=="__main__":
                 if len(buf)<n: print("short",nm,f,flush=True); buf=last
                 last=buf; arr=bytearray(buf)
             else: arr=bytearray(n)
-            s=cairo.ImageSurface.create_for_data(arr,cairo.FORMAT_RGB24,W,H,W*4); c=cairo.Context(s); paint(c,arr,f,a,b,pl,nm); s.flush(); wr.stdin.write(arr); del c; s.finish()
+            s=cairo.ImageSurface.create_for_data(arr,cairo.FORMAT_RGB24,W,H,W*4); c=cairo.Context(s); pz=(f-a)/30/.20
+            if rd and nm!="cafe" and pz<1: z=1+.055*(1-pz)**2; q0=cairo.ImageSurface.create_for_data(bytearray(buf),cairo.FORMAT_RGB24,W,H,W*4); c.save(); c.translate(W/2,H*.45); c.scale(z,z); c.translate(-W/2,-H*.45); c.set_source_surface(q0); c.paint(); c.restore()
+            paint(c,arr,f,a,b,pl,nm); s.flush(); wr.stdin.write(arr); del c; s.finish()
         if rd: rd.stdout.close(); rd.wait()
         print("ok",nm,flush=True)
     wr.stdin.close(); wr.wait(); os.replace(out+".tmp.mp4",out)

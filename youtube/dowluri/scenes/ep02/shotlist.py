@@ -20,6 +20,9 @@ L=[(TL["cafe_end"],"2d","rules"),(w(71),"street","ignore"),(w(85),"2d","forget")
 (w(1047),"2d","muted"),(w(1075),"2d","bottom"),(w(1087),"2d","birds"),(w(1106,-.35),"bathroom","momname"),(w(1107),"2d","messages"),(w(1129),"2d","knees"),(w(1140),"bathroom","tears"),(w(1152),"2d","lastmsg"),(w(1167),"bathroom","call"),(w(1176),"mom","pickup"),
 (SAY["y3"][0]-.3,"bathroom","askmom"),(SAY["mo2"][0]-.35,"mom","born"),(w(1185),"2d","everynight"),(w(1190),"mom","before"),(w(1197),"cafe","givekeys"),(w(1203),"2d","sorryohio"),(w(1207),"bedroom","writes"),(w(1220),"2d","hey"),
 (w(1225),"street","walkers"),(w(1237),"2d","gapreal"),(w(1254),"mom","never"),(w(1267),"bedroom","onlythem"),(w(1275),"park","think"),(w(1285),"park","tell"),(TL["fin"]+.75,"2d","goosefinal"),(TL["fin"]+4.2,"2d","endcard")]
+HOST=dict(viral="street",millions="street",sorryohio="street",lasagna="mansion",falling="mansion",threemil="mansion",pizza="mansion",ohio="mansion",six1="office",six2="office",salary="office",paycheck="office",night2="bedroom",c305="bathroom",c306="bathroom",c307="bathroom")
+WAS2D={x[2] for x in L if x[1]=="2d"}; L=[(a,HOST.get(n,p),n) for a,p,n in L]      # drawn screens that now play on a real screen in the scene
+PLATE=dict(rules="cafe",receipt="cafe",forget="st",wholist="st",dentist="st",gap2="st",wrong="st",jordan="st",alvarez="pk",gapreal="pk",hey="pk",lovehate="pk",goosefinal="pk",endcard="pk",zero="bd",lock1="bd",cabo="bd",gap1="of",wifi="sn",wifi2="sn",who="ma",why="ma",missing="mc",mayagone="mc",stopped="mc",blocked="mc",calendar="mc",lock2="mc",earth="mc",muted="bt",bottom="bt",birds="bt",messages="bt",knees="bt",lastmsg="bt",everynight="mm")
 assert all(a[0]<b[0] for a,b in zip(L,L[1:])),[(a,b) for a,b in zip(L,L[1:]) if a[0]>=b[0]]
 SH=[(int(round(a[0]*FPS)),int(round((L[i+1][0] if i+1<len(L) else TL["total"])*FPS)),a[1],a[2]) for i,a in enumerate(L)]
 if __name__=="__main__":

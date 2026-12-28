@@ -110,7 +110,7 @@ for i_,t in enumerate(POPS): pp(t,-25,1+.07*i_); cash(t+.05,-29,1+.05*i_)
 sw(q["TITLE"],-19); [boom(q["TITLE"]+d_,g_) for d_,g_ in((.16,-13),(.38,-19))]
 # drawn shots arrive with a swish, 3D cuts stay clean
 for a_,b_,p,nm in SL.SH:
-    if p=="2d" and nm not in("wrong","why","c306","c307","bottom","messages","knees","birds","lastmsg","everynight","muted"): sw(a_/30,-27,1+.12*((a_//7)%4),(-.3,.3)[a_%2])
+    if nm in SL.WAS2D and nm not in("wrong","why","c306","c307","bottom","messages","knees","birds","lastmsg","everynight","muted"): sw(a_/30,-27,1+.12*((a_//7)%4),(-.3,.3)[a_%2])
 for t in[w(k_) for k_ in(71,152,273,518,591,714,826,892,949,1197,1225)]: sw(t,-22,.8)
 for k_ in(65,67,69): thud(w(k_),-20)
 [put(fx,t_,w(87),-24) for t_ in[tone(700,240,.22,(1,.1),dec=6)]]; cash(w(94),-20); [ (pp(ST["receipt"]+.12+.28*k_,-24,1+.08*k_),cash(ST["receipt"]+.15+.28*k_,-29,1.1)) for k_ in range(4)]
