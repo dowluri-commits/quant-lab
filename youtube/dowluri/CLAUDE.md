@@ -82,3 +82,14 @@ The reference is a dark 2D-style fantasy fight animation. Notes from the owner's
   - Cycles CPU at 16 samples: about 22 s per frame.
   - Good for building scenes and test shots. Too slow for minutes of final action, so render those on the owner's GPU.
 - DECISION (Dec 25): no Blender on the owner's PC. Use the "simple route": the owner makes Google Flow stills and the ElevenLabs voiceover, and the cloud session animates them (parallax, zooms, impact frames, counter, choices, captions, sound) with the engine in `../engine`.
+
+## Video 2: "What If You Got $1 Every Time Someone Thought About You?" (Dec 29, 2026)
+- Look: 3D cartoon in Blender, built from code in the cloud session. Broad style of the owner's "What If Your IQ Increased by 1 Every Second?" reference, with original characters, places and jokes. The owner called the 35 s coffee-shop sample "awesome".
+- Script approved: `script/thought_dollar_v01.md`. Narrator text: `script/thought_dollar_FULL_voiceover.txt`.
+- Narrator: ElevenLabs "Dmitry - Energetic and Confident" (replaces Bateman, which was too calm). File: `audio/thought_dollar_narrator_v01.mp3` (7:07, every word matches the script), word times in `audio/thought_dollar_narrator_v01_words.json`. The level is low (-22.5 LUFS), so raise it in the mix. The calm ending is read at about 200 words a minute: add pauses there.
+- Other voices (YOU, MAYA, GREG, MOM): made here with the free Kokoro voices used in the sample.
+- Code: `engine3d/toon3d.py`, `scenes/pilot3d/` (`cafe.py`, `art.py`, `finish.py`, `sound.py`). Final settings: 1920x1080, 2 samples, no GI, 4 workers, about 3.6-4.5 s per frame. Render every second frame first, then the rest.
+- Mix: the voice sits about 18 dB above music and room sound. Keep that.
+- Nothing may look default: every screen, poster, wallpaper and prop gets its own bold colours and artwork. Hands, phone grips, eyes and movement must look right.
+- To do: 8 new places (office, night bedroom, party, street, park with goose, mansion, ice cream truck, bathroom), then render, mix, thumbnail, title and description.
+- LIMIT: the owner has little weekly usage left until Friday, Jan 1. Work in few, large steps, reuse the cafe's characters and props, and send only milestone messages. Stop after the first two new places so the owner can check the usage meter.
