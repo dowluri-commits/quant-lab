@@ -92,7 +92,7 @@ def captions(c, t):
             wd = [c.text_extents(w[0]).x_advance for w in ws]
             tot = sum(wd) + sp * (len(ws) - 1)
             c.save()
-            c.translate(W / 2, 968)
+            c.translate(W / 2, 1026 if T["K"] <= t < T["M"] else 968)      # keep the mouth clear in the close-up
             c.rotate(tilt)
             c.scale(.80 + .20 * p, .80 + .20 * p)
             x = -tot / 2
@@ -186,7 +186,7 @@ def counter(c, t):
         p = back((t - ap) / .25)
         badge(c, CR[0], CR[1], CR[2] * p, "4.00")
     elif T["B"] <= t < T["D"]:
-        badge(c, *CR, "4.00")
+        badge(c, 330 if t < T["C"] else CR[0], CR[1], CR[2], "4.00")   # clear of the till
     elif T["DECL"] <= t < T["F"]:
         u = t - T["DECL"]
         sh = 16 * math.sin(u * 60) * max(0, 1 - u / .45)
@@ -335,7 +335,7 @@ def main():
           "[a]format=gbrp[a2];[a2][g]blend=all_mode=screen:all_opacity=0.22,vibrance=intensity=0.06,eq=contrast=1.04:brightness=-0.006:saturation=1.0,vignette=PI/7,format=bgra")
     rd = subprocess.Popen(["ffmpeg", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-filter_complex", vf, "-r", str(FPS), "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
     wr = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-ss", str(T0), "-t", str(T1 - T0), "-i", C + "mix.wav",
-                           "-map", "0:v", "-map", "1:a", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+                           "-map", "0:v", "-map", "1:a", "-af", "volume=5.8dB,alimiter=limit=0.88:level=false", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
                            "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     n, i = W * H * 4, 0
     while i < f1 - f0:
