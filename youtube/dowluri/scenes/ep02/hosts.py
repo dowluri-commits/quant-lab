@@ -70,3 +70,151 @@ def pmc(t): light("cold"); on("sofa"); cam((.9,-4.2,1.6),(0,1.6,2.0),22,t/8,(-.7
 def pbt(t): light("glow"); cam((.7,-2.8,1.6),(0,.8,1.3),25,t/8,(-.5,-2.6,1.5),t=t)
 def pmm(t): light("warm"); on("deco"); cam((-.7,-2.8,1.7),(0,1.2,1.5),25,t/8,(.6,-2.6,1.6),t=t)
 PLATES=dict(street=dict(st=pst,sn=psn),park=dict(pk=ppk),office=dict(of=pof),bedroom=dict(bd=pbd),mansion=dict(ma=pma,mc=pmc),bathroom=dict(bt=pbt),mom=dict(mm=pmm))
+# ================================================================ drawn blocks as real objects
+import os
+H="hero"; FPX=40/36*1920; SKIN="#f3b08a"; _O={}; _N=[0]; YAW=dict(b=0)
+def _hide(o): G.setdefault("h2",[]).append(o)
+def rprism(w,h,r,th,n=8):
+    """rounded slab, front at y=0 facing the camera. returns verts, faces, uv of the front"""
+    r=min(r,w/2-.001,h/2-.001); q=[(sx*(w/2-r)+r*math.cos(a0+PI/2*k/n),sz*(h/2-r)+r*math.sin(a0+PI/2*k/n)) for sx,sz,a0 in((1,1,0),(-1,1,PI/2),(-1,-1,PI),(1,-1,PI*1.5)) for k in range(n+1)]; N=len(q)
+    V=[(x,0,z) for x,z in q]+[(x,th,z) for x,z in q]; Fc=[tuple(range(N))[::1],tuple(range(2*N-1,N-1,-1))]+[(i,N+i,N+(i+1)%N,(i+1)%N) for i in range(N)]; return V,Fc,[(x/w+.5,z/h+.5) for x,z in q]
+def solid(name,w,h,r,th,face,side):
+    V,Fc,uv=rprism(w,h,r,th); me=bpy.data.meshes.new(name); me.from_pydata(V,[],Fc); me.materials.append(face); me.materials.append(side); ul=me.uv_layers.new(name="UVMap")
+    for i,p in enumerate(me.polygons):
+        p.material_index=0 if i==0 else 1
+        for li in p.loop_indices: v=me.loops[li].vertex_index; ul.data[li].uv=uv[v%len(uv)]
+    me.update(); o=bpy.data.objects.new(name,me); bpy.context.scene.collection.objects.link(o); o.visible_shadow=False; return o
+def canvas(im,fn,w,h,sc):
+    W_,H_=im.size; c0=cairo.ImageSurface(cairo.FORMAT_RGB24,W_,H_); c=cairo.Context(c0); c.scale(W_/w,H_/h); fn(c); c0.flush(); a=np.frombuffer(c0.get_data(),np.uint8).reshape(H_,W_,4)[::-1].astype(np.float32)/255; b=np.ones_like(a); b[...,:3]=a[...,2::-1]; im.pixels.foreach_set(b.ravel()); im.update()
+def rgbm(q):
+    import g2d; return tuple(g2d.hx(q)[:3])
+def sidemat(col): k="side%02x%02x%02x"%tuple(int(clamp(v)*255) for v in col); return mat(k,col,rough=.5)
+def put(o,X,Y,k,d,roll=0.,yaw=0.,cam_=(0.,-3.4,1.25)):
+    o.hide_render=False; o.matrix_world=Matrix.Translation((cam_[0]+(X-960)/FPX*d,cam_[1]+d,cam_[2]-(Y-540)/FPX*d))@Matrix.Rotation(yaw,4,"Z")@Matrix.Rotation(roll,4,"Y")@Matrix.Scale(k,4)
+def card(key,w,h,fn,col,rad,th=34,res=.8):
+    """key given: the face never changes, so it is painted once"""
+    ck=("c",)+(key if isinstance(key,tuple) else (key,))
+    if key is None or ck not in _O:
+        if key is None: ck=("dyn",_N[0],round(w),round(h)); _N[0]+=1
+        if ck not in _O:
+            im=bpy.data.images.new("cd%d"%len(_O),max(8,int(w*res)),max(8,int(h*res)),alpha=False); im.colorspace_settings.name="sRGB"; n="cd%d"%len(_O)
+            o=solid(n,w/1000,h/1000,rad/1000,th/1000,mat("m"+n,tex=im,emit=.92),sidemat(tuple(v*.8 for v in col))); b=solid(n+"b",(w+16)/1000,(h+16)/1000,(rad+8)/1000,th/1000,mat("cinkm",(.03,.02,.02),emit=1.),mat("cinkm")); b.parent=o; b.location=(0,.010,0); _hide(o); _hide(b); _O[ck]=(o,b,im); canvas(im,fn,w,h,1)
+        else: canvas(_O[ck][2],fn,w,h,1)
+    return _O[ck]
+def hand(par,x,z0,side):
+    """fingers wrapped round one edge, thumb on the other, so the phone is really held"""
+    sk=mat("hsk",hexc(SKIN),rough=.6,emit=.42); f=T.join([TU([(side*(x+.05),.09,z0-.085*i),(side*(x+.062),.02,z0-.004-.085*i),(side*(x+.03),-.030,z0-.008-.085*i),(side*(x-.045),-.036,z0-.010-.085*i)],[.040,.043,.041,.034],14) for i in range(4)]); th=TU([(-side*(x+.10),.10,z0-.36),(-side*(x+.075),.0,z0-.25),(-side*(x+.01),-.045,z0-.14),(-side*(x-.06),-.052,z0-.04)],[.075,.062,.052,.040],16)
+    r=[]
+    for n,v in(("fg",f),("tb",th)): o=T.add(n+par.name,T.to_mesh(n+par.name,v,True),sk,par,.007); o.visible_shadow=False; _hide(o); r.append(o)
+    return r
+def phone3(X,Y,H_,roll,q,fn,t,cam_,d=2.5):
+    if "ph" not in _O:
+        im=bpy.data.images.new("ph3im",540,1080,alpha=False); im.colorspace_settings.name="sRGB"; o=solid("ph3",.552,1.092,.058,.004,mat("ph3m",tex=im,emit=1.),mat("cinkm",(.03,.02,.02),emit=1.)); body=solid("ph3b",.604,1.184,.092,.070,mat("ph3bz",(.05,.045,.045),rough=.3,spec=.6),mat("ph3c",hexc("#d9573f"),rough=.35,spec=.5)); body.parent=o; body.location=(0,.004,0)
+        nk=solid("ph3n",.140,.030,.015,.002,mat("cinkm"),mat("cinkm")); nk.parent=o; nk.location=(0,-.004,.513); [_hide(z) for z in(o,body,nk)]; _O["ph"]=(o,im,[body,nk]+hand(o,.302,.10,1))
+    o,im,L=_O["ph"]; canvas(im,fn,540,1080,1); put(o,X,Y,H_/1.184*d/FPX,d,roll,.10*math.sin(t*1.3)+.05,cam_); [setattr(z,"hide_render",False) for z in L]
+def text3(s_,X,Y,z,col,roll,k,anchor,t,cam_,d=2.2):
+    ck=("t",s_,anchor)
+    if ck not in _O:
+        if "font" not in _O: _O["font"]=bpy.data.fonts.load(os.path.expanduser("~/.fonts/Sansita-Black.ttf"))
+        cu=bpy.data.curves.new("tx","FONT"); cu.body=s_; cu.font=_O["font"]; cu.size=1.; cu.extrude=.075; cu.bevel_depth=.014; cu.bevel_resolution=2; cu.resolution_u=5; cu.align_x=dict(c="CENTER",l="LEFT",r="RIGHT")[anchor]; q=bpy.data.objects.new("txo",cu); bpy.context.scene.collection.objects.link(q); bpy.context.view_layer.update()
+        me=bpy.data.meshes.new_from_object(q.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(q); me.transform(Matrix.Rotation(PI/2,4,"X")); me.materials.clear(); me.materials.append(None); me.materials.append(None); me.update()
+        for p in me.polygons: p.material_index=0 if p.normal.y<-.55 else 1
+        cu=bpy.data.curves.new("tx","FONT"); cu.body=s_; cu.font=_O["font"]; cu.size=1.; cu.extrude=.05; cu.offset=.05; cu.resolution_u=3; cu.align_x=dict(c="CENTER",l="LEFT",r="RIGHT")[anchor]; q=bpy.data.objects.new("txo",cu); bpy.context.scene.collection.objects.link(q); bpy.context.view_layer.update()
+        mb=bpy.data.meshes.new_from_object(q.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(q); mb.transform(Matrix.Translation((.012,.075,-.018))@Matrix.Rotation(PI/2,4,"X")); mb.materials.clear(); mb.materials.append(mat("cinkm",(.03,.02,.02),emit=1.))
+        o=bpy.data.objects.new("t3_%d"%len(_O),me); bpy.context.scene.collection.objects.link(o); o.visible_shadow=False; _hide(o); _O[ck]=o; bo=bpy.data.objects.new(o.name+"b",mb); bpy.context.scene.collection.objects.link(bo); bo.parent=o; bo.visible_shadow=False; _hide(bo)
+    o=_O[ck]; c="%02x%02x%02x"%tuple(int(clamp(v)*255) for v in col[:3])
+    for sl,mt in zip(o.material_slots,(mat("t3f"+c,tuple(col[:3]),emit=.95),mat("t3s"+c,tuple(v*.42 for v in col[:3]),emit=.9))): sl.link="OBJECT"; sl.material=mt
+    [setattr(z_,"hide_render",False) for z_ in o.children]; put(o,X,Y-.35*z+.35*z*k,z*k*d/FPX,d,roll,.16*math.sin(t*1.1+X*.01),cam_)
+def coin3(X,Y,R_,yaw,cam_,d,on=True,i=0,big=False):
+    ck=("coin",i)
+    if ck not in _O:
+        q=lathe([(0,-.09),(.86,-.09),(.86,-.13),(.97,-.13),(1.,-.08),(1.,.08),(.97,.13),(.86,.13),(.86,.09),(0,.09)],40); o=T.add("coin%d"%i,T.to_mesh("coin%d"%i,([(x,z,y) for x,y,z in q[0]],[f[::-1] for f in q[1]]),False),mat("c3on",hexc("#f0b03a"),spec=.7,rough=.28,metal=.3),None,0); o.visible_shadow=False; _hide(o); sg=None
+        cu=bpy.data.curves.new("ds","FONT"); cu.body="$"; _O.setdefault("font",bpy.data.fonts.load(os.path.expanduser("~/.fonts/Sansita-Black.ttf"))); cu.font=_O["font"]; cu.size=1.5; cu.extrude=.13; cu.bevel_depth=.02; cu.align_x="CENTER"; cu.resolution_u=4 if big else 2; z=bpy.data.objects.new("dso",cu); bpy.context.scene.collection.objects.link(z); bpy.context.view_layer.update(); me=bpy.data.meshes.new_from_object(z.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(z); me.transform(Matrix.Rotation(PI/2,4,"X")@Matrix.Translation((0,-.52,0))); me.materials.clear(); me.materials.append(mat("c3s",hexc("#a8641c"),spec=.4)); sg=bpy.data.objects.new("coins%d"%i,me); bpy.context.scene.collection.objects.link(sg); sg.parent=o; sg.visible_shadow=False; _hide(sg); _O[ck]=(o,sg)
+    o,sg=_O[ck]; put(o,X,Y,R_*d/FPX,d,0,yaw,cam_); sg.hide_render=not on; o.material_slots[0].link="OBJECT"; o.material_slots[0].material=mat("c3on") if on else mat("c3off",hexc("#8b7a66"),rough=.7)
+_CS=None
+def record(name,T_,t,d,minh=400):
+    import g2d; global _CS
+    _CS=_CS or cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32,1920,1080)); _CS.identity_matrix(); g2d.CAP=[]; g2d.MINH=minh
+    try: g2d.D[name](_CS,T_,t,d); return g2d.CAP
+    finally: g2d.CAP=None; g2d.MINH=400
+ARM=dict(smug="hipR",shock="cheeks",grin="hipR",evil="hipR",angry="rest"); HD={}
+def build_from(cap,t,cy=-3.4,cz=1.25,place=None):
+    _N[0]=0; cam_=(0.,cy,cz); i=0
+    for j,q in enumerate(cap):
+        if q[0]=="b":
+            _,n,X,Y,H_,r,fl=q; nm,f=n.split("_"); w=.72 if nm=="goose" else 1.17; dd=FPX*w/H_; zc=cz-(Y-H_/2-540)/FPX*dd; x=(X-960)/FPX*dd; yaw=16 if X<880 else -16 if X>1040 else 0
+            if nm=="goose": gooseP("goose",x,cy+dd+.33,-28,False,t); o=G["goose_r"]; o.matrix_world=Matrix.Translation((0,0,zc-1.10))@o.matrix_world
+            else:
+                hd=HD.get(nm)
+                if hd is None: P(nm,0,0,0,"rest","flat",0.); bpy.context.view_layer.update(); hd=HD[nm]=CH[nm].neck.matrix_world.translation.z
+                P(nm,x,cy+dd,yaw,ARM.get(f,"rest"),f,t+i*1.3,z=zc-(hd-.03),head=(5*math.sin(t*1.1+i),2*math.sin(t*1.7+i),2.5*math.sin(t*.9+i)),look=(.12*math.sin(t*.8+i),0.))
+            i+=1
+        elif q[0]=="s":
+            _,X,Y,k,r,w,h,fn,col,key,rad=q; o,b,im=card(key,w,h,fn,rgbm(col),rad); d=2.75-.03*j; put(o,X,Y,k*1000*d/FPX,d,r,.075*math.sin(t*1.2+X*.004+Y*.003),cam_); b.hide_render=False
+        elif q[0]=="p": phone3(q[1],q[2],q[3],q[4],q[5],q[6],t,cam_)
+        elif q[0]=="t": text3(q[1],q[2],q[3],q[4],q[5],q[6],q[7],q[8],t,cam_)
+        elif q[0]=="m": coin3(q[1],q[2],q[3],PI*2*(1-smooth(q[5])),cam_,2.6,q[4],int(q[1])*10+int(q[2]//190))
+def camfix(t,cy=-3.4,cz=1.25): cam((0,cy,cz),(0,cy+5,cz),40,t=t)
+CY=dict(bathroom=-3.6,mansion=-4.2,mom=-3.6,park=-3.9)
+def castshot(name):
+    def f(t,d):
+        import shotlist as SL, shots_now
+        pl,lt=SL.CAST[name]; light(lt)
+        if pl in("street","park"): on("night" if lt=="night" else "day","deco")
+        if pl=="bedroom": on("lampon",*(() if name=="cabo" else ("blanket","pillow")))
+        if pl=="mansion" and name in("who","why","lock2","stopped"): on("sofa")
+        if pl=="mom": on("deco")
+        cy=CY.get(pl,-3.4); build_from(record(name,shots_now.NOW[0],t,d),t,cy); camfix(t,cy)
+    return f
+def bigphone(name,lt):
+    """extreme close-up of the phone in your hands; the drawn page is its display"""
+    def f(t,d):
+        import shots_now, g2d
+        light(lt); cy,cz=(-2.3,1.35) if lt!="gold" else (-3.4,1.35)
+        if lt=="gold": on("day","deco")
+        if "bp" not in _O:
+            im=bpy.data.images.new("bpim",1400,1300,alpha=False); im.colorspace_settings.name="sRGB"; o=solid("bp",1.50,1.393,.02,.004,mat("bpm",tex=im,emit=1.),mat("cinkm",(.03,.02,.02),emit=1.)); b=solid("bpb",1.60,2.6,.16,.10,mat("ph3bz",(.05,.045,.045),rough=.3,spec=.6),mat("ph3c",hexc("#d9573f"),rough=.35,spec=.5)); b.parent=o; b.location=(0,.005,0); c_=solid("bpc",1.69,2.7,.2,.09,mat("ph3c"),mat("ph3c")); c_.parent=o; c_.location=(0,.025,0); [_hide(z) for z in(o,b,c_)]; _O["bp"]=(o,im,[b,c_]+hand(o,.845,.02,1))
+        o,im,L=_O["bp"]; tt=shots_now.NOW[0]
+        def pg(c): c.translate(0,(1500*1300/1400/.78125-1080)/2) if 0 else None; k=1920/1500.; c.scale(1/k,1/k); c.translate(0,(1393*k-1080)/2); g2d.D[name](c,tt,t,d)
+        canvas(im,pg,1500,1393,1); dd=1.6; k=(1.04+.03*t/max(d,.1))*1000*dd/FPX; put(o,960+7*math.sin(t*.9),540+6*math.sin(t*1.3),k,dd,.008*math.sin(t*.8),.05*math.sin(t*.7),(0,cy,cz)); [setattr(z,"hide_render",False) for z in L]; camfix(t,cy,cz)
+    return f
+# ---- five shots staged by hand
+def rules3(t,d):
+    import shots_now; import shotlist as SL; T_=shots_now.NOW[0]; light("gold"); on("day","deco"); cy,cz=-5.0,1.42; cm=(0.,cy,cz); a=[T_-SL.w(k)+.05 for k in(65,67,69)]; g=1-smooth(clamp(a[1]/.2))
+    if g>.02: text3("THE RULES",960,190,140,rgbm("#ffc745"),-.02,(.6+.4*back(min(1,t/.2)))*g,"c",t,cm)
+    if a[0]>0: P("pony",-1.25,.35,14,"rest","happy",t,a2="wave",p=back(min(1,max(0,(a[0]-.15)/.25)))*(1-smooth(clamp((a[1]-.1)/.3))),z=-1.6*(1-back(min(1,a[0]/.25))),head=(5*math.sin(t),0,3))
+    if a[1]>0: P("teen",.0,.35,0,"rest","stare",t,z=-1.6*(1-back(min(1,a[1]/.25))),look=(0,.7),head=(0,-8,0))
+    if a[2]>0: coin3(1460,560,150*back(min(1,a[2]/.25)),6.5*max(0,1.6-a[2])+.35*math.sin(t*2),cm,2.6,True,"big",True)
+    for q,X,s_ in((a[0],462,"1 PERSON"),(a[1],960,"1 THOUGHT"),(a[2],1460,"$1")):
+        if q>0: text3(s_,X,880,80,rgbm("#fff8ec"),0,.6+.4*back(min(1,q/.2)),"c",t,cm)
+    camfix(t,cy,cz)
+def gapreal3(t,d):
+    import shots_now; import shotlist as SL; T_=shots_now.NOW[0]; light("gold"); on("day"); cm=(0.,-6.4,1.60); u0=SL.w(1245)-.2
+    if T_<u0+.25: k=1-smooth((T_-u0)/.25) if T_>u0 else 1; text3("THE THOUGHT GAP",960,400,150,rgbm("#ffc745"),0,(.6+.4*back(min(1,t/.2)))*max(k,.01),"c",t,cm); T_>SL.w(1242) and text3("IS REAL",960,560,140,rgbm("#fff8ec"),0,(.6+.4*back(min(1,(T_-SL.w(1242))/.2)))*max(k,.01),"c",t,cm)
+    for i,(kw,s_,a,b,f1,f2) in enumerate(((1246,"friends","pony","read","happy","happy"),(1248,"couples","maya","teen","tender","happy"),(1251,"total strangers","gran","beard","tender","suspect"))):
+        q=T_-SL.w(kw)+.08
+        if q>0: z=-1.6*(1-back(min(1,q/.3))); x=-1.95+1.95*i; P(a,x-.36,.1,24,"rest" if i else "wave",f1,t+i,z=z,look=(.6,0),head=(10,0,0)); P(b,x+.36,.1,-24,"rest",f2,t+i+2,z=z,look=(-.6,0),head=(-10,0,0)); text3(s_,960+(i-1)*640,120,88,rgbm("#fff8ec"),0,.6+.4*back(min(1,q/.2)),"c",t,cm)
+    camfix(t,-6.4,1.60)
+def earth3(t,d):
+    import shots_now; import shotlist as SL; T_=shots_now.NOW[0]; light("indoor"); cm=(0.,-4.2,1.75)
+    if "globe" not in _O:
+        def face(c):
+            c.set_source_rgb(*rgbm("#3f93b8")); c.paint(); r=random.Random(6)
+            for q in range(3): c.set_source_rgba(1,1,1,.10); c.set_line_width(5); [(c.move_to(0,y),c.line_to(2048,y),c.stroke()) for y in range(128,1024,128)]; break
+            for k in range(11):
+                x,y=r.uniform(0,2048),r.uniform(190,830); q=[(r.uniform(-150,150),r.uniform(-110,110),r.uniform(45,115)) for _ in range(9)]
+                for g_,cc in((9,"#f2e3bd"),(0,r.choice(("#7fae5a","#a7b765","#d9b063")))):
+                    c.set_source_rgb(*rgbm(cc))
+                    for ox in(-2048,0,2048): [(c.new_path(),c.arc(x+ox+a,y+b,s_+g_,0,6.3),c.fill()) for a,b,s_ in q]
+            c.set_source_rgb(*rgbm("#f7f3e6")); c.rectangle(0,0,2048,70); c.fill(); c.rectangle(0,954,2048,70); c.fill()
+        n,k=48,24; V=[(math.sin(PI*j/k)*math.cos(TAU_*i/n),math.sin(PI*j/k)*math.sin(TAU_*i/n),math.cos(PI*j/k)) for j in range(k+1) for i in range(n+1)]; Fc=[(j*(n+1)+i,(j+1)*(n+1)+i,(j+1)*(n+1)+i+1,j*(n+1)+i+1) for j in range(k) for i in range(n)]
+        me=bpy.data.meshes.new("globe"); me.from_pydata(V,[],Fc); ul=me.uv_layers.new(name="UVMap"); [setattr(ul.data[l.index],"uv",((l.vertex_index%(n+1))/n,1-(l.vertex_index//(n+1))/k)) for l in me.loops]; [setattr(p,"use_smooth",True) for p in me.polygons]
+        o=T.add("globe",me,mat("globem",tex=art.img("globet",2048,1024,lambda c,w,h:face(c)),spec=.35,rough=.4),None,.010); st=T.add("globes",T.to_mesh("globes",T.join([TU([(1.12*math.cos(a),0,1.12*math.sin(a)) for a in np.linspace(-PI/2,PI/2,20)],.035,10),lathe([(.0,-1.5),(.55,-1.5),(.50,-1.42),(.12,-1.36),(.08,-1.05),(0,-1.05)],32)]),True),m("gold","#ffc21a",spec=.6,rough=.25),None,.008); _hide(o); _hide(st); _O["globe"]=(o,st)
+    o,st=_O["globe"]; zc=.42; u=t/d; o.hide_render=st.hide_render=False; o.matrix_world=Matrix.Translation((0,.6,zc))@Matrix.Rotation(-.55*t,4,"Z")@Matrix.Scale(.82,4); st.matrix_world=Matrix.Translation((0,.62,zc))@Matrix.Scale(.82,4); sad=T_>SL.w(871); P(H,0,.55,0,"rest" if sad else "hipR","sad" if sad else "smug",t,z=zc+.80,head=(8*math.sin(t),0,0),lean=(0,2*math.sin(t*2)))
+    c0,c1=(0,-4.4,1.95),(0,-4.9,1.95)
+    if T_>SL.w(868)-.05: text3("#1",960+420*2133/1760,330,240,rgbm("#ffc745"),.05,.6+.4*back(min(1,(T_-SL.w(868)+.05)/.2)),"c",t,(0,-4.4-.5*u,1.95))
+    cam(c0,(0,.6,1.95),33,u,c1,t=t)
+TAU_=2*PI
+def zero3(t,d): light("night"); on("lampon","blanket","pillow"); text3("0",960,800,760,rgbm("#e9ddc6"),.02*math.sin(t*2),1+.25*(1-smooth(min(1,t/.25))),"c",t,(0.,-3.4,1.25)); camfix(t)
+def endcard3(t,d): light("gold"); on("day"); P(H,-.30,1.4,10,"rest","grin",t,a2="wave",p=back(min(1,max(0,(t-.4)/.3))),z=.02*abs(math.sin(t*5))); gooseP("goose",.62,1.25,-32,False,t); cam((0,-4.6,1.55),(0,1.4,1.80),33,t=t)
+HOSTS.update({n:castshot(n) for n in __import__("shotlist").CAST}); HOSTS.update({n:bigphone(n,"glow") for n in("muted","bottom","birds","messages","knees","lastmsg")}); HOSTS.update(hey=bigphone("hey","gold"),rules=rules3,gapreal=gapreal3,earth=earth3,zero=zero3,endcard=endcard3)
