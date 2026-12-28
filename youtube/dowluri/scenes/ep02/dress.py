@@ -1,0 +1,272 @@
+"""the detail layer: surface texture, corner and contact shade, sunlight patterns and set dressing for every place"""
+import math, random
+import bpy, numpy as np
+from mathutils import Matrix, Vector
+import world as Q, arts, art, toon3d as T
+from world import m, E, TU, rbox, lathe, tex, grp, G
+PI=math.pi; TAU=2*PI; R=random.Random
+COL=("#ff4f7b","#ffb11a","#19b5c4","#7a2bf0","#a8f02e","#ff7a1f","#1a4fd6","#fff0dc","#12a35b","#ff8fc4")
+J=T.join
+# ---- surface texture: a tiling map projected from three sides and multiplied over the colour
+def tile(kind,n=768):
+    rs=np.random.default_rng(len(kind)*7+3); fx=np.fft.fftfreq(n)[:,None]*n; fy=np.fft.fftfreq(n)[None]*n
+    def noise(lo,hi,sx=1.,sy=1.):
+        r=np.hypot(fx*sx,fy*sy); f=np.fft.fft2(rs.normal(size=(n,n)))*np.exp(-(r/hi)**2)*(1-np.exp(-(r/lo)**2)); z=np.fft.ifft2(f).real; return z/z.std()
+    if kind=="wood": a=.94+.055*noise(3,60,1.,14.)+.03*noise(1,8,1.,5.)
+    elif kind=="cloth": y,x=np.mgrid[:n,:n]; a=.95+.035*np.sin(x*TAU/6)*np.sin(y*TAU/6)+.04*noise(1,9)+.025*noise(60,300)
+    elif kind=="stone": a=.92+.06*noise(1,10)+.05*noise(20,120)-.14*np.clip(noise(4,30)-1.7,0,1)
+    else: a=.95+.040*noise(1,7)+.028*noise(30,200)
+    a=np.clip(a,.62,1.12); im=bpy.data.images.new("tl_"+kind,n,n,alpha=False,float_buffer=True); px=np.ones((n,n,4),np.float32); px[...,:3]=a[...,None]; im.colorspace_settings.name="Non-Color"; im.pixels.foreach_set(px.ravel()); im.pack(); return im
+_T={}
+def pattern(kind,w=1024):
+    """coloured relief patterns, multiplied over the base colour and wrapped around the object"""
+    import cairo
+    def f(c,W,H):
+        rd=R(5); c.set_source_rgb(1,1,1); c.paint()
+        if kind=="quilt":
+            q=("#ffffff","#ffd98a","#ff9fb8","#9fe8ff","#d8b0ff","#c8f59a"); s=W/6
+            for i in range(6):
+                for j in range(6):
+                    k=(i*2+j*5+(i*j)%3)%6; art.rgb(c,q[k]); c.rectangle(i*s,j*s,s,s); c.fill(); art.rgb(c,q[(k+3)%6]); X,Y=(i+.5)*s,(j+.5)*s; u=(i+j)%3
+                    if u==0: [art.dot(c,X+s*.24*a,Y+s*.24*b,s*.085,q[(k+3)%6]) for a in(-1,0,1) for b in(-1,0,1)]
+                    elif u==1: arts.poly(c,[(X,Y-s*.36),(X+s*.36,Y),(X,Y+s*.36),(X-s*.36,Y)],q[(k+3)%6]); arts.poly(c,[(X,Y-s*.18),(X+s*.18,Y),(X,Y+s*.18),(X-s*.18,Y)],q[(k+1)%6])
+                    else: [(c.rectangle(i*s+s*(.10+.22*a),j*s+4,s*.10,s-8),c.fill()) for a in range(4)]
+            c.set_source_rgba(.2,.06,.3,.55); c.set_line_width(4); c.set_dash([11,8]); [(c.move_to(i*s,0),c.line_to(i*s,H),c.move_to(0,i*s),c.line_to(W,i*s),c.stroke()) for i in range(7)]
+        elif kind=="tuft":
+            s=W/8; c.set_line_width(9)
+            for i in range(-1,9):
+                for j in range(-1,9): X,Y=(i+.5*(j%2))*s,j*s; g=cairo.RadialGradient(X+s*.5,Y,2,X+s*.5,Y,s*.75); g.add_color_stop_rgba(0,1,1,1,.0); g.add_color_stop_rgba(1,.25,.10,.40,.22); c.set_source(g); c.rectangle(X,Y-s,s,2*s); c.fill()
+            c.set_source_rgba(.22,.08,.36,.42)
+            for k in range(-16,17): c.move_to(k*s,0); c.line_to(k*s+H/2,H); c.move_to(k*s,H); c.line_to(k*s+H/2,0)
+            c.stroke()
+            for i in range(-1,9):
+                for j in range(17): art.dot(c,(i+.5*(j%2))*s,j*s/1.0,s*.075,"#ffd98a")
+        elif kind=="damask":
+            s=W/4
+            for i in range(-1,5):
+                for j in range(5):
+                    X,Y=(i+.5+.5*(j%2))*s,(j+.5)*s; c.save(); c.translate(X,Y); 
+                    for sg in(-1,1):
+                        c.set_source_rgba(.02,.16,.24,.36); c.move_to(0,-s*.46); c.curve_to(sg*s*.34,-s*.30,sg*s*.02,-s*.12,sg*s*.30,0); c.curve_to(sg*s*.40,s*.18,sg*s*.10,s*.26,0,s*.46); c.close_path(); c.fill()
+                        c.set_source_rgba(1,.86,.45,1); c.set_line_width(5); c.move_to(sg*s*.06,s*.20); c.curve_to(sg*s*.30,s*.16,sg*s*.30,-s*.12,sg*s*.12,-s*.10); c.stroke(); art.dot(c,sg*s*.12,-s*.08,8,"#ffe0a0")
+                    art.dot(c,0,0,s*.06,"#ffe0a0"); c.restore()
+    n="pt_"+kind; im=art.img(n,w,w,f); return im
+PATT=dict(blan=("quilt",1.15),sofa=("tuft",1.0),mwall=("damask",.62),mwalls=("damask",.62))
+KIND=dict(wood=("bench","trunk","step","hboard","bframe","odesk","cab","mtab","mtabl","shelfw","post","dframe","bskirt","crate","pianow","gdk","gdk2"),cloth=("sofa","blan","blanf","pillow","mattr","curt","carpet","rug","part","towel","velv","cush"),stone=("road","kerb","col","stair","rock","ped","planter","mfl"))
+def surface(o):
+    for sl in o.material_slots:
+        mt=sl.material
+        if not mt or mt.get("dt") or mt.name in("INK",) or not mt.node_tree: continue
+        mt["dt"]=1; nt=mt.node_tree; b=next((x for x in nt.nodes if x.type in("BSDF_DIFFUSE","BSDF_PRINCIPLED")),None)
+        if b is None: continue
+        nm=mt.name.split(".")[0]; pk=PATT.get(nm); k=pk[0] if pk else next((k for k,v in KIND.items() if nm in v),"plain"); _T.setdefault(k,None); _T[k]=_T[k] or (pattern(k) if pk else tile(k))
+        s=b.inputs[0]; ti=nt.nodes.new("ShaderNodeTexImage"); ti.image=_T[k]; ti.projection="BOX"; ti.projection_blend=.15; g=nt.nodes.new("ShaderNodeNewGeometry"); mp=nt.nodes.new("ShaderNodeVectorMath"); mp.operation="SCALE"; mp.inputs[3].default_value=pk[1] if pk else dict(plain=.55,wood=.8,cloth=1.6,stone=.6)[k]
+        nt.links.new(g.outputs["Position"],mp.inputs[0]); nt.links.new(mp.outputs[0],ti.inputs[0]); mu=nt.nodes.new("ShaderNodeMix"); mu.data_type="RGBA"; mu.blend_type="MULTIPLY"; mu.inputs[0].default_value=1.
+        if s.is_linked: f=s.links[0].from_socket; nt.links.new(f,mu.inputs[6])
+        else: mu.inputs[6].default_value=s.default_value[:]
+        nt.links.new(ti.outputs[0],mu.inputs[7]); nt.links.new(mu.outputs[2],s)
+# ---- soft shade in corners and under things
+def shade(kind,a,col="#2a0f4a"):
+    n=f"sh_{kind}_{a}"; 
+    if n in _T: return _T[n]
+    im=bpy.data.images.new(n,256,256,alpha=True); y,x=np.mgrid[:256,:256]/255.; f=(1-y)**2.2 if kind=="lin" else np.clip(1-np.hypot(x-.5,y-.5)*2,0,1)**1.35; px=np.zeros((256,256,4),np.float32); px[...,3]=f*a; im.pixels.foreach_set(px.ravel()); im.pack()
+    mt=bpy.data.materials.new(n); mt.use_nodes=True; nt=mt.node_tree; nt.nodes.clear(); o=nt.nodes.new("ShaderNodeOutputMaterial"); ti=nt.nodes.new("ShaderNodeTexImage"); ti.image=im; ti.extension="EXTEND"; e=nt.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value=(*T.lin(T.hexc(col)),1); t=nt.nodes.new("ShaderNodeBsdfTransparent"); x=nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(ti.outputs["Alpha"],x.inputs[0]); nt.links.new(t.outputs[0],x.inputs[1]); nt.links.new(e.outputs[0],x.inputs[2]); nt.links.new(x.outputs[0],o.inputs[0]); mt.surface_render_method="BLENDED"; mt["dt"]=1; _T[n]=mt; return mt
+def under(S,x,y,w,d,a=.55,z=.012): S.quad((x-w/2,y-d/2,z),(w,0,0),(0,d,0),shade("rad",a))
+def corners(S,x0,x1,y0,y1,zt,a=.42):
+    k=shade("lin",a); e=.006; W=x1-x0; D=y1-y0
+    S.quad((x0,y1-e-.07,.0),(W,0,0),(0,0,.95),k); S.quad((x1,y1-e-.09,zt),(-W,0,0),(0,0,-.75),k); S.quad((x1,y1-.07,.01),(-W,0,0),(0,-1.1,0),k)
+    S.quad((x0+e,y1,zt),(0,0,-zt),(.95,0,0),k) if 0 else None
+    S.quad((x0,y1-.08,zt),(0,0,-zt),(.9,0,0),k); S.quad((x1,y1-.08,0),(0,0,zt),(-.9,0,0),k)
+    for x,s in((x0,1),(x1,-1)): S.quad((x+s*.068,y0 if s>0 else y1,0),(0,s*D,0),(0,0,.9),k); S.quad((x+s*.07,y1 if s>0 else y0,zt),(0,-s*D,0),(0,0,-.75),k); S.quad((x+s*.068,y1 if s>0 else y0,.011),(0,-s*D,0),(s*1.0,0,0),k)
+# ---- sunlight patterns: an unseen frame between the sun and the set
+def gobo(kind,names,ctr=(0,0,1.),dist=9.,seed=1):
+    """kind: blinds | panes | tall | leaves. one per light direction, switched on by light()"""
+    r=R(seed); V=[]
+    def b(x,y,w,h): V.append(rbox((w,h,.03),(x,y,0),.0))
+    if kind=="leaves":
+        for i in range(330):
+            x,y=r.uniform(-8,8),r.uniform(-7,7)
+            if abs(x)<1.7 and abs(y)<1.5 and r.random()<.75: continue
+            a=r.uniform(0,TAU); q=r.uniform(.10,.24); [V.append((np.array([(x+z+q*math.cos(t)*math.cos(a+z)-q*.42*math.sin(t)*math.sin(a+z),y+v+q*math.cos(t)*math.sin(a+z)+q*.42*math.sin(t)*math.cos(a+z),0) for t in np.arange(10)*TAU/10]),[tuple(range(10))])) for z,v in((0,0),(r.uniform(-.3,.3),r.uniform(-.3,.3)),(r.uniform(-.3,.3),r.uniform(-.3,.3)),(r.uniform(-.4,.4),r.uniform(-.4,.4)))]
+    else:
+        w,h,gx,gy=dict(blinds=(2.1,2.3,.55,.7),panes=(1.5,1.7,.8,.8),tall=(1.35,3.2,.95,.7))[kind]
+        for i in range(-5,6): b(i*(w+gx)+(w+gx)/2,0,gx,18)
+        for j in range(-4,5): b(0,j*(h+gy)+(h+gy)/2,26,gy)
+        if kind=="blinds": [b(0,-9+.20*k,26,.085) for k in range(90)]
+        else: [b(i*(w+gx),0,.07,18) for i in range(-5,6)]; [b(0,j*(h+gy)+f*h,26,.07) for j in range(-4,5) for f in((0,) if kind=="panes" else(-.25,0,.25))]
+    me=T.to_mesh("gobo_"+names[0],J(V),False); o=T.add("gobo_"+names[0],me,m("goboM","#000000"),None,0); d=Vector(Q.LIGHT[names[0]][0]).normalized(); o.matrix_world=Matrix.Translation(Vector(ctr)-d*dist)@d.to_track_quat("-Z","Y").to_matrix().to_4x4(); o.visible_camera=False
+    for n in names: GOB[n]=o
+GOB={}
+def sun(name):
+    for o in set(GOB.values()): o.hide_render=True
+    if name in GOB: GOB[name].hide_render=False
+def canopy(S,balls,a,b,seed=1,dens=330):
+    """leafy tree crown: dark cores covered in small overlapping leaves"""
+    rs=np.random.default_rng(seed+50); ca,cb=np.array(T.hexc(a)),np.array(T.hexc(b)); H=lambda v:"#%02x%02x%02x"%tuple(int(255*min(1,max(0,q))) for q in v); cols=[H(ca*.72),H(ca),H(ca*.45+cb*.55),H(cb*1.04+.05)]; core=H(ca*.58)
+    ctr=np.mean([p for _,p in balls],0); V=[[],[],[],[]]
+    for r,p in balls:
+        S.put(E(r*.93,p,20,12),m("core"+core,core),True); n=int(dens*(r/.5)**2); d=rs.normal(size=(n,3)); d/=np.linalg.norm(d,axis=1)[:,None]; P=np.array(p)+d*r*rs.uniform(.93,1.07,(n,1))
+        u=np.cross(d,rs.normal(size=(n,3))); u/=np.linalg.norm(u,axis=1)[:,None]; v=np.cross(d,u); tilt=rs.uniform(.15,.75,(n,1)); u=u*np.cos(tilt)+d*np.sin(tilt); L=rs.uniform(.06,.105,(n,1))*max(.8,r/.5); w=L*rs.uniform(.38,.55,(n,1)); q=np.clip((d[:,2]*.9+rs.normal(size=n)*.45+1.2)/2.4*4,0,3.99).astype(int)
+        A=np.stack([P-u*L*.4,P+v*w+u*L*.25,P+u*L,P-v*w+u*L*.25],1)
+        for k in range(4): V[k].append(A[q==k])
+    for k in range(4): z=np.concatenate(V[k]).reshape(-1,3); S.put((z,[(4*j,4*j+1,4*j+2,4*j+3) for j in range(len(z)//4)]),m("lv"+cols[k],cols[k]))
+# ---- things to fill a room with
+def books(S,x,y,z,w,rd,h=.30,d=.20,ax=0):
+    q=0.
+    while q<w-.03:
+        t=rd.uniform(.028,.062); hh=h*rd.uniform(.66,.98); k=rd.random(); c=(x+q+t/2,y,z+hh/2) if not ax else (x,y+q+t/2,z+hh/2); s=(t*.92,d*rd.uniform(.75,1.),hh) if not ax else (d*rd.uniform(.75,1.),t*.92,hh)
+        if k<.86: q0=rd.choice(COL); S.put(rbox(s,c,.006),m(q0,q0)); k<.4 and S.put(rbox((s[0]*1.03,s[1]*1.02,hh*.10),(c[0],c[1],z+hh*.74),.0),m("#fff0dc","#fff0dc"))
+        q+=t if k<.86 else .07
+def pot(S,x,y,z=0.,s=1.,kind=0,seed=1):
+    rd=R(seed); S.put(lathe([(.10*s,0),(.15*s,.22*s),(.165*s,.22*s),(.165*s,.26*s),(.13*s,.26*s)],20,c=(x,y,z)),m(f"pot{seed%3}",("#ff4f7b","#ffb11a","#1a4fd6")[seed%3]),True)
+    for i in range(9 if kind==0 else 14):
+        a=i*2.4+rd.random()*.5; l=rd.uniform(.35,.62)*s; e=rd.uniform(.12,.30)*s*(1 if kind==0 else .7); p=[(x,y,z+.24*s),(x+e*.5*math.cos(a),y+e*.5*math.sin(a),z+.24*s+l*.75),(x+e*1.35*math.cos(a),y+e*1.35*math.sin(a),z+.24*s+l*(.80 if kind==0 else 1.05))]
+        S.put(Q.ST(p,[.018*s,.050*s,.006*s],8,.35,5),m(f"lf{i%2}",("#12a35b","#3fcf6a")[i%2]),True)
+def jar(S,x,y,z,rd,s=1.): q=rd.choice(COL); S.put(lathe(rd.choice(([(.045,0),(.05,.10),(.02,.14),(.022,.18)],[(.05,0),(.055,.12),(.055,.13)],[(.02,0),(.07,.06),(.05,.13),(.03,.16)])) if s==1. else [(.045*s,0),(.05*s,.10*s),(.02*s,.14*s),(.022*s,.18*s)],16,c=(x,y,z)),m(q,q),True)
+def shelf(S,x,y,w,rows,z0=0.,rh=.40,seed=1,d=.30,col="#c2185b",back="#7a1050"):
+    """bookcase against the back wall, filled"""
+    rd=R(seed); f=m("shw"+col,col); H=rows*rh; S.box((w,.03,H),(x+w/2,y+d/2-.015,z0+H/2),m("shb"+back,back),0)
+    for i in range(rows+1): S.box((w+.06,d,.035),(x+w/2,y,z0+i*rh),f,.006)
+    for s in(0,1): S.box((.04,d,H),(x+s*w,y,z0+H/2),f,.006)
+    for i in range(rows):
+        z=z0+i*rh+.018; q=.05
+        while q<w-.25:
+            k=rd.random()
+            if k<.55: ww=min(w-q-.05,rd.uniform(.25,.5)); books(S,x+q,y,z,ww,rd,rh*.86,d*.7); q+=ww+.03
+            elif k<.75: c=rd.choice(COL); S.box((.26,d*.8,rh*.55),(x+q+.13,y,z+rh*.275),m(c,c),.015); S.box((.09,.02,.05),(x+q+.13,y-d*.40,z+rh*.34),m("#fff0dc","#fff0dc")); q+=.31
+            else: [jar(S,x+q+.07+.13*j,y-.02,z,rd) for j in range(2)]; q+=.28
+def frame(S,x,y,z,w,h,t,fr="gold",ax=0):
+    """picture; ax=0 back wall, -1 left wall, 1 right wall"""
+    f=m(fr,"#ffc21a"); b=.045
+    if ax==0: S.box((w+2*b,.05,h+2*b),(x,y,z),f,.01); S.quad((x-w/2,y-.031,z-h/2),(w,0,0),(0,0,h),t)
+    else: S.box((.05,w+2*b,h+2*b),(x,y,z),f,.01); S.quad((x-ax*.031,y-w/2 if ax<0 else y+w/2,z-h/2),(0,w if ax<0 else -w,0),(0,0,h),t)
+def curtain(S,x,y,z0,z1,w,c,n=7):
+    k=n*8; V=[(x-w/2+w*i/k,y-.05-.045*math.sin(i/8*TAU),z) for z in(z0,z1) for i in range(k+1)]; S.put((np.array(V),[(i,i+1,k+2+i,k+1+i) for i in range(k)]),m(c,c),True)
+def rug(S,x,y,w,d,a,b,c):
+    S.box((w,d,.02),(x,y,.012),m("rug"+a,a),.01); S.box((w-.16,d-.16,.006),(x,y,.024),m("rug"+b,b),0); S.box((w-.34,d-.34,.006),(x,y,.028),m("rug"+c,c),0)
+    n=int(w/.07); S.put(J([rbox((.022,.07,.008),(x-w/2+.035+i*.07,y+s*(d/2+.03),.012),0) for i in range(n) for s in(-1,1)]),m("fringe","#fff0dc"))
+def lights(S,p0,p1,n,sag=.18,swags=3):
+    p0,p1=np.array(p0,float),np.array(p1,float); P=[p0+(p1-p0)*u-np.array([0,0,sag*abs(math.sin(u*PI*swags))]) for u in np.linspace(0,1,n*3+1)]; S.put(TU(P,.007,6),m("wire","#241338"))
+    for i,p in enumerate(P[1::3]): q=("#ffe14d","#ff5fa8","#5fe8ff","#a8f02e")[i%4]; S.put(E(.032,tuple(p-np.array([0,0,.035])),10,7),m("bulb"+q,q,emit=1.7),True)
+def papers(S,x,y,z,n,rd,w=.21,h=.29):
+    for i in range(n): S.box((w,h,.005),(x+rd.uniform(-.015,.015),y+rd.uniform(-.015,.015),z+.005*i),m(("#fff6e4","#ffe9b8","#d9f6ff")[i%3],("#fff6e4","#ffe9b8","#d9f6ff")[i%3]),0,rd.uniform(-.2,.2))
+def notes(S,x0,x1,y,z0,z1,n,rd):
+    for i in range(n): x,z=rd.uniform(x0,x1),rd.uniform(z0,z1); q=("#ffe14d","#ff8fc4","#8ff0ff","#b9f56b")[i%4]; s=rd.uniform(.075,.11); S.quad((x,y-.001*i,z),(s,0,.01*rd.uniform(-1,1)),(0,0,s),m(q,q)); S.quad((x+.015,y-.001*i-.002,z+s*.55),(s*.65,0,0),(0,0,.008),m("wire","#241338")); S.quad((x+.015,y-.001*i-.002,z+s*.35),(s*.45,0,0),(0,0,.008),m("wire","#241338"))
+# ---- places
+def d_street(S):
+    rd=R(4); s=17/6; H=5.2; tops=[.03+.09*(i%3) for i in range(6)]; fr=["#2c1a5e","#fff3d6","#fff3d6","#ffd0e4","#fff3d6","#2c1a5e"]; ac=["#ffd23f","#ff3f81","#5a2bd8","#a8f02e","#1a4fd6","#ff6a1f"]
+    for i in range(6):
+        x0=-8.5+i*s; f=m("hf"+fr[i],fr[i]); a=m("ha"+ac[i],ac[i])
+        for r_ in range(3):
+            for k in range(3):
+                wx,wz=x0+s*(.11+.29*k),H*(1-(tops[i]+.10+.20*r_)); ww,wh=s*.19,H*.125
+                if (tops[i]+.10+.20*r_+.125)>.70: continue
+                S.put(J([rbox((ww+.16,.09,.07),(wx+ww/2,1.97,wz+.035),.01),rbox((ww+.24,.16,.06),(wx+ww/2,1.95,wz-wh-.03),.01)]+[rbox((.07,.09,wh),(wx+q*ww,1.97,wz-wh/2),.01) for q in(0,1)]+[rbox((.035,.05,wh),(wx+ww/2,1.975,wz-wh/2),0)]),f)
+                if r_==1 or(r_==2 and (i+k)%3==0):
+                    S.box((ww+.10,.20,.15),(wx+ww/2,1.88,wz-wh-.13),a,.02)
+                    for q in range(11): S.put(E(rd.uniform(.035,.06),(wx+rd.uniform(0,ww),1.84+rd.uniform(-.05,.06),wz-wh-.02+rd.uniform(-.02,.07)),8,6),m(("#ff3f81","#ffd23f","#fff0f6","#12a35b","#2ec97a")[q%5],("#ff3f81","#ffd23f","#fff0f6","#12a35b","#2ec97a")[q%5]),True)
+        S.box((s-.02,.14,.10),(x0+s/2,1.95,H*(1-.70)),f,.01); S.box((.10,.10,4.6),(x0+s-.02,1.95,2.3),m("pipe","#5a3a8c"),.03)
+        dx=x0+s*(.36 if i%2 else .12)+s*.14; S.box((s*.34,.12,.10),(dx,1.95,1.42),f,.02)      # door hood and awning
+        for q in range(8): S.put((np.array([(dx-.62+.155*q,1.98,1.86),(dx-.62+.155*(q+1),1.98,1.86),(dx-.66+.165*(q+1),1.50,1.60),(dx-.66+.165*q,1.50,1.60),(dx-.66+.165*q,1.50,1.50),(dx-.66+.165*(q+1),1.50,1.50)]),[(0,1,2,3),(3,2,5,4)]),a if q%2 else m("#fff6e4","#fff6e4"))
+        S.put(E(.035,(dx+.22,1.93,.72),10,7),m("gold","#ffc21a",spec=.6,rough=.25),True)
+    lights(S,(-8,1.2,3.75),(8,1.2,3.75),40,.35,5)
+    for x,q in((-2.85,"#ff3b4d"),): S.put(lathe([(.13,0),(.13,.05),(.10,.07),(.10,.42),(.13,.44),(.13,.48),(.09,.52),(.05,.60),(.0,.62)],18,c=(x,-.9,0)),m("hyd",q),True); S.put(J([E((.06,.06,.06),(x+t*.12,-.9,.34),10,7) for t in(-1,1)]),m("gold","#ffc21a"),True)
+    x=3.05; S.box((.46,.40,.70),(x,1.55,.62),m("mailb","#1a4fd6"),.06); S.put(J([rbox((.06,.06,.3),(x+a*.17,1.55+b*.13,.15),.01) for a in(-1,1) for b in(-1,1)]),m("wire","#241338")); S.box((.30,.02,.05),(x,1.34,.82),m("wire","#241338"),.005)
+    S.put(lathe([(.17,0),(.21,.60),(.22,.62),(.22,.68),(.10,.76)],20,c=(-3.05,1.52,0)),m("bin","#12a35b"),True)
+    for x,y in((5.6,1.3),(-5.6,1.3)): Q.tree(S,x,y,1.15,"#12a35b","#2ec97a",int(x)); S.box((.9,.9,.10),(x,y,.05),m("planter","#c98aa6"),.03); under(S,x,y,2.6,1.6,.5)
+    for i in range(26): x,y=rd.uniform(-7,7),rd.uniform(-1.4,1.7); S.put((np.array([(x+.05*math.cos(t+i)*(1.6 if k%2 else 1),y+.035*math.sin(t+i),.006+.006*(k%2)) for k,t in enumerate(np.arange(6)*TAU/6)]),[tuple(range(6))]),m("leaf%d"%(i%3),("#ff9a1f","#2ec97a","#ffd23f")[i%3]))
+    S.put((np.array([(1.9+.36*math.cos(t),-3.2+.30*math.sin(t),-.112) for t in np.arange(28)*TAU/28]),[tuple(range(28))]),m("manh","#3d2f68")); k=shade("lin",.45); S.quad((-9,1.985,0),(18,0,0),(0,0,1.0),k); S.quad((9,1.98,.012),(-18,0,0),(0,-1.0,0),k); S.quad((-9,-1.71,.0),(18,0,0),(0,-.7,-.0),k) if 0 else None
+    for x in(-3.6,-1.1,2.2,4.6): under(S,x+.35,1.75,1.7,.8,.45)
+    gobo("leaves",("day",),(0,0,1.),11,3)
+def d_bedroom(S):
+    rd=R(9); corners(S,-3.2,3.0,-3.2,2.1,2.9); under(S,-.3,.95,3.6,2.4,.6); rug(S,.6,-.75,2.5,1.5,"#ff4f7b","#ffd23f","#19b5c4")
+    S.box((1.75,.24,.04),(-.75,1.97,2.02),m("shelfw","#ffd23f"),.01); books(S,-1.55,1.95,2.04,.62,rd,.27,.17); [jar(S,-.82+.15*i,1.93,2.04,rd) for i in range(3)]; S.put(J([lathe([(.05,0),(.05,.02),(.012,.04),(.012,.09),(.06,.13),(.075,.22)],16,c=(-.30,1.93,2.04))]),m("gold","#ffc21a",spec=.6,rough=.25),True); pot(S,.0,1.93,2.04,.55,0,4)
+    lights(S,(-3.1,2.0,2.62),(2.9,2.0,2.62),26,.16,4)
+    for x in(.33,2.17): curtain(S,x,1.98,.95,2.48,.42,"#ff7a1f",3)
+    S.put(TU([(.05,1.95,2.50),(2.45,1.95,2.50)],.022,8),m("gold","#ffc21a",spec=.6,rough=.25))
+    S.put(J([E((.24,.07,.28),(2.62,1.72,.36),20,14),E((.18,.07,.20),(2.62,1.72,.68),20,14)]),m("guit","#ff7a1f",spec=.5,rough=.3),True); S.box((.06,.04,.75),(2.62,1.74,1.15),m("trunk","#7a2f5a"),.01); S.box((.10,.05,.17),(2.62,1.74,1.58),m("wire","#241338"),.02); S.put(E((.075,.03,.075),(2.62,1.655,.58),14,9),m("wire","#241338"),True)
+    for x,y,a in((-.9,-.35,.3),(-.62,-.5,.9)): S.put(J([rbox((.13,.32,.05),(x,y,.03),.02,a),E((.075,.13,.09),(x,y-.02,.09),14,9)]),m("shoe","#ff3f81"),True)
+    S.box((.46,.46,.05),(1.55,-.55,.055),m("pizb","#fff0dc"),.01,.4); S.put((np.array([(1.55,-.55,.086),(1.72,-.40,.086),(1.75,-.62,.086)]),[(0,1,2)]),m("dframe","#ffb11a")); papers(S,.35,-1.25,.04,4,rd)
+    frame(S,-3.17,.2,1.75,.62,.85,tex("bp1",620,850,arts.sign("GOOSE","world tour","#7a2bf0","#ffe14d","Chango","#ff4f7b")),"dframe",-1); frame(S,2.97,.5,1.8,.7,.9,tex("bp2",700,900,arts.sign("MAYBE","tomorrow","#ff4f7b","#fff6d6","Shrikhand","#19b5c4")),"dframe",1); shelf(S,2.2,-0.6+0,.0,0) if 0 else None
+    jar(S,-2.18,.62,.545,rd,.6); gobo("panes",("night","glow","cold"),(0,.8,1.0),9)
+def d_office(S):
+    rd=R(5); corners(S,-4.2,4.2,-3.4,4.2,2.9); shelf(S,-2.25,4.0,1.55,5,0,.42,3,.32,"#7a1f5a","#4a1040"); S.box((.62,.55,.75),(-3.55,3.75,.38),m("prn","#fff3d6"),.04); S.box((.56,.5,.22),(-3.55,3.75,.86),m("prn2","#5a2bd8"),.04); papers(S,-3.55,3.45,.77,5,rd); S.quad((-3.7,3.49,.84),(.2,0,0),(0,0,.09),m("scrg","#8ff0ff",emit=1.))
+    for x in(-2.1,.0,2.1):
+        for y in(-1.2,1.4,3.2): S.box((1.05,.50,.05),(x*1.35,y,2.87),m("cfr","#fff0d0"),.01); S.quad((x*1.35-.46,y+.19,2.84),(.92,0,0),(0,-.38,0),m("clt","#fffbe8",emit=2.2))
+    for i in range(15): S.box((.018,7.6,.012),(-4.2+.6*i,.4,2.895),m("cgr","#e8b48f"),0)
+    for j in range(13): S.box((8.4,.018,.012),(0,-3.4+.6*j,2.895),m("cgr","#e8b48f"),0)
+    for x in(-2.9,0,2.9): notes(S,x-1.15,x+1.05,1.098,.92,1.10,9,rd); under(S,x,1.0,2.9,1.2,.45); papers(S,x+.95,1.09,1.235,3,rd,.1,.07) if 0 else None
+    for x in(-2.9,2.9):
+        S.box((.42,.15,.02),(x,.45,.78),m("kb","#fff3d6"),.006); papers(S,x+.60,.55,.775,7,rd); papers(S,x-.62,.6,.775,3,rd); jar(S,x+.36,.72,.77,rd); pot(S,x-.70,.80,.77,.42,1,int(x)+4); S.quad((x-.3,1.095,.86),(.17,0,0),(0,0,.21),tex("p1b",340,420,arts.photo("bird"))) if 0 else None; S.box((.36,.36,.06),(x,-.15,.50),m("chair","#5a2bd8"),.03); S.box((.40,.06,.50),(x,-.36,.86),m("chair","#5a2bd8"),.03); S.put(lathe([(.03,.0),(.03,.48)],10,c=(x,-.15,0)),m("wire","#241338")); under(S,x,-.1,1.1,1.1,.5)
+    pot(S,-3.75,2.5,0,1.9,0,1); pot(S,3.75,1.9,0,1.8,1,2); under(S,-3.75,2.5,1.3,1.3); under(S,3.75,1.9,1.3,1.3)
+    frame(S,-4.17,.6,1.75,1.1,.8,tex("of1",1100,800,arts.sign("TEAMWORK","it is mandatory","#19b5c4","#fff6d6","Chango","#ffb11a")),"dframe",-1); frame(S,4.17,.6,1.75,.9,1.1,tex("of2",900,1100,arts.sign("HANG IN","there is a meeting","#ff4f7b","#fff6d6","Shrikhand","#5a2bd8")),"dframe",1)
+    for y in(-1.6,2.3): S.box((.30,.9,1.3),(-4.03,y,.65),m("cabf","#ffb11a"),.02); [S.box((.03,.80,.36),(-3.87,y,.26+.42*k),m("cabd","#ff7a1f"),.01) or S.box((.03,.20,.04),(-3.845,y,.34+.42*k),m("wire","#241338"),.005) for k in range(3)]; books(S,-4.03,y-.4,1.30,.8,rd,.28,.2,1)
+    S.put((np.array([(3.55+.26*math.cos(t),4.13,2.35+.26*math.sin(t)) for t in np.arange(28)*TAU/28]),[tuple(range(28))[::-1]]),m("#fff0dc","#fff0dc")); S.put(J([TU([(3.55,4.11,2.35),(3.55,4.11,2.53)],.012,6),TU([(3.55,4.11,2.35),(3.68,4.11,2.29)],.014,6)]),m("wire","#241338"))
+    for q in range(17): S.box((3.42,.05,.022),(1.2,4.03,1.62+.05*q),m("slat2","#fff3e4"),0)
+    gobo("blinds",("indoor","day"),(0,1.,1.2),9)
+def d_park(S):
+    rs=np.random.default_rng(6); n=11000; x=rs.uniform(-7,7,n); y=rs.uniform(-3.6,5.2,n); k=((x-.9)/3.35)**2+((y-2.6)/1.5)**2>1.08; x,y=x[k],y[k]; n=len(x); a=rs.uniform(0,TAU,n); h=rs.uniform(.045,.115,n); w=rs.uniform(.006,.012,n); lx,ly=rs.uniform(-.04,.04,(2,n)); ca,sa=np.cos(a)*w,np.sin(a)*w
+    for g,q in enumerate(("#4a9a20","#6fb83a","#93cc58","#357a1c")):
+        i=np.arange(g,n,4); V=np.stack([np.stack([x[i]-ca[i],y[i]-sa[i],0*i],1),np.stack([x[i]+ca[i],y[i]+sa[i],0*i],1),np.stack([x[i]+lx[i],y[i]+ly[i],h[i]],1)],1).reshape(-1,3); S.put((V,[(3*j,3*j+1,3*j+2) for j in range(len(i))]),m(q,q))
+    rd=R(3)
+    for i in range(130):
+        x,y=rd.uniform(-6.5,6.5),rd.uniform(-2.6,5.)
+        if ((x-.9)/3.4)**2+((y-2.6)/1.55)**2<1.1 or(abs(x)<1.5 and y<1.2 and i%4): continue
+        z=rd.uniform(.08,.16); q=("#ff4f93","#fff6ff","#ffcf1a","#b56bff","#ff7a1f")[i%5]; S.put(TU([(x,y,0),(x,y,z)],.006,5),m("#3c9410","#3c9410")); S.put(J([E((.022,.022,.010),(x+.026*math.cos(t),y+.026*math.sin(t),z),7,5) for t in np.arange(5)*TAU/5]),m(q,q),True); S.put(E(.014,(x,y,z+.008),7,5),m("#ffb11a","#ffb11a"),True)
+    for i in range(30): t=i*TAU/30+rd.uniform(-.05,.05); q=1+.10*math.sin(3*t); s=rd.uniform(.09,.19); S.put(E((s*1.3,s,s*.75),(.9+3.12*math.cos(t)*q,2.6+1.26*math.sin(t),.04),12,8),m("rk%d"%(i%3),("#b9a8d8","#d8c9ee","#9485bd")[i%3]),True)
+    for i in range(22): t=rd.uniform(.3,2.9); q=1+.10*math.sin(3*t); x,y=.9+2.95*math.cos(t)*q,2.6+1.16*math.sin(t); S.put(TU([(x,y,0),(x+.03,y,rd.uniform(.5,.85))],.010,6),m("#12a35b","#12a35b")); i%2 and S.put(E((.028,.028,.09),(x+.03,y,.75),8,6),m("trunk","#7a2f5a"),True)
+    for x,y,s in((2.0,2.5,1.),(2.35,2.65,.62),(2.62,2.55,.62)): S.put(J([E((.17*s,.11*s,.09*s),(x,y,.09*s),16,10),E(.07*s,(x-.13*s,y,.23*s),12,8)]),m("duckb","#ffd83a"),True); S.put(E((.05*s,.025*s,.016*s),(x-.21*s,y,.22*s),8,6),m("gor","#ff8a1f"),True)
+    for i in range(13): x=-7+1.15*i; canopy(S,[(rd.uniform(.38,.62),(x+rd.uniform(-.4,.4),5.9+rd.uniform(-.2,.2),rd.uniform(.15,.55))) for j in range(3)],"#16804a","#46b56e",i,170)
+    for i in range(30): x=-7.2+.5*i; S.box((.10,.04,.72),(x,5.25,.36),m("fence","#fff3e4"),.02)
+    for z in(.25,.55): S.box((15,.03,.07),(0,5.28,z),m("fence","#fff3e4"),.01)
+    for x,y in((-3.7,2.2),(4.5,1.8)): S.put(J([TU([(x,y,0),(x,y,2.2)],.04,10),lathe([(.14,0),(.10,.12),(.05,.2)],16,c=(x,y,0))]),m("lampp","#0f7f8c"),True); S.put(E((.16,.16,.19),(x,y,2.36),18,12),m("lglo","#fff6cf",emit=.9),True); S.put(lathe([(.2,0),(.03,.14)],16,c=(x,y,2.50)),m("lampp","#0f7f8c"),True); under(S,x,y,.9,.9)
+    for i in range(9): S.put(E((.30,.20,.03),(-1.9+.55*i+.1*math.sin(i*2),-1.35+.12*math.sin(i*1.3),.012),14,8),m("rk%d"%(i%3),("#b9a8d8","#d8c9ee","#9485bd")[i%3]),True) if 0 else None
+    under(S,-2.5,1.25,2.2,1.1); [S.box((1.5,.015,.012),(-2.5,1.08+.12*i,.495),m("trunk","#7a2f5a"),0) for i in range(3)]
+    for x,y,s in((-4.2,3.4,1.25),(-2.6,4.8,1.),(4.9,3.6,1.3),(3.4,5.1,1.),(-6.3,4.8,1.4),(6.8,5.2,1.3)): under(S,x,y,2.6*s,1.7*s,.5,.018); [S.put(E(rd.uniform(.10,.20)*s,(x+rd.uniform(-.85,.85)*s,y-rd.uniform(.25,.62)*s,(1.5+rd.uniform(-.2,.95))*s),12,8),m("tl%d"%j,("#ffd0e4","#ffe07a","#d8b6ff")[0 if abs(x) in(4.2,3.4) else 1 if abs(x) in(2.6,6.8) else 2]),True) for j in range(4)] if 0 else None
+    S.box((1.1,.8,.02),(-4.3,.4,.03),m("rug#ff4f7b","#ff4f7b"),.01,.2); S.box((.35,.25,.22),(-4.4,.5,.15),m("shelfw","#ffd23f"),.03,.2)
+    for x,z,s in((-6,7.6,1.),(-1.5,8.6,.8),(4.6,7.9,1.15)): S.put(J([E(r_*s,(x+a*s,8.4,z+b*s),18,12) for a,b,r_ in((-1.2,0,.55),(-.45,.3,.75),(.5,.2,.70),(1.2,-.02,.5))]),m("cloud3","#ffffff",emit=.55),True)
+    gobo("leaves",("day","gold"),(0,0,1.),11,8)
+def d_mansion(S):
+    rd=R(2); gold=m("gold","#ffc21a",spec=.6,rough=.25); corners(S,-5,5,-4.5,5.2,5.2,.40); rug(S,0,.15,4.2,2.6,"#8a2be2","#ffc21a","#c2185b"); under(S,0,.1,3.3,1.7,.6,.034)
+    for x in(-3.35,3.35):
+        for s in(-1,1): curtain(S,x+s*.62,5.08,.55,3.55,.55,"velv#c2185b" if 0 else "#c2185b",3)
+        S.put(TU([(x-1.,5.0,3.6),(x+1.,5.0,3.6)],.04,10),gold,True); curtain(S,x,4.98,3.30,3.62,1.9,"#e0337a",9)
+    for x in(-4.3,-2.4,2.4,4.3): under(S,x,4.3,1.2,1.1,.6); S.put(J([lathe([(.25,2.0),(.27,2.05),(.25,2.1)],24,c=(x,4.4,0)),lathe([(.37,0),(.37,.05)],24,c=(x,4.4,0)),lathe([(.30,4.25),(.40,4.4),(.40,4.5)],24,c=(x,4.4,0))]),gold,True)
+    ph=("hero","bird","bird2")
+    for s in(-1,1):
+        for j,y in enumerate((-2.6,-.9,.8,2.5)): frame(S,s*4.96,y,2.35,.95,1.2,tex(f"mh{j%3}",620,780,arts.photo(ph[j%3])),"gold",s); S.put(E((.05,.05,.07),(s*4.86,y+.85,2.2),12,8),m("mbulb","#fff3b8",emit=1.8),True); S.put(lathe([(.02,0),(.05,.10)],12,c=(s*4.86,y+.85,2.02)),gold,True)
+        for y in np.arange(-4,5,1.7): S.box((.03,1.45,.85),(s*4.975,y,.62),gold,.01); S.box((.035,1.33,.73),(s*4.965,y,.62),m("mwalls","#0c8a92"),0)
+        pot(S,s*1.95,3.3,0,2.3,0,3 if s>0 else 4); under(S,s*1.95,3.3,1.3,1.2)
+        # treasure
+        for i in range(46): a,q=rd.uniform(0,TAU),rd.random()**.6*.62; S.put(lathe([(.062,0),(.062,.018)],14,c=(s*2.75+q*math.cos(a),1.2+q*.7*math.sin(a),.02+.34*max(0,1-q/.62)+rd.uniform(0,.03))),gold)
+        S.put(E((.50,.36,.30),(s*2.75,1.2,.02),20,12),gold,True); S.put(J([E((.24,.20,.25),(s*3.45,1.35,.22),18,12),E((.08,.08,.06),(s*3.45,1.35,.50),12,8)]),m("sack","#e0a85a"),True); S.quad((s*3.45-.09,1.12,.13),(.18,0,0),(0,0,.2),tex("dsack",200,220,arts.sign("$",None,"#e0a85a","#12a35b","Chango","#e0a85a"))); under(S,s*2.95,1.25,2.2,1.3,.55)
+        S.put(lathe([(.16,0),(.16,.05),(.03,.10),(.03,1.45),(.14,1.50),(.14,1.53)],16,c=(s*1.75,2.05,0)),gold,True); [S.put(J([lathe([(.022,1.53),(.022,1.70)],10,c=(s*1.75+dx,2.05,0))]),m("#fff6e4","#fff6e4")) or S.put(E((.018,.018,.04),(s*1.75+dx,2.05,1.75),8,6),m("flame","#ffd23f",emit=2.4),True) for dx in(-.10,0,.10)]
+    for x in(-3.35,3.35): S.box((.09,.08,2.2),(x,5.05,2.2),gold,0); S.box((1.0,.08,.08),(x,5.05,2.2),gold,0)
+    [S.put(E((.21,.10,.21),(dx,.33,.68),18,12),m(q,q),True) for dx,q in((-.72,"#ffb11a"),(.74,"#ff4f7b"))] if 0 else None
+    S.box((9.9,.10,.12),(0,5.12,1.05),gold,.02); S.box((9.9,.14,.20),(0,5.10,5.05),gold,.03); gobo("tall",("indoor","cold","gold","day"),(0,1.2,1.6),11)
+def d_bathroom(S):
+    rd=R(8); corners(S,-2.6,2.6,-3.2,1.4,2.7,.38); rug(S,.55,-.25,1.4,.75,"#ffcf2e","#ff4f7b","#fff0dc"); under(S,1.35,.8,2.4,1.5,.55); under(S,-1.95,.72,.9,1.1,.55)
+    for z in(1.42,1.86): S.box((.72,.20,.035),(-1.95,1.29,z),m("shelfw","#ffd23f"),.008); [jar(S,-2.22+.135*i,1.27,z+.018,rd) for i in range(5)]
+    S.put(TU([(-1.38,1.31,1.52),(-.98,1.31,1.52)],.014,8),m("gold","#ffc21a",spec=.6,rough=.25)); S.box((.34,.05,.62),(-1.18,1.29,1.23),m("towel","#ff7a1f"),.02); S.box((.345,.055,.06),(-1.18,1.29,1.02),m("#fff0dc","#fff0dc"),.01)
+    S.box((2.0,.10,.04),(1.35,1.33,1.12),m("shelfw","#ffd23f"),.008); [jar(S,.55+.17*i,1.31,1.14,rd) for i in range(4)]; pot(S,2.05,1.28,1.14,.55,0,7); pot(S,-2.25,-.2,0,1.5,1,5); under(S,-2.25,-.2,1.,1.)
+    S.put(J([TU([(1.35-.95+.12,.95,.62),(.52,.95,.85),(.62,.95,.85)],.022,8)]),m("gold","#ffc21a",spec=.6,rough=.25),True); S.put(lathe([(.055,0),(.055,.11)],16,c=(-1.62,1.2,.95)),m("#fff6e4","#fff6e4"),True); S.box((1.05,.03,.85),(.95,1.375,1.75),m("dframe","#ffb11a"),.03)
+    S.put(J([E(rd.uniform(.05,.10),(.62+rd.uniform(0,1.45),.70+rd.uniform(0,.42),.68),12,8) for i in range(26)]),m("foam","#ffffff"),True)
+    frame(S,2.57,-.2,1.7,.7,.9,tex("bap",700,900,arts.sign("WASH","your feelings","#7a2bf0","#ffe14d","Shrikhand","#ff4f7b")),"dframe",1); frame(S,-2.57,.2,1.75,.6,.8,tex("ph"+"bird",480,560,arts.photo("bird")),"gold",-1); gobo("panes",("indoor","cold","glow","day"),(0,.7,1.1),9)
+def d_mom(S):
+    rd=R(12); corners(S,-3,3,-3.2,1.9,2.8,.42); shelf(S,2.02,1.68,.90,3,0,.40,7,.30,"#12b0a2","#0b6b62"); pot(S,2.25,1.66,1.22,.62,0,2); jar(S,2.62,1.62,1.22,rd); [jar(S,-1.98+.13*i,1.42,.75,rd) for i in range(1)]
+    for x in(.70,2.20): curtain(S,x,1.80,.95,2.42,.40,"#ffd23f",3)
+    S.put(TU([(.42,1.76,2.45),(2.48,1.76,2.45)],.022,8),m("gold","#ffc21a",spec=.6,rough=.25)); S.box((1.40,.20,.05),(1.45,1.80,1.08),m("msk","#0f8a78"),.01); pot(S,1.15,1.78,1.10,.42,1,6); pot(S,1.75,1.78,1.10,.42,0,1)
+    lights(S,(-2.9,1.80,2.66),(.4,1.80,2.66),16,.12,3); under(S,-1.75,1.4,1.4,.9,.5); rug(S,0,-.3,2.8,1.8,"#7a2bf0","#ffb11a","#19b5c4")
+    for i,(x,z,k) in enumerate(((-2.55,1.42,"baby"),(-.10,1.60,"bird2"),(-.70,1.50,"baby"),(-.15,2.22,"bird"))): frame(S,x,1.86,z,.38,.46,tex("ph"+k,480,560,arts.photo(k)),"gold")
+    frame(S,-2.97,.3,1.75,.7,.85,tex("phbird",480,560,arts.photo("bird")),"gold",-1); frame(S,2.97,.3,1.75,.7,.85,tex("phbaby",480,560,arts.photo("baby")),"gold",1)
+    S.put(lathe([(.10,0),(.14,.07),(.13,.13),(.05,.18),(.02,.21)],20,c=(-.72,-.52,.81)),m("tea","#ff4f7b",spec=.5,rough=.3),True); S.put(Q.ST([(-.60,-.52,.87),(-.52,-.52,.90),(-.48,-.52,.98)],[.022,.018,.012],10),m("tea","#ff4f7b",spec=.5,rough=.3),True)
+    S.put(lathe([(.05,0),(.14,.015),(.15,.025)],22,c=(-.02,-.86,.81)),m("#fff6e4","#fff6e4"),True); S.put(J([lathe([(.045,0),(.045,.018)],14,c=(-.02+.05*math.cos(a),-.86+.05*math.sin(a),.835+.012*i)) for i,a in enumerate(np.arange(5)*TAU/5)]),m("cook","#c9823a"),True)
+    S.put(E((.10,.10,.09),(.80,-.50,.89),18,12),m("yarn","#7a2bf0"),True); S.put(J([TU([(.72,-.52,.95),(.95,-.42,1.12)],.008,6),TU([(.88,-.54,.95),(.68,-.42,1.12)],.008,6)]),m("gold","#ffc21a"))
+    gobo("panes",("warm",),(0,.6,1.2),9) if 0 else None
+def dress(place):
+    f=globals().get("d_"+place)
+    if f: S=T.Static("dress_"+place); f(S); S.build()
+    skip={s.material for c in Q.CH.values() for o in c.root.children_recursive if hasattr(o,"material_slots") for s in o.material_slots if s.material and s.material.name!="INK"}
+    for o in list(bpy.data.objects):
+        if o.type=="MESH" and not any(s.material in skip for s in o.material_slots) and not o.name.startswith(("gobo","goose")): surface(o)

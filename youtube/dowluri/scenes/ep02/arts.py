@@ -24,13 +24,71 @@ def skyline(c,w,h,base=.78,cols=("#ff5d7a","#ff8f3f","#7a3ff0","#1fb4c9","#f7306
             for j in range(int(bh/40)):
                 if random.random()<.6: rgb(c,lit,.85); c.rectangle(x+8+i*bw/n,h*base-bh+14+j*40,bw/n*.45,20); c.fill()
         x+=bw+random.uniform(-6,14)
+def brick(c,x,y,w,h,col,seed):
+    rd=random.Random(seed); bh,bw=11,27; rgb(c,tuple(v*.70 for v in col)); c.rectangle(x,y,w,h); c.fill(); c.save(); c.rectangle(x,y,w,h); c.clip()
+    for j in range(int(h/bh)+1):
+        for i in range(-1,int(w/bw)+1):
+            k=rd.uniform(.86,1.07)*(.80 if rd.random()<.07 else 1); X,Y=x+i*bw+(bw/2 if j%2 else 0),y+j*bh; rgb(c,tuple(min(1,v*k) for v in col)); c.rectangle(X+1,Y+1,bw-2,bh-2); c.fill(); rgb(c,"#ffffff",.13); c.rectangle(X+1,Y+1,bw-2,1.6); c.fill(); rgb(c,"#1c0a3a",.16); c.rectangle(X+1,Y+bh-3,bw-2,2); c.fill()
+    c.restore()
+def plaster(c,x,y,w,h,seed):
+    rd=random.Random(seed+40); c.save(); c.rectangle(x,y,w,h); c.clip()
+    for k in range(260): X,Y=x+rd.random()*w,y+rd.random()*h; rgb(c,rd.choice(["#ffffff","#1c0a3a"]),.045); c.save(); c.translate(X,Y); c.rotate(rd.uniform(-.3,.3)); c.scale(rd.uniform(14,46),rd.uniform(3,8)); c.arc(0,0,1,0,TAU); c.fill(); c.restore()
+    for k in range(3):
+        X,Y=x+rd.uniform(.1,.9)*w,y+rd.uniform(.2,.9)*h; rgb(c,"#1c0a3a",.30); c.set_line_width(1.2); c.move_to(X,Y)
+        for q in range(5): X+=rd.uniform(-9,9); Y+=rd.uniform(5,12); c.line_to(X,Y)
+        c.stroke()
+    c.restore()
+def stone(c,x,y,w,h,col):
+    n=5; rd=random.Random(int(x)); 
+    for j in range(5):
+        for i in range(-1,n+1): k=rd.uniform(.62,.76); bw,bh=w/n,h/5; X,Y=max(x,x+i*bw+(bw/2 if j%2 else 0)),y+j*bh; e=min(x+w,x+(i+1)*bw+(bw/2 if j%2 else 0)); rgb(c,tuple(v*k+.05 for v in col)); (e-X>4) and (rr(c,X+1,Y+1,e-X-2,bh-2,3),c.fill())
+def edge(c,x,y,w,h):
+    for X,s in((x,1),(x+w,-1)): g=cairo.LinearGradient(X,0,X+s*w*.10,0); g.add_color_stop_rgba(0,.10,.03,.22,.42); g.add_color_stop_rgba(1,.10,.03,.22,0); c.set_source(g); c.rectangle(x,y,w,h); c.fill()
+    g=cairo.LinearGradient(0,y,0,y+h*.10); g.add_color_stop_rgba(0,.10,.03,.22,.40); g.add_color_stop_rgba(1,.10,.03,.22,0); c.set_source(g); c.rectangle(x,y,w,h*.10); c.fill()
+def pane(c,x,y,w,h,night,on):
+    g=cairo.LinearGradient(0,y,0,y+h*.5); g.add_color_stop_rgba(0,.06,.03,.22,.55); g.add_color_stop_rgba(1,.06,.03,.22,0); c.set_source(g); c.rectangle(x,y,w,h); c.fill(); q=random.Random(int(x*7+y)); k=q.choice(["#ff8fc4","#ffe27a","#fff0dc","#8ff0d0"])
+    for s in(0,1):
+        rgb(c,k,.92 if not night else .30); X=x if s==0 else x+w; d=1 if s==0 else -1; c.move_to(X,y); c.line_to(X+d*w*.34,y); c.curve_to(X+d*w*.30,y+h*.4,X+d*w*.12,y+h*.6,X+d*w*.10,y+h); c.line_to(X,y+h); c.fill()
+        rgb(c,"#1c0a3a",.16); c.set_line_width(1.6); [(c.move_to(X+d*w*(.07+.08*j),y),c.line_to(X+d*w*(.03+.03*j),y+h),c.stroke()) for j in range(3)]
+def door(c,x,y,w,h):
+    rgb(c,"#1c0a3a",.22); c.set_line_width(2.5)
+    for a,b in((.12,.42),(.55,.42)): rr(c,x+w*a,y+h*b,w*.33,h*.42,5); c.stroke()
+    rgb(c,"#ffffff",.25); c.set_line_width(2); rr(c,x+3,y+3,w-6,h,13); c.stroke()
+def soft(w0,h0,fn,haze=.2):
+    """draws large, then shrinks: a soft out-of-focus backdrop with a little air in front"""
+    def f(c,w,h):
+        s=cairo.ImageSurface(cairo.FORMAT_ARGB32,w0,h0); k=cairo.Context(s); fn(k,w0,h0); c.save(); c.scale(w/w0,h/h0); c.set_source_surface(s,0,0); c.get_source().set_filter(cairo.FILTER_BEST); c.paint(); c.restore(); g=cairo.LinearGradient(0,h*.2,0,h*.86); g.add_color_stop_rgba(0,.80,.91,1,0); g.add_color_stop_rgba(1,.88,.94,1,haze*2); c.set_source(g); c.paint()
+    return f
+def city(cols,seed=9):
+    # hazy layered downtown with real windows, ledges, water tanks and billboards
+    def f(c,w,h):
+        rd=random.Random(seed)
+        for L,(lo,hi,bw0,bw1,mixv,base) in enumerate(((.34,.60,.030,.055,.55,.84),(.20,.44,.034,.062,.28,.85),(.09,.26,.040,.070,.06,.86))):
+            x=-w*.02
+            while x<w:
+                bw,bh=rd.uniform(bw0,bw1)*w,rd.uniform(lo,hi)*h; y=h*base-bh; q=[v*(1-mixv)+z*mixv for v,z in zip(art.T.hexc(rd.choice(cols)),(.72,.88,1.))]; g=cairo.LinearGradient(x,0,x+bw,0); g.add_color_stop_rgb(0,*[min(1,v*1.10) for v in q]); g.add_color_stop_rgb(.68,*q); g.add_color_stop_rgb(1,*[v*.74 for v in q]); c.set_source(g); c.rectangle(x,y,bw,h-y); c.fill()
+                k=rd.randrange(4); lt=[min(1,v*1.22) for v in q]; dk=[v*.52 for v in q]
+                rgb(c,lt); c.rectangle(x-3,y-5,bw+6,9); c.fill()
+                if k==0: rgb(c,dk); c.rectangle(x+bw*.58,y-h*.030,bw*.20,h*.026); c.fill(); poly(c,[(x+bw*.55,y-h*.030),(x+bw*.68,y-h*.046),(x+bw*.81,y-h*.030)],dk); [c.rectangle(x+bw*(.60+.13*j),y-h*.006,3,h*.006) or c.fill() for j in range(2)]
+                elif k==1: rgb(c,q); c.rectangle(x+bw*.2,y-h*.035,bw*.6,h*.035); c.fill(); rgb(c,dk); c.rectangle(x+bw*.49,y-h*.095,3,h*.06); c.fill(); dot(c,x+bw*.50,y-h*.096,5,"#ff4f4f")
+                elif k==2 and L==2: rgb(c,"#241338"); c.rectangle(x+bw*.1,y-h*.075,bw*.8,h*.055); c.fill(); rgb(c,rd.choice(["#ff3f81","#ffd23f","#19b5c4"])); c.rectangle(x+bw*.12,y-h*.072,bw*.76,h*.049); c.fill(); dot(c,x+bw*.30,y-h*.048,h*.016,"#fff6e4"); rgb(c,"#fff6e4"); [c.rectangle(x+bw*.48,y-h*(.062-.013*j),bw*(.32-.06*j),h*.006) or c.fill() for j in range(3)]
+                n=max(3,int(bw/21)); a=bw*.88/n; m_=int((h*base-y-12)/25); st=rd.randrange(3)
+                for i in range(n):
+                    for j in range(m_):
+                        X,Y=x+bw*.06+i*a,y+16+j*25; r=rd.random(); rgb(c,"#fff3b8" if r<.16 else [v*(.50+.12*rd.random()) for v in q] if r<.8 else (.62,.88,1.)); c.rectangle(X,Y,a*(.62 if st else .84),15 if st!=1 else 18); c.fill()
+                        if L: rgb(c,lt,.8); c.rectangle(X-1,Y+16,a*(.62 if st else .84)+2,2); c.fill()
+                x+=bw+rd.uniform(-4,10)
+            g=cairo.LinearGradient(0,h*.35,0,h*.86); g.add_color_stop_rgba(0,1,.95,.90,0); g.add_color_stop_rgba(1,1,.93,.86,.32-.08*L); c.set_source(g); c.rectangle(0,h*.3,w,h*.7); c.fill()
+    return f
 def houses(night=False):
     def f(c,w,h):
+        c.scale(2,2); w,h=w/2,h/2
         P=[("#ff6b57","#ffd23f","#2c1a5e"),("#1fc2b0","#ff3f81","#fff3d6"),("#ffb11a","#5a2bd8","#fff3d6"),("#5f3be0","#a8f02e","#ffd0e4"),("#ff4f93","#1a4fd6","#fff3d6"),("#8fdc2b","#ff6a1f","#2c1a5e")]
         n=6; s=w/n; random.seed(2); sky("#4a1f94" if night else "#8fdcff","#6b2ba6" if night else "#c9ecff",None,14 if night else 0)(c,w,h); random.seed(2)
         for i,(a,b,d) in enumerate(P):
             x=i*s; top=h*(.03+.09*(i%3)); dk=tuple(v*(.33 if night else 1) for v in art.T.hexc(a)); dk=(dk[0],dk[1],min(1,dk[2]+(.16 if night else 0)))
             rgb(c,dk); c.rectangle(x,top,s+1,h); c.fill()
+            brick(c,x,top,s+1,h*.72-top,dk,i) if i%2==0 else plaster(c,x,top,s+1,h*.72-top,i); stone(c,x,h*.70,s+1,h*.30,dk); edge(c,x,top,s+1,h)
             rgb(c,b if not night else "#3a2a86")
             if i%3==0: c.rectangle(x,top,s,h*.05); c.fill()
             elif i%3==1:
@@ -45,17 +103,19 @@ def houses(night=False):
                     rgb(c,col); c.rectangle(wx,wy,ww,wh); c.fill()
                     if not night: rgb(c,"#ffffff",.6); c.move_to(wx+ww*.2,wy+wh); c.line_to(wx+ww*.6,wy); c.line_to(wx+ww*.8,wy); c.line_to(wx+ww*.4,wy+wh); c.fill()
                     if on and random.random()<.55: dot(c,wx+ww/2,wy+wh*.62,ww*.24,"#2c1a5e"); rgb(c,"#2c1a5e"); rr(c,wx+ww*.2,wy+wh*.8,ww*.6,wh*.2,6); c.fill()
+                    pane(c,wx,wy,ww,wh,night,on)
                     rgb(c,d if not night else "#1c1550"); c.rectangle(wx+ww/2-3,wy,6,wh); c.fill()
                     if r==1 and not night: rgb(c,b); c.rectangle(wx-10,wy+wh+4,ww+20,14); c.fill(); [dot(c,wx+q*ww/4,wy+wh+2,11,random.choice(["#ff3f81","#ffd23f","#ffffff"])) for q in range(5)]
-            dx=x+s*(.36 if i%2 else .12); rgb(c,b if not night else "#2a1f6e"); rr(c,dx,h*.74,s*.28,h*.3,16); c.fill(); rgb(c,d if not night else "#ffb52e"); rr(c,dx+s*.05,h*.77,s*.18,h*.08,10); c.fill(); dot(c,dx+s*.24,h*.89,7,"#ffd23f")
+            dx=x+s*(.36 if i%2 else .12); rgb(c,b if not night else "#2a1f6e"); rr(c,dx,h*.74,s*.28,h*.3,16); c.fill(); rgb(c,d if not night else "#ffb52e"); rr(c,dx+s*.05,h*.77,s*.18,h*.08,10); c.fill(); dot(c,dx+s*.24,h*.89,7,"#ffd23f"); door(c,dx,h*.74,s*.28,h*.26)
     return f
 def pavers(c,w,h):
     random.seed(3); n=16; s=w/n; rgb(c,"#c98aa6"); c.paint()
     for j in range(int(h/s)+1):
         for i in range(-1,n): d=random.uniform(-.03,.03); rgb(c,tuple(v+d for v in art.T.hexc("#f3b7c6" if random.random()<.8 else "#ffd3a8"))); rr(c,i*s+(s/2 if j%2 else 0)+2,j*s+2,s-4,s-4,5); c.fill()
 def grass(c,w,h):
-    rgb(c,"#7ed321"); c.paint(); random.seed(8)
-    for k in range(900): x,y=random.random()*w,random.random()*h; rgb(c,random.choice(["#6abf17","#93e436","#5aad12"])); c.set_line_width(4); c.move_to(x,y); c.line_to(x+random.uniform(-8,8),y-random.uniform(10,24)); c.stroke()
+    rgb(c,"#58a52a"); c.paint(); random.seed(8)
+    for k in range(420): x,y,q=random.random()*w,random.random()*h,random.uniform(30,110); g=cairo.RadialGradient(x,y,0,x,y,q); u=random.choice([(.30,.62,.13),(.50,.78,.22),(.22,.50,.16),(.62,.80,.30)]); g.add_color_stop_rgba(0,*u,.35); g.add_color_stop_rgba(1,*u,0); c.set_source(g); c.paint() if 0 else (c.arc(x,y,q,0,TAU),c.fill())
+    for k in range(900): x,y=random.random()*w,random.random()*h; rgb(c,random.choice(["#4f9c20","#7cc443","#418a1a"])); c.set_line_width(4); c.move_to(x,y); c.line_to(x+random.uniform(-8,8),y-random.uniform(10,24)); c.stroke()
     for k in range(110): x,y=random.random()*w,random.random()*h; q=random.choice(["#ff4f93","#ffffff","#ffcf1a","#ff7a1f"]); [dot(c,x+7*math.cos(a),y+7*math.sin(a),5,q) for a in(0,1.57,3.14,4.71)]; dot(c,x,y,4,"#7a2bd8")
 def paper_bed(c,w,h):                                                         # fish wearing hats
     rgb(c,"#4a2fb8"); c.paint(); random.seed(1)

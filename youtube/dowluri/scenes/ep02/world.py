@@ -27,7 +27,7 @@ def room(S,x0,x1,y0,y1,zt,wall,wallw,floor,skirt,ceil):
     S.quad((x0,y1,zt),(x1-x0,0,0),(0,y0-y1,0),ceil)
 def tree(S,x,y,s,a,b,seed=1):
     random.seed(seed); S.put(TU([(x,y,0),(x+.04*s,y,.6*s),(x-.02*s,y,1.3*s)],[.11*s,.08*s,.07*s],12),m("trunk","#7a2f5a"),True)
-    for k in range(7): S.put(E(random.uniform(.36,.55)*s,(x+random.uniform(-.5,.5)*s,y+random.uniform(-.3,.3)*s,(1.55+random.uniform(-.2,.7))*s),36,20),m(a,a) if k%3 else m(b,b),True)
+    import dress as D; D.canopy(S,[(random.uniform(.36,.55)*s,(x+random.uniform(-.5,.5)*s,y+random.uniform(-.3,.3)*s,(1.55+random.uniform(-.2,.7))*s)) for k in range(8)],a,b,seed)
 # ------------------------------------------------------------------ places
 def street():
     S=T.Static("street"); S.quad((-9,-1.6,0),(18,0,0),(0,3.6,0),tex("pav",1800,360,arts.pavers)); S.quad((-14,-9,-.12),(28,0,0),(0,7.45,0),m("road","#5a4a8c"))
@@ -35,7 +35,7 @@ def street():
     for i in range(9): S.quad((-9+i*2.2,-4.9,-.115),(1.2,0,0),(0,.16,0),m("dash","#ffe14d"))
     S.build()
     for g,n in(("day",False),("night",True)):
-        plate(g,"houses"+g,17,5.2,tex("houses"+g,2720,832,arts.houses(n),1.0 if n else 0.),(0,2.0,2.6))
+        plate(g,"houses"+g,17,5.2,tex("houses"+g,5440,1664,arts.houses(n),1.0 if n else 0.),(0,2.0,2.6))
         plate(g,"sky"+g,46,17,tex("sky"+g,1400,520,arts.sky("#120a4a","#7b2fb0",None,120,"#ffe9a8") if n else arts.sky("#17b4ff","#ffd9ec"),1.0),(0,9,6))
         plate(g,"housesb"+g,17,5.2,tex("houses"+g),(0,-9.2,2.6),0,PI); plate(g,"skyb"+g,46,17,tex("sky"+g),(0,-13,6),0,PI)
     for i,x in enumerate((-3.6,-1.1,2.2,4.6)):                    # steps, planters
@@ -85,7 +85,7 @@ def bedroom():
     grp("blanket","blf",rbox((.22,1.27,.10),(-.53,1.04,.70),.05),m("blanf","#ffe14d"),.007); grp("pillow","pil",E((.33,.50,.14),(-1.12,1.04,.60),24,12),m("pillow","#d9fbff"),.008,True)
 def office():
     S=T.Static("office"); room(S,-4.2,4.2,-3.4,4.2,2.9,m("owall","#ff8f6b"),m("owalls","#ff7752"),tex("ofl",1200,1080,arts.checker("#5a2bd8","#6b3cf0",18)),m("oskirt","#fff0d0"),m("oceil","#ffe6c9"))
-    S.box((3.6,.1,1.5),(1.2,4.16,1.75),m("oskirt","#fff0d0")); S.quad((-.5,4.09,1.08),(3.4,0,0),(0,0,1.34),tex("owin",1500,600,lambda c,w,h:(arts.sky("#25c4ff","#fff0c2")(c,w,h),arts.skyline(c,w,h,.95))[0],1.0))
+    S.box((3.6,.1,1.5),(1.2,4.16,1.75),m("oskirt","#fff0d0")); S.quad((-.5,4.09,1.08),(3.4,0,0),(0,0,1.34),tex("owin",1500,600,lambda c,w,h:(arts.sky("#25a8f5","#ffe9c9")(c,w,h),c.scale(1,1.5),arts.city(("#ff8a6b","#f2b45c","#9a7fe0","#5fb8cf","#e8718f"),4)(c,w,h*.72))[0],1.0))
     for x in(.62,1.74): S.box((.07,.12,1.4),(x,4.08,1.75),m("oskirt","#fff0d0"))
     part,dk,lg=m("part","#12b0a2"),m("odesk","#ffcf2e"),m("oleg","#c2185b")
     for x in(-2.9,0,2.9):
@@ -128,7 +128,7 @@ def park():
     for i,(x,y,s,a,b) in enumerate(((-4.2,3.4,1.25,"#ff5f8f","#ff86ab"),(-2.6,4.8,1.0,"#ff9a1f","#ffb84d"),(4.9,3.6,1.3,"#8a3ff0","#a867ff"),(3.4,5.1,1.0,"#ff5f8f","#ff86ab"),(-6.3,4.8,1.4,"#12a35b","#2ec97a"),(6.8,5.2,1.3,"#ff9a1f","#ffb84d"))): tree(S,x,y,s,a,b,i)
     S.box((1.5,.40,.06),(-2.5,1.25,.46),m("bench","#ff6a2b")); S.box((1.5,.06,.40),(-2.5,1.45,.78),m("bench","#ff6a2b"))
     for s in(-.6,.6): S.box((.08,.42,.46),(-2.5+s,1.27,.23),m("lampp","#0f7f8c"))
-    S.build(); plate("day","psky",46,17,tex("psky",1400,520,lambda c,w,h:(arts.sky("#1aa7ff","#ffe9c9")(c,w,h),arts.skyline(c,w,h,.80,("#ff9fc0","#ffc08a","#b79bff","#8fd8ee"),"#fff6d6",9))[0],1.0),(0,9,5.4))
+    S.build(); plate("day","psky",46,17,tex("psky",1400,520,arts.soft(5600,2080,lambda c,w,h:(arts.sky("#1a9bf5","#ffe6cf")(c,w,h),arts.city(("#ff8a6b","#f2b45c","#9a7fe0","#5fb8cf","#e8718f","#d8c3a0"))(c,w,h)),.20),1.0),(0,9,5.4))
     goose("goose"); goose("goose2")
     grp("ice","cn",lathe([(.006,-.10),(.045,.07)],16),m("cone","#f2a24a"),.004,True,CH["hero"].hand[1]); G["ice"].append(T.add("ic",T.to_mesh("ic",T.join([E(.062,(0,0,.105),16,10),E(.046,(0,0,.175),14,9)]),True),m("ice","#ff4f93"),CH["hero"].hand[1],.004))
     for o in G["ice"]: o.matrix_local=Matrix.Translation((0,-.050,.075))@Matrix.Rotation(-PI/2,4,"Y")
@@ -136,7 +136,7 @@ def park():
 def mansion():
     S=T.Static("hall"); gold=m("gold","#ffc21a",spec=.6,rough=.25); room(S,-5,5,-4.5,5.2,5.2,m("mwall","#0fa3a3"),m("mwalls","#0c8a92"),tex("mfl",1400,1360,arts.checker("#ff4f7b","#fff0dc",14)),gold,m("mceil","#ffd9b0"))
     for x in(-4.3,-2.4,2.4,4.3): S.put(lathe([(.34,0),(.34,.16),(.24,.24),(.21,2.2),(.24,4.3),(.36,4.5),(.36,4.7)],24,c=(x,4.4,0)),m("col","#ffe9d0"),True)
-    for i in range(12): S.box((2.6-.02*i,.30,.18),(0,4.9-.26*(11-i)+.0,.09+.18*i),m("stair","#fff0dc")); S.box((1.3,.31,.03),(0,4.895-.26*(11-i),.19+.18*i),m("carpet","#8a2be2"),.0)
+    for i in range(12): S.box((2.6-.02*i,.30,.18),(0,4.9-.26*(11-i)+.0,.09+.18*i),m("stair","#fff0dc")); S.box((1.3,.31,.03),(0,4.895-.26*(11-i),.19+.18*i),m("carpet","#8a2be2"),.0); S.box((1.3,.03,.19),(0,4.75-.26*(11-i)-.012,.10+.18*i),m("carpet","#8a2be2"),.0)
     for s in(-1,1): S.put(TU([(s*1.36,2.0,.9),(s*1.36,4.9,3.0)],.06,12),gold,True); [S.put(TU([(s*1.36,2.0+.48*k,.05+.33*k),(s*1.36,2.0+.48*k,.9+.345*k)],.025,8),gold,True) for k in range(7)]
     S.box((1.5,.10,1.95),(0,5.14,3.55),gold); S.quad((-.65,5.07,2.68),(1.3,0,0),(0,0,1.75),tex("mehero",780,1050,arts.photo("hero")))
     for x in(-3.35,3.35): S.box((1.1,.10,2.3),(x,5.16,2.2),gold); S.quad((x-.47,5.09,1.13),(.94,0,0),(0,0,2.14),tex("mwin",470,1070,arts.sky("#ff7ab8","#ffe27a","#fff6e4"),1.0))
@@ -226,7 +226,7 @@ def arms(a,t=0.,sd=0.):
         elif q=="ice": R((.20,-.33,1.04),"hold",((-.85,-.40,.12),(-.25,.95,0)))
         elif q=="icehigh": R((.52,-.10,1.36),"hold",((-.85,-.40,.12),(-.25,.95,0)))
         elif q=="ear": R((.335,-.07,1.36),"flat",((-.10,-.10,1.),(-1,-.1,0)))
-        elif q=="up": R((.43,-.10,1.62),"hold",((0,-.1,1.),(0,-1,0))); L((.43,-.10,1.62),"hold",((0,-.1,1.),(0,-1,0)))
+        elif q=="up": R((.50,-.13,1.67),"hold",((0,-.1,1.),(0,-1,0))); L((.50,-.13,1.67),"hold",((0,-.1,1.),(0,-1,0)))
         elif q=="cheeks": R((.30,-.20,1.17),"flat",((-.18,-.12,1.),(-1,.35,0))); L((.30,-.20,1.17),"flat",((-.18,-.12,1.),(-1,.35,0)))
         elif q=="glass": R((.25,-.30,1.22),"open",((.12,0,1.),(0,-1,0))); L((.25,-.30,1.22),"open",((.12,0,1.),(0,-1,0)))
         elif q=="horn": R((.09,-.42,1.33),"hold",((-.8,-.4,.2),(-.4,.9,.1))); L((.07,-.52,1.33),"hold",((-.8,-.4,.2),(-.4,.9,.1)))
@@ -281,8 +281,10 @@ LIE=[]
 def lie(n,x=.50,y=1.04,z=.60):
     """parent matrix that puts a standing pose on its back, head to the left"""
     CH[n].root.parent=BED; BED.matrix_world=Matrix.Translation((x,y,z))@Matrix(((0,0,-1,0),(1,0,0,0),(0,-1,0,0),(0,0,0,1))); LIE.append(n)
-LIGHT=dict(day=((-.55,.62,-.60),5.0,(1,.86,.62),.95,"#f3ecff",16),gold=((-.80,.45,-.35),5.2,(1,.72,.42),.85,"#ffe3c9",16),indoor=((-.62,.55,-.58),3.6,(1,.86,.66),1.0,"#fff0e2",15),night=((.45,.35,-.75),2.6,(.80,.84,1.),.80,"#a79bff",15),glow=((.4,.4,-.7),2.0,(.80,.86,1.),.80,"#b0a6ff",20),party=((-.3,.5,-.8),2.8,(1,.62,.82),.88,"#a88cff",20),warm=((-.45,-.50,-.72),2.6,(1,.74,.44),.72,"#ffb98a",12),cold=((.45,.5,-.7),2.7,(.72,.84,1.),.80,"#b3c2ff",12))
+LIGHT=dict(day=((-.55,.62,-.60),6.6,(1,.84,.58),.74,"#dfe0ff",13),gold=((-.80,.45,-.35),6.6,(1,.70,.40),.70,"#ffd9c4",14),indoor=((-.62,.55,-.58),6.2,(1,.82,.56),.76,"#ffe6da",12),night=((.45,.35,-.75),3.6,(.80,.84,1.),.80,"#a79bff",15),glow=((.4,.4,-.7),2.0,(.80,.86,1.),.80,"#b0a6ff",20),party=((-.3,.5,-.8),2.8,(1,.62,.82),.88,"#a88cff",20),warm=((-.45,-.50,-.72),2.9,(1,.80,.58),.74,"#ffd2b4",12),cold=((.45,.5,-.7),4.2,(.78,.88,1.),.70,"#b3c2ff",12))
+DR=None
 def light(name,t=0.):
+    if DR: DR.sun(name)
     d,e,c,w,wc,f=LIGHT[name]; so=cafe.SUN["sun"]; so.data.energy,so.data.color=e,c; so.matrix_world=Vector(d).to_track_quat("-Z","Y").to_matrix().to_4x4()
     if name=="party": h=[(1,.25,.7),(.2,.8,1),(1,.8,.15)][int(t*2.1)%3]; cafe.SUN["fill"].data.color=h
     elif name=="glow": cafe.SUN["fill"].data.color=(.45,.9,1.)
@@ -300,5 +302,6 @@ def build(place,width,samples):
     else:
         nb=lambda:None; a,b,c=cafe.build_set,cafe.build_cast,cafe.build_props; cafe.build_set,cafe.build_cast,cafe.build_props=nb,nb,nb; sc=cafe.build(width,samples); cafe.build_set,cafe.build_cast,cafe.build_props=a,b,c; cast()
         PLACES[place]()
+        import dress; dress.dress(place); globals()['DR']=dress
     props(); BED=empty("lieroot")
     return sc
