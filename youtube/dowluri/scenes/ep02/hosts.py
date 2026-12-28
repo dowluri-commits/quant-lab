@@ -110,7 +110,7 @@ def hand(par,x,z0,side):
 def phone3(X,Y,H_,roll,q,fn,t,cam_,d=2.5):
     if "ph" not in _O:
         im=bpy.data.images.new("ph3im",540,1080,alpha=False); im.colorspace_settings.name="sRGB"; o=solid("ph3",.552,1.092,.058,.004,mat("ph3m",tex=im,emit=1.),mat("cinkm",(.03,.02,.02),emit=1.)); body=solid("ph3b",.604,1.184,.092,.070,mat("ph3bz",(.05,.045,.045),rough=.3,spec=.6),mat("ph3c",hexc("#d9573f"),rough=.35,spec=.5)); body.parent=o; body.location=(0,.004,0)
-        nk=solid("ph3n",.140,.030,.015,.002,mat("cinkm"),mat("cinkm")); nk.parent=o; nk.location=(0,-.004,.513); [_hide(z) for z in(o,body,nk)]; _O["ph"]=(o,im,[body,nk]+hand(o,.302,.10,1))
+        nk=solid("ph3n",.140,.030,.015,.002,mat("cinkm"),mat("cinkm")); nk.parent=o; nk.location=(0,-.004,.513); [_hide(z) for z in(o,body,nk)]; _O["ph"]=(o,im,[body,nk]+hand(o,.302,-.20,1))
     o,im,L=_O["ph"]; canvas(im,fn,540,1080,1); put(o,X,Y,H_/1.184*d/FPX,d,roll,.10*math.sin(t*1.3)+.05,cam_); [setattr(z,"hide_render",False) for z in L]
 def text3(s_,X,Y,z,col,roll,k,anchor,t,cam_,d=2.2):
     ck=("t",s_,anchor)
@@ -128,9 +128,9 @@ def text3(s_,X,Y,z,col,roll,k,anchor,t,cam_,d=2.2):
 def coin3(X,Y,R_,yaw,cam_,d,on=True,i=0,big=False):
     ck=("coin",i)
     if ck not in _O:
-        q=lathe([(0,-.09),(.86,-.09),(.86,-.13),(.97,-.13),(1.,-.08),(1.,.08),(.97,.13),(.86,.13),(.86,.09),(0,.09)],40); o=T.add("coin%d"%i,T.to_mesh("coin%d"%i,([(x,z,y) for x,y,z in q[0]],[f[::-1] for f in q[1]]),False),mat("c3on",hexc("#f0b03a"),spec=.7,rough=.28,metal=.3),None,0); o.visible_shadow=False; _hide(o); sg=None
-        cu=bpy.data.curves.new("ds","FONT"); cu.body="$"; _O.setdefault("font",bpy.data.fonts.load(os.path.expanduser("~/.fonts/Sansita-Black.ttf"))); cu.font=_O["font"]; cu.size=1.5; cu.extrude=.13; cu.bevel_depth=.02; cu.align_x="CENTER"; cu.resolution_u=4 if big else 2; z=bpy.data.objects.new("dso",cu); bpy.context.scene.collection.objects.link(z); bpy.context.view_layer.update(); me=bpy.data.meshes.new_from_object(z.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(z); me.transform(Matrix.Rotation(PI/2,4,"X")@Matrix.Translation((0,-.52,0))); me.materials.clear(); me.materials.append(mat("c3s",hexc("#a8641c"),spec=.4)); sg=bpy.data.objects.new("coins%d"%i,me); bpy.context.scene.collection.objects.link(sg); sg.parent=o; sg.visible_shadow=False; _hide(sg); _O[ck]=(o,sg)
-    o,sg=_O[ck]; put(o,X,Y,R_*d/FPX,d,0,yaw,cam_); sg.hide_render=not on; o.material_slots[0].link="OBJECT"; o.material_slots[0].material=mat("c3on") if on else mat("c3off",hexc("#8b7a66"),rough=.7)
+        q=lathe([(0,-.09),(.86,-.09),(.86,-.13),(.97,-.13),(1.,-.08),(1.,.08),(.97,.13),(.86,.13),(.86,.09),(0,.09)],40); o=T.add("coin%s"%i,T.to_mesh("coin%s"%i,([(x,z,y) for x,y,z in q[0]],[f[::-1] for f in q[1]]),False),mat("c3on",hexc("#ffc414"),spec=.6,rough=.3,emit=.38),None,0); o.visible_shadow=False; _hide(o); sg=None
+        cu=bpy.data.curves.new("ds","FONT"); cu.body="$"; _O.setdefault("font",bpy.data.fonts.load(os.path.expanduser("~/.fonts/Sansita-Black.ttf"))); cu.font=_O["font"]; cu.size=1.5; cu.extrude=.13; cu.bevel_depth=.02; cu.align_x="CENTER"; cu.resolution_u=4 if big else 2; z=bpy.data.objects.new("dso",cu); bpy.context.scene.collection.objects.link(z); bpy.context.view_layer.update(); me=bpy.data.meshes.new_from_object(z.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(z); me.transform(Matrix.Rotation(PI/2,4,"X")@Matrix.Translation((0,-.52,0))); me.materials.clear(); me.materials.append(mat("c3s",hexc("#a8641c"),spec=.4)); sg=bpy.data.objects.new("coins%s"%i,me); bpy.context.scene.collection.objects.link(sg); sg.parent=o; sg.visible_shadow=False; _hide(sg); _O[ck]=(o,sg)
+    o,sg=_O[ck]; put(o,X,Y,R_*d/FPX,d,0,yaw,cam_); sg.hide_render=not on; o.material_slots[0].link="OBJECT"; o.material_slots[0].material=mat("c3on") if on else mat("c3off",hexc("#fff0c9"),rough=.7)
 _CS=None
 def record(name,T_,t,d,minh=400):
     import g2d; global _CS

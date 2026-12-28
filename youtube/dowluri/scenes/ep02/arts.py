@@ -144,10 +144,10 @@ def btiles(c,w,h):
             x,y=i*s,j*s; q=random.random(); rgb(c,"#f0401c" if j%6==4 else "#6db8ff" if q<.93 else "#ffffff"); rr(c,x+3,y+3,s-6,s-6,7); c.fill()
             if q>=.93 and j%6!=4: dot(c,x+s/2,y+s/2,s*.26,"#e0835a"); dot(c,x+s/2,y+s/2,s*.12,"#ffd21f")
 def paper_mom(c,w,h):
-    rgb(c,"#ffc83d"); c.paint(); random.seed(4)
+    rgb(c,"#4cc22e"); c.paint(); random.seed(4)
     for j in range(8):
         for i in range(11):
-            x,y=(i+(.5 if j%2 else 0))*w/10.5,(j+.5)*h/8; rgb(c,"#4e8527"); c.set_line_width(5); c.move_to(x,y+34); c.curve_to(x+8,y+15,x-8,y+8,x,y); c.stroke(); dot(c,x-10,y+22,7,"#4e8527"); [dot(c,x+13*math.cos(a*TAU/6),y-4+13*math.sin(a*TAU/6),10,"#d9704c" if (i+j)%2 else "#e8a93c") for a in range(6)]; dot(c,x,y-4,8,"#ea3f21")
+            x,y=(i+(.5 if j%2 else 0))*w/10.5,(j+.5)*h/8; rgb(c,"#1d7a1c"); c.set_line_width(5); c.move_to(x,y+34); c.curve_to(x+8,y+15,x-8,y+8,x,y); c.stroke(); dot(c,x-10,y+22,7,"#1d7a1c"); [dot(c,x+13*math.cos(a*TAU/6),y-4+13*math.sin(a*TAU/6),10,"#ff4326" if (i+j)%2 else "#ffe92e") for a in range(6)]; dot(c,x,y-4,8,"#ffffff" if (i+j)%2 else "#ff5a36")
 def bird(c,x,y,s,blur=False):
     """one of mom's birds"""
     for k in range(4 if blur else 1):

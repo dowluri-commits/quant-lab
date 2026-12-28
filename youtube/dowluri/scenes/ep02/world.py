@@ -165,12 +165,12 @@ def bathroom():
     for k in range(26): random.seed(k); o=grp("drops",f"dr{k}",TU([(0,0,0),(0,0,.10)],[.006,.012],6),m("dropm","#618cef",emit=.9),0); o["p"]=(random.uniform(-.28,.34),random.uniform(-.28,.12),random.random())
     grp("shower","cap",E((.36,.34,.24),(0,0,.20),24,12),m("capm","#a8f02e"),.008,True,CH["boss"].neck)
 def momroom():
-    S=T.Static("mom"); room(S,-3,3,-3.2,1.9,2.8,tex("wpm",1500,700,arts.paper_mom),m("wpms","#e9c391"),tex("mfl2",900,800,arts.planks("#96562f","#a9673c",5,12)),m("msk","#4e8527"),m("mcl","#ffcf9e"))
-    S.box((1.24,.08,1.24),(1.45,1.88,1.72),m("msk","#4e8527")); S.quad((.89,1.83,1.16),(1.12,0,0),(0,0,1.12),tex("mwn",800,800,arts.sky("#3e6b1f","#103791",None,60,"#fff0b0"),1.0)); S.box((.05,.1,1.15),(1.45,1.82,1.72),m("msk","#4e8527"))
+    S=T.Static("mom"); room(S,-3,3,-3.2,1.9,2.8,tex("wpm",1500,700,arts.paper_mom),m("wpms","#8fdc5c"),tex("mfl2",900,800,arts.planks("#96562f","#a9673c",5,12)),m("msk","#e23a1e"),m("mcl","#ffcf9e"))
+    S.box((1.24,.08,1.24),(1.45,1.88,1.72),m("msk","#e23a1e")); S.quad((.89,1.83,1.16),(1.12,0,0),(0,0,1.12),tex("mwn",800,800,arts.sky("#3e6b1f","#103791",None,60,"#fff0b0"),1.0)); S.box((.05,.1,1.15),(1.45,1.82,1.72),m("msk","#e23a1e"))
     for i,(x,z,k,r) in enumerate(((-2.2,1.95,"bird",.05),(-1.45,2.12,"baby",-.04),(-1.55,1.35,"bird2",.06),(-.72,2.25,"bird",-.05),(2.5,1.9,"bird2",.04))): plate("deco",f"ph{i}",.60,.70,tex("ph"+k,480,560,arts.photo(k)),(x,1.86,z)); 
     S.box((.85,.45,.75),(-1.75,1.55,.37),m("cab","#70bf38")); S.put(lathe([(.11,0),(.13,.04),(.05,.10),(.06,.30)],18,c=(-1.75,1.5,.75)),m("dframe","#ffb11a"),True); S.put(lathe([(.26,.0),(.15,.28)],22,c=(-1.75,1.5,1.05)),m("mshade","#ffe48a",emit=1.2),True); S.build()
     grp("table","mt",T.join([rbox((1.9,.75,.06),(0,-.66,.78),.03)]),m("mtab","#ffcf2e")); grp("table","mtl",T.join([rbox((.09,.09,.75),(s*.8,-.66,.37),.01) for s in(-1,1)]),m("mtabl","#e09a12")); grp("table","mm",lathe([(.06,0),(.065,.13)],20,c=(-.42,-.62,.81)),m("mmug","#164dcc"),.005)
-    plate("frame","bfr",.30,.35,tex("phbaby",480,560,arts.photo("baby")),(.52,-.60,1.0),-.2,-.35); grp("frame","bfb",rbox((.34,.03,.39),(0,.02,0),.01),m("msk","#4e8527"),.005).matrix_local=Matrix.Translation((.52,-.60,1.0))@Matrix.Rotation(-.35,4,"Z")@Matrix.Rotation(-.2,4,"X")
+    plate("frame","bfr",.30,.35,tex("phbaby",480,560,arts.photo("baby")),(.52,-.60,1.0),-.2,-.35); grp("frame","bfb",rbox((.34,.03,.39),(0,.02,0),.01),m("msk","#e23a1e"),.005).matrix_local=Matrix.Translation((.52,-.60,1.0))@Matrix.Rotation(-.35,4,"Z")@Matrix.Rotation(-.2,4,"X")
 PLACES=dict(street=street,bedroom=bedroom,office=office,park=park,mansion=mansion,bathroom=bathroom,mom=momroom)
 # ------------------------------------------------------------------ cast and phones
 def cast():
@@ -296,6 +296,7 @@ def light(name,t=0.):
     if name=="party": h=[(1,.36,.18),(.35,.55,1),(1,.75,.15)][int(t*2.1)%3]; cafe.SUN["fill"].data.color=h
     elif name=="glow": cafe.SUN["fill"].data.color=(1.,.84,.66)
     else: cafe.SUN["fill"].data.color=(1,.93,.86)
+    if name=="night" and AM and AM.PL[0]=="bedroom": so.data.energy,so.data.color,wc,w,f=3.9,(1,.84,.66),"#ffc9a0",.92,18      # lamp glow keeps the orange room rich after dark
     cafe.SUN["fill"].data.energy=f; b=bpy.context.scene.world.node_tree.nodes["Background"]; b.inputs[0].default_value=(*T.lin(hexc(wc)),1); b.inputs[1].default_value=w
 def place_in(): return AM is not None and AM.PL[0] in('street','park','mansion')
 def cam(e,a,l,u=0.,e1=None,a1=None,l1=None,t=0.,shake=0.,roll=0.):

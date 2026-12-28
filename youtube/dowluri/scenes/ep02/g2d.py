@@ -53,7 +53,7 @@ def burst(c,a,b,t,cx=960,cy=520,n=22,sp=.10):
     if full(c):
         plate(c,a)
         return
-    r=[v*.80+.06 for v in hx(a)[:3]]; g=cairo.RadialGradient(cx,cy-120,60,cx,cy,1350); g.add_color_stop_rgb(0,*[v+(1-v)*.22 for v in r]); g.add_color_stop_rgb(.5,*r); g.add_color_stop_rgb(1,*[v*.42 for v in r]); c.set_source(g); c.paint()
+    r=[v*.80+.06 for v in hx(a)[:3]]; g=cairo.RadialGradient(cx,cy-120,60,cx,cy,1350); g.add_color_stop_rgb(0,*[v+(1-v)*.22 for v in r]); g.add_color_stop_rgb(.5,*r); g.add_color_stop_rgb(1,*[v*.72 for v in r]); c.set_source(g); c.paint()
 def half(c,q,t=0.,rows=6,top=True,bot=True):
     return
     for j in range(rows):
@@ -287,7 +287,7 @@ def cabo(c,T,u,d):
     blk(c,f"{4812+int(u*37):,}",1560,230,150,WHITE,GRAPE,p=back((u-.4)/.2),r=.05); lab(c,"unread",1560,310,70,CREAM); bust(c,"hero_worry",1610,1090,720)
 @shot
 def salary(c,T,u,d):
-    burst(c,SUN,"#ffe04d",T); blk(c,"ATTENTION",960,360,210,WHITE,PINK,p=P(T,399,off=-.15),r=-.02); blk(c,"=",960,540,190,WHITE,COBALT,p=P(T,400)); blk(c,"SALARY",960,790,270,GREEN,(.02,.42,.25),p=P(T,402),r=.02)
+    burst(c,"#ff4a2f","#ff5a36",T); blk(c,"ATTENTION",960,360,210,WHITE,PINK,p=P(T,399,off=-.15),r=-.02); blk(c,"=",960,540,190,WHITE,COBALT,p=P(T,400)); blk(c,"SALARY",960,790,270,GREEN,(.02,.42,.25),p=P(T,402),r=.02)
     if T<w(399)-.3: cloud(c,960,470,3.4,T,WHITE,None,lambda c:extrude(c,"...",2,2,90,PINK,COBALT,4,12,anchor="c"),p=back(u/.2)); bust(c,"hero_smug",960,1090,440)
 @shot
 def paycheck(c,T,u,d):
@@ -314,7 +314,7 @@ def viral(c,T,u,d):
 def people(c,x,y,r,k): q=CC[k%5]; disc(c,x,y+r*1.25,r*.95,q); disc(c,x,y,r*.72,("#f6c19c","#a8653a","#e0a070","#7a4a30")[k%4])
 @shot
 def six1(c,T,u,d):
-    burst(c,"#d46002","#e86a02",T); n=int(600*smooth((T-w(594)+.2)/(w(600)-w(594)+.3)))
+    burst(c,"#2f9bff","#4aa9ff",T); n=int(600*smooth((T-w(594)+.2)/(w(600)-w(594)+.3)))
     for k in range(n): people(c,150+(k%40)*41.5,235+(k//40)*44,14,(k*7)%19)
     blk(c,"PEOPLE YOU KNOW",700,150,100,WHITE,PINK,p=back(u/.2)); blk(c,"~600",1500,160,150,GOLD,PINK,p=P(T,600)); lab(c,"McCormick, Salganik & Zheng, 2010",960,912,32,CREAM)
 @shot
@@ -478,7 +478,7 @@ def sorryohio(c,T,u,d):
     with at(c,960,420,back(u/.2)): box(c,-640,-290,1280,600,30,PINK); lab(c,"SORRY, OHIO.",-590,30,150,WHITE,F.HEAD,anchor="l",fit=700,b=False); lab(c,"You seem nice.",-585,130,76,SUN,anchor="l"); ohio(c,390,0,205,1,LIME)
 @shot
 def hey(c,T,u,d):
-    burst(c,"#ff9a1f","#ffab42",T,sp=.04); bub(c,"Hey.",1500,280,430,P(T,1222),130,LIME,True); p=P(T,1223); row(c,360,600,1200,"read_happy","Best Friend","typing...","+$1",CREAM,p,220,AQUA)
+    burst(c,"#2f9bff","#4aa9ff",T,sp=.04); bub(c,"Hey.",1500,280,430,P(T,1222),130,LIME,True); p=P(T,1223); row(c,360,600,1200,"read_happy","Best Friend","typing...","+$1",CREAM,p,220,AQUA)
 @shot
 def walk(c,T,u,d): pass
 @shot
