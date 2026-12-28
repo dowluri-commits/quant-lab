@@ -26,10 +26,10 @@ def fall(n,cols,box,sz,sp,seed=1,vf=None,mts=None,every=True):
         q=cols[i%len(cols)] if cols else None; o=new(f"fl{seed}_{i}",vf or leaf(sz*.5,sz),mts[i%len(mts)] if mts else m("am"+q,q)); L.append((o,"fall",(r.uniform(x0,x1),r.uniform(y0,y1),r.random()*zt,zt,sp*r.uniform(.7,1.3),r.random()*TAU,r.uniform(.12,.34),r.uniform(1.1,2.6))))
 def build(place):
     PL[0]=place; r=random.Random(3)
-    if place=="park": fall(30,("#ff8fb4","#ffc04d","#ff6f9f","#9cffeb"),(-4,4.5,-1.8,4.5,3.4),.055,.42,1); birds(4,(7.6,3.7)); fly(4)
+    if place=="park": fall(30,("#f7715a","#ffc04d","#f7715a","#618cef"),(-4,4.5,-1.8,4.5,3.4),.055,.42,1); birds(4,(7.6,3.7)); fly(4)
     elif place=="street": fall(22,("#ffb545","#46b56e","#ff8a4d"),(-5,5,-1.5,1.6,3.6),.055,.45,1); birds(3,(1.7,4.3)); pigeons()
     elif place=="mansion":
-        mt=T.mat("bill",tex=art.img("bill",256,120,lambda c,w,h:(art.rgb(c,"#3fbf74"),c.paint(),art.rgb(c,"#d9ffe4"),c.set_line_width(7),c.rectangle(10,10,w-20,h-20),c.stroke(),art.dot(c,w/2,h/2,34,"#d9ffe4"),art.txt(c,"$1",w/2,h/2+16,46,"Chango",True,"#0f7f4c"))),emit=.75)
+        mt=T.mat("bill",tex=art.img("bill",256,120,lambda c,w,h:(art.rgb(c,"#3fbf74"),c.paint(),art.rgb(c,"#d9ffe4"),c.set_line_width(7),c.rectangle(10,10,w-20,h-20),c.stroke(),art.dot(c,w/2,h/2,34,"#d9ffe4"),art.txt(c,"$1",w/2,h/2+16,46,"Chango",True,"#12378d"))),emit=.75)
         v=(np.array([(x,y,.018*math.sin(x*30)) for y in(-.045,.045) for x in np.linspace(-.095,.095,5)]),[(i,i+1,6+i,5+i) for i in range(4)]); uv=[(i/4,j) for j in(0,1) for i in range(5)]
         for i in range(26):
             o=new(f"bill{i}",v,mt); me=o.data; u=me.uv_layers.active or me.uv_layers.new(name="UV"); u.data.foreach_set("uv",np.array([uv[l.vertex_index] for l in me.loops],np.float32).ravel()); L.append((o,"fall",(r.uniform(-3.4,3.4),r.uniform(-.2,3.6),r.random()*4.2,4.2,.38*r.uniform(.7,1.3),r.random()*TAU,r.uniform(.15,.4),r.uniform(1.,2.2))))
@@ -38,18 +38,18 @@ def build(place):
         for i in range(24): o=card(f"bub{i}",mt); L.append((o,"rise",(r.uniform(-1.9,2.1),r.uniform(-.3,1.1),r.random()*2.2,2.3,r.uniform(.16,.34),r.random()*TAU,r.uniform(.018,.055))))
     elif place=="office":
         v=(np.array([(0,-.17,0),(-.085,.10,.02),(0,.10,-.03),(.085,.10,.02)]),[(0,1,2),(0,2,3)])
-        for i in range(2): o=new(f"plane{i}",v,m("plane%d"%i,("#fff6e4","#8ff0ff")[i]),False,.004); L.append((o,"plane",(i*3.1,2.3+.25*i,2.0+i*.5)))
+        for i in range(2): o=new(f"plane{i}",v,m("plane%d"%i,("#fff6e4","#618cef")[i]),False,.004); L.append((o,"plane",(i*3.1,2.3+.25*i,2.0+i*.5)))
         fall(8,("#fff6e4","#ffe14d"),(-3.6,3.6,1.6,3.6,2.7),.07,.30,2)
     if place in("mom","office"): steam(((-.42,-.62,.95),(-.72,-.52,1.02)) if place=="mom" else ((.62,-.62,.97),))
 def birds(n,yz):
     for i in range(n):
-        w=[new(f"bird{i}{s}",(np.array([(0,-.05,0),(s*.16,-.02,.0),(s*.30,.05,0),(s*.13,.05,0),(0,.05,0)]),[(0,1,2,3,4)]),m("birdm","#225d65")) for s in(-1,1)]; L.append((w,"bird",(i,yz)))
+        w=[new(f"bird{i}{s}",(np.array([(0,-.05,0),(s*.16,-.02,.0),(s*.30,.05,0),(s*.13,.05,0),(0,.05,0)]),[(0,1,2,3,4)]),m("birdm","#153682")) for s in(-1,1)]; L.append((w,"bird",(i,yz)))
 def fly(n):
     for i in range(n):
-        q=("#ff7a1f","#5fe8ff","#ffe14d","#ff5fa8")[i]; w=[new(f"bfly{i}{s}",(np.array([(0,-.02,0),(s*.05,-.055,0),(s*.075,-.01,0),(s*.03,.005,0),(s*.055,.04,0),(0,.03,0)]),[(0,1,2,3,4,5)]),m("am"+q,q)) for s in(-1,1)]; L.append((w,"bfly",(i,)))
+        q=("#ff7a1f","#618cef","#ffe14d","#f7715a")[i]; w=[new(f"bfly{i}{s}",(np.array([(0,-.02,0),(s*.05,-.055,0),(s*.075,-.01,0),(s*.03,.005,0),(s*.055,.04,0),(0,.03,0)]),[(0,1,2,3,4,5)]),m("am"+q,q)) for s in(-1,1)]; L.append((w,"bfly",(i,)))
 def pigeons():
     for i,(x,y) in enumerate(((-3.1,.5),(-2.7,.9),(3.9,.7))):
-        b=new(f"pig{i}",T.join([E((.055,.10,.06),(0,0,.10),14,9),TU([(0,.08,.11),(0,.17,.12)],[.03,.012],8),TU([(-.02,0,.05),(-.02,0,0)],.006,5),TU([(.02,0,.05),(.02,0,0)],.006,5)]),m("pigm","#88aeb8"),True,.004); h=new(f"pigh{i}",T.join([TU([(0,0,0),(0,-.02,.07)],[.032,.024],8),E(.034,(0,-.025,.085),12,8)]),m("pigh","#3fa58c"),True,.004); k=new(f"pigk{i}",TU([(0,-.05,.085),(0,-.085,.078)],[.010,.003],6),m("gor","#ff8a1f"),True); L.append(((b,h,k),"pig",(i,x,y)))
+        b=new(f"pig{i}",T.join([E((.055,.10,.06),(0,0,.10),14,9),TU([(0,.08,.11),(0,.17,.12)],[.03,.012],8),TU([(-.02,0,.05),(-.02,0,0)],.006,5),TU([(.02,0,.05),(.02,0,0)],.006,5)]),m("pigm","#6e91e3"),True,.004); h=new(f"pigh{i}",T.join([TU([(0,0,0),(0,-.02,.07)],[.032,.024],8),E(.034,(0,-.025,.085),12,8)]),m("pigh","#255bda"),True,.004); k=new(f"pigk{i}",TU([(0,-.05,.085),(0,-.085,.078)],[.010,.003],6),m("gor","#ff8a1f"),True); L.append(((b,h,k),"pig",(i,x,y)))
 def steam(ps):
     mt=sprite("steam")
     for j,p in enumerate(ps):

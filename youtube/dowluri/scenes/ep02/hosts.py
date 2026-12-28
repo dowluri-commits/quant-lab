@@ -11,14 +11,14 @@ def screen(name,t,d,pos,w,frame="jumbo",art=None):
     if frame not in _S:
         im=bpy.data.images.new("scr_"+frame,W_,H_,alpha=False); im.colorspace_settings.name="sRGB"; mt=mat("scrm_"+frame,tex=im,emit=1.0); h=w*9/16; o=[quad_obj("scr_"+frame,w,h,mt)]; b=.10 if frame=="jumbo" else .07
         def add(n,vf,m_,ink=.008): o.append(T.add(n+frame,T.to_mesh(n+frame,vf,False),m_,None,ink))
-        fr=dict(jumbo=m("jf","#0f2f34"),tv=m("gold","#ffc21a",spec=.6,rough=.25),proj=m("pf","#fff0d0"))[frame]
+        fr=dict(jumbo=m("jf","#2b1710"),tv=m("gold","#ffc21a",spec=.6,rough=.25),proj=m("pf","#fff0d0"))[frame]
         add("bz",T.join([rbox((w+2*b,.14,b),(0,.06,z*(h/2+b/2)),.02) for z in(-1,1)]+[rbox((b,.14,h),(x*(w/2+b/2),.06,0),.02) for x in(-1,1)]+[rbox((w+b,.06,h+b),(0,.12,0),.0)]),fr)
         if frame=="jumbo":
-            add("leg",T.join([rbox((.18,.18,4.),(x*w*.36,.22,-h/2-1.9),.02) for x in(-1,1)]+[rbox((w*.72,.08,.08),(0,.22,-h/2-.5-.0),.01)]),m("lampp","#0f7f8c"))
+            add("leg",T.join([rbox((.18,.18,4.),(x*w*.36,.22,-h/2-1.9),.02) for x in(-1,1)]+[rbox((w*.72,.08,.08),(0,.22,-h/2-.5-.0),.01)]),m("lampp","#133c9b"))
             n=int((w+.2)/.21); q=[E(.036,(-w/2-.04+i*(w+.08)/n,-.03,z*(h/2+b/2)),10,7) for i in range(n+1) for z in(-1,1)]+[E(.036,(x*(w/2+b/2),-.03,-h/2+.2+j*.21),10,7) for j in range(int(h/.21)) for x in(-1,1)]
-            o.append(T.add("bl0"+frame,T.to_mesh("bl0"+frame,T.join(q[::2]),True),m("bulbA","#ffe14d",emit=2.2),None,0)); o.append(T.add("bl1"+frame,T.to_mesh("bl1"+frame,T.join(q[1::2]),True),m("bulbB","#ff5fa8",emit=1.9),None,0))
-        if frame=="tv": add("cab",T.join([rbox((w*1.05,.5,.46),(0,.15,-h/2-.38),.04)]),m("sofa","#088ecc")); add("cabk",T.join([E((.04,.03,.04),(x,-.12,-h/2-.38),10,7) for x in(-.9,-.3,.3,.9)]),fr,0)
-        if frame=="proj": add("rol",T.join([TU([(-w/2-.12,.06,h/2+.13),(w/2+.12,.06,h/2+.13)],.07,14)]),m("oleg","#c2185b")); add("std",T.join([rbox((.06,.06,3.),(x*w*.4,.2,-h/2-1.3),.01) for x in(-1,1)]),m("oleg","#c2185b"))
+            o.append(T.add("bl0"+frame,T.to_mesh("bl0"+frame,T.join(q[::2]),True),m("bulbA","#ffe14d",emit=2.2),None,0)); o.append(T.add("bl1"+frame,T.to_mesh("bl1"+frame,T.join(q[1::2]),True),m("bulbB","#f7715a",emit=1.9),None,0))
+        if frame=="tv": add("cab",T.join([rbox((w*1.05,.5,.46),(0,.15,-h/2-.38),.04)]),m("sofa","#1751d6")); add("cabk",T.join([E((.04,.03,.04),(x,-.12,-h/2-.38),10,7) for x in(-.9,-.3,.3,.9)]),fr,0)
+        if frame=="proj": add("rol",T.join([TU([(-w/2-.12,.06,h/2+.13),(w/2+.12,.06,h/2+.13)],.07,14)]),m("oleg","#e33112")); add("std",T.join([rbox((.06,.06,3.),(x*w*.4,.2,-h/2-1.3),.01) for x in(-1,1)]),m("oleg","#e33112"))
         G["scr_"+frame]=o; _S[frame]=(im,o)
     im,o=_S[frame]
     for q in o: q.hide_render=False; q.location=pos
@@ -181,7 +181,7 @@ def bigphone(name,lt):
 # ---- five shots staged by hand
 def rules3(t,d):
     import shots_now; import shotlist as SL; T_=shots_now.NOW[0]; light("gold"); on("day","deco"); cy,cz=-5.0,1.42; cm=(0.,cy,cz); a=[T_-SL.w(k)+.05 for k in(65,67,69)]; g=1-smooth(clamp(a[1]/.2))
-    if g>.02: text3("THE RULES",960,190,140,rgbm("#ffc745"),-.02,(.6+.4*back(min(1,t/.2)))*g,"c",t,cm)
+    if g>.02: text3("THE RULES",960,190,140,rgbm("#ffe92e"),-.02,(.6+.4*back(min(1,t/.2)))*g,"c",t,cm)
     if a[0]>0: P("pony",-1.25,.35,14,"rest","happy",t,a2="wave",p=back(min(1,max(0,(a[0]-.15)/.25)))*(1-smooth(clamp((a[1]-.1)/.3))),z=-1.6*(1-back(min(1,a[0]/.25))),head=(5*math.sin(t),0,3))
     if a[1]>0: P("teen",.0,.35,0,"rest","stare",t,z=-1.6*(1-back(min(1,a[1]/.25))),look=(0,.7),head=(0,-8,0))
     if a[2]>0: coin3(1460,560,150*back(min(1,a[2]/.25)),6.5*max(0,1.6-a[2])+.35*math.sin(t*2),cm,2.6,True,"big",True)
@@ -190,7 +190,7 @@ def rules3(t,d):
     camfix(t,cy,cz)
 def gapreal3(t,d):
     import shots_now; import shotlist as SL; T_=shots_now.NOW[0]; light("gold"); on("day"); cm=(0.,-6.4,1.60); u0=SL.w(1245)-.2
-    if T_<u0+.25: k=1-smooth((T_-u0)/.25) if T_>u0 else 1; text3("THE THOUGHT GAP",960,400,150,rgbm("#ffc745"),0,(.6+.4*back(min(1,t/.2)))*max(k,.01),"c",t,cm); T_>SL.w(1242) and text3("IS REAL",960,560,140,rgbm("#fff8ec"),0,(.6+.4*back(min(1,(T_-SL.w(1242))/.2)))*max(k,.01),"c",t,cm)
+    if T_<u0+.25: k=1-smooth((T_-u0)/.25) if T_>u0 else 1; text3("THE THOUGHT GAP",960,400,150,rgbm("#ffe92e"),0,(.6+.4*back(min(1,t/.2)))*max(k,.01),"c",t,cm); T_>SL.w(1242) and text3("IS REAL",960,560,140,rgbm("#fff8ec"),0,(.6+.4*back(min(1,(T_-SL.w(1242))/.2)))*max(k,.01),"c",t,cm)
     for i,(kw,s_,a,b,f1,f2) in enumerate(((1246,"friends","pony","read","happy","happy"),(1248,"couples","maya","teen","tender","happy"),(1251,"total strangers","gran","beard","tender","suspect"))):
         q=T_-SL.w(kw)+.08
         if q>0: z=-1.6*(1-back(min(1,q/.3))); x=-1.95+1.95*i; P(a,x-.36,.1,24,"rest" if i else "wave",f1,t+i,z=z,look=(.6,0),head=(10,0,0)); P(b,x+.36,.1,-24,"rest",f2,t+i+2,z=z,look=(-.6,0),head=(-10,0,0)); text3(s_,960+(i-1)*640,120,88,rgbm("#fff8ec"),0,.6+.4*back(min(1,q/.2)),"c",t,cm)
@@ -199,7 +199,7 @@ def earth3(t,d):
     import shots_now; import shotlist as SL; T_=shots_now.NOW[0]; light("indoor"); cm=(0.,-4.2,1.75)
     if "globe" not in _O:
         def face(c):
-            c.set_source_rgb(*rgbm("#3f93b8")); c.paint(); r=random.Random(6)
+            c.set_source_rgb(*rgbm("#3669de")); c.paint(); r=random.Random(6)
             for q in range(3): c.set_source_rgba(1,1,1,.10); c.set_line_width(5); [(c.move_to(0,y),c.line_to(2048,y),c.stroke()) for y in range(128,1024,128)]; break
             for k in range(11):
                 x,y=r.uniform(0,2048),r.uniform(190,830); q=[(r.uniform(-150,150),r.uniform(-110,110),r.uniform(45,115)) for _ in range(9)]
@@ -212,7 +212,7 @@ def earth3(t,d):
         o=T.add("globe",me,mat("globem",tex=art.img("globet",2048,1024,lambda c,w,h:face(c)),spec=.35,rough=.4),None,.010); st=T.add("globes",T.to_mesh("globes",T.join([TU([(1.12*math.cos(a),0,1.12*math.sin(a)) for a in np.linspace(-PI/2,PI/2,20)],.035,10),lathe([(.0,-1.5),(.55,-1.5),(.50,-1.42),(.12,-1.36),(.08,-1.05),(0,-1.05)],32)]),True),m("gold","#ffc21a",spec=.6,rough=.25),None,.008); _hide(o); _hide(st); _O["globe"]=(o,st)
     o,st=_O["globe"]; zc=.42; u=t/d; o.hide_render=st.hide_render=False; o.matrix_world=Matrix.Translation((0,.6,zc))@Matrix.Rotation(-.55*t,4,"Z")@Matrix.Scale(.82,4); st.matrix_world=Matrix.Translation((0,.62,zc))@Matrix.Scale(.82,4); sad=T_>SL.w(871); P(H,0,.55,0,"rest" if sad else "hipR","sad" if sad else "smug",t,z=zc+.80,head=(8*math.sin(t),0,0),lean=(0,2*math.sin(t*2)))
     c0,c1=(0,-4.4,1.95),(0,-4.9,1.95)
-    if T_>SL.w(868)-.05: text3("#1",960+420*2133/1760,330,240,rgbm("#ffc745"),.05,.6+.4*back(min(1,(T_-SL.w(868)+.05)/.2)),"c",t,(0,-4.4-.5*u,1.95))
+    if T_>SL.w(868)-.05: text3("#1",960+420*2133/1760,330,240,rgbm("#ffe92e"),.05,.6+.4*back(min(1,(T_-SL.w(868)+.05)/.2)),"c",t,(0,-4.4-.5*u,1.95))
     cam(c0,(0,.6,1.95),33,u,c1,t=t)
 TAU_=2*PI
 def zero3(t,d): light("night"); on("lampon","blanket","pillow"); text3("0",960,800,760,rgbm("#e9ddc6"),.02*math.sin(t*2),1+.25*(1-smooth(min(1,t/.25))),"c",t,(0.,-3.4,1.25)); camfix(t)

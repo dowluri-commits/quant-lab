@@ -98,3 +98,6 @@ The reference is a dark 2D-style fantasy fight animation. Notes from the owner's
 - Code in `scenes/ep02/`: `tl.json` (timeline), `shotlist.py`, `world.py` (places), `shots.py` (3D), `g2d.py` (drawn screens, captions, counter), `comp.py` (assembly), `snd.py` (mix), `thumb.py`. Length 8:43, 142 shots.
 - Blender slowly leaks memory: the workers restart themselves above about 3.3 GB. Never run more than 4 at once.
 - Output: `final/thought_dollar_FULL_v01.mp4` (every second frame), then a smoother v02. Publish kit: `final/publish_thought_dollar.md`.
+
+- COLOUR RULE (Dec 29): the owner never wants teal, magenta, purple or beige/mustard "default" palettes again. Use vivid cobalt, tomato, tangerine, sky blue, leaf green, crimson, lemon. The approved cafe opening keeps its own colours.
+- Use drawn 2D only for captions, counter and small pop-ups; everything else is real 3D. Send the owner only 1-2 messages per job.

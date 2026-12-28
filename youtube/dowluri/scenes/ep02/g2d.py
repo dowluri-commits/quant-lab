@@ -6,8 +6,8 @@ import cairo, shotlist as SL
 from finish import extrude, coin, badge, back, clamp, smooth, lerp, rr, text, font, INK, WHITE, GOLD, GREEN, RED, PINK, COBALT, ORANGE, AQUA
 S="/tmp/claude-0/s/176501027019/scratchpad/ep02/"; W,H,PI=1920,1080,math.pi
 hx=lambda s:tuple(int(s[i:i+2],16)/255 for i in(1,3,5)) if isinstance(s,str) else s
-w=lambda i:SL.W[i][1]
-PLUM,GRAPE,LIME,TEAL,SUN,CREAM,TANG,SKY=map(hx,("#125b65","#0782bb","#a8f02e","#0fa99b","#ffcf1a","#fff3dc","#ff7a1f","#35c6ff"))
+GOLD=hx("#ffe92e"); w=lambda i:SL.W[i][1]
+PLUM,GRAPE,LIME,TEAL,SUN,CREAM,TANG,SKY=map(hx,("#24348f","#2458d6","#7ed321","#1f9d43","#ffcf1a","#fff3dc","#ff6a1a","#5aa8ff"))
 CAP=None; MINH=400; OV=False
 def dev(c,x,y): m_=c.get_matrix(); X,Y=m_.transform_point(x,y); a,b=m_.transform_distance(1,0); return X,Y,math.hypot(a,b),math.atan2(b,a)
 def slab(c,x,y,ww,h,fn,r=0.,q=INK,key=None,rad=36,sc=1.):
@@ -60,11 +60,11 @@ def half(c,q,t=0.,rows=6,top=True,bot=True):
         for i in range(34):
             for y,o in((H-10-j*34,bot),(10+j*34,top)):
                 if o: c.new_path(); c.arc((i*60+(30 if j%2 else 0)+t*18)%2040-60,y,max(0,16-2.7*j),0,6.3); c.fill()
-def night(c,t,a="#084c55",b="#a02643",moon=True):
+def night(c,t,a="#0f2f7b",b="#a02643",moon=True):
     if CAP is not None: return
     if full(c): plate(c,b,.50,.22); return
     g=cairo.LinearGradient(0,0,0,H); g.add_color_stop_rgb(0,*hx(a)); g.add_color_stop_rgb(1,*hx(b)); c.set_source(g); c.paint(); rd=random.Random(4)
-    for k in range(110): x,y,r=rd.random()*W,rd.random()*H*.85,rd.uniform(1.5,5); disc(c,x,y,r,rd.choice(["#ffffff","#ffe27a","#8ff3ff"]),.45+.5*math.sin(t*2+k))
+    for k in range(110): x,y,r=rd.random()*W,rd.random()*H*.85,rd.uniform(1.5,5); disc(c,x,y,r,rd.choice(["#ffffff","#ffe27a","#618cef"]),.45+.5*math.sin(t*2+k))
     if moon: disc(c,1660,190,96,"#ffe9a8"); disc(c,1625,165,20,"#ffcf6b"); disc(c,1690,225,14,"#ffcf6b"); disc(c,1690,150,10,"#ffcf6b")
 def stripes(c,a,b,t,s=120,sp=40):
     if CAP is not None: return
@@ -93,7 +93,7 @@ def cloud(c,x,y,k,t=0.,q=WHITE,label="+$1",fn=None,p=1.,tail=True,flip=False,sd=
             rgb(c,cc); c.rectangle(-60+dx,-46+dy,122,60); c.fill()
         if fn: fn(c)
         elif label: extrude(c,label,2,6,62 if len(label)<4 else 46,WHITE if q!=WHITE else GREEN,(.45,0,.24) if q!=WHITE else (.02,.42,.25),4,13,anchor="c")
-CC=list(map(hx,('#6fb7b0','#e58f86','#f0bd5b','#93b86a','#dd8350')))
+CC=list(map(hx,('#668ce3','#e58f86','#f0bd5b','#93b86a','#dd8350')))
 def phone(c,x,y,h,fn,r=0.,q=PINK,q2=LIME):
     """big phone; fn draws on a 540x1080 screen"""
     if CAP is not None: X,Y,k_,ro=dev(c,x,y); CAP.append(("p",X,Y,h*k_,ro+r,q,fn)); return
@@ -109,7 +109,7 @@ def row(c,x,y,wd,n,name,sub=None,val="+$1",q=WHITE,p=1.,h=132,bg=AQUA,vc=GREEN,g
         if n: ava(c,n,X+h*.52,0,h*.37,bg,grey)
         else: disc(c,X+h*.52,0,h*.37,bg); extrude(c,"?",X+h*.52,h*.17,h*.5,WHITE,PINK,4,10,anchor="c")
         lab(c,name,X+h*1.05,h*.02 if sub else h*.13,h*.34,anchor="l",fit=wd-h*1.2-(h*1.15 if val else 0))
-        if sub: lab(c,sub,X+h*1.05,h*.33,h*.21,"#4d7b86",anchor="l",fit=wd-h*1.2-(h*1.1 if val else 0))
+        if sub: lab(c,sub,X+h*1.05,h*.33,h*.21,"#2656c6",anchor="l",fit=wd-h*1.2-(h*1.1 if val else 0))
         if val: extrude(c,val,wd/2-h*.18,h*.17,h*.44,vc,(.02,.42,.25) if vc==GREEN else (.4,0,.1),4,13,anchor="r")
         c.pop_group_to_source(); c.paint_with_alpha(min(1,p*2)*a)
 def note(c,x,y,wd,n,name,sub,p,q=CREAM,bg=GRAPE,h=172):
@@ -119,7 +119,7 @@ def note(c,x,y,wd,n,name,sub,p,q=CREAM,bg=GRAPE,h=172):
         X=-wd/2; box(c,X,-h/2,wd,h,36,q,7,9)
         if n: ava(c,n,X+h*.42,0,h*.30,bg)
         else: disc(c,X+h*.42,0,h*.30,bg); extrude(c,"?",X+h*.42,h*.14,h*.42,WHITE,PINK,4,10,anchor="c")
-        lab(c,name,X+h*.82,-h*.10,h*.30,anchor="l",fit=wd-h*.95); sub and lab(c,sub,X+h*.82,h*.26,h*.18,"#4d7b86",anchor="l",fit=wd-h*1.75); extrude(c,"+$1",wd/2-h*.14,h*.36,h*.36,GREEN,(.02,.42,.25),4,12,anchor="r")
+        lab(c,name,X+h*.82,-h*.10,h*.30,anchor="l",fit=wd-h*.95); sub and lab(c,sub,X+h*.82,h*.26,h*.18,"#2656c6",anchor="l",fit=wd-h*1.75); extrude(c,"+$1",wd/2-h*.14,h*.36,h*.36,GREEN,(.02,.42,.25),4,12,anchor="r")
 def split(c,a,b):
     if CAP is not None: return
     k=.62 if PLATE else 1.
@@ -132,7 +132,7 @@ def stamp(c,s,x,y,z,p,q=RED,r=-.12):
     with at(c,x,y,2.2-1.2*clamp(p),r):
         font(c,F.HEAD,z); wd=c.text_extents(s).x_advance; c.set_line_width(z*.11); rgb(c,INK,.95); rr(c,-wd/2-z*.34,-z*.70,wd+z*.68,z*1.3,z*.2); c.stroke_preserve(); c.fill(); rgb(c,q); rr(c,-wd/2-z*.28,-z*.64,wd+z*.56,z*1.18,z*.16); c.fill(); lab(c,s,0,z*.34,z,WHITE,F.HEAD,b=False)
 def led(c,s,x,y,h,q="#ff3b5c",body=LIME,on=1.):
-    ww=h*2.5; box(c,x-ww/2,y-h/2,ww,h,h*.16,body,12,20); rgb(c,"#0c272a"); rr(c,x-ww*.44,y-h*.36,ww*.88,h*.72,h*.08); c.fill(); lab(c,"8:88",x,y+h*.24,h*.86,"#3a141d","VT323",b=False); g=cairo.RadialGradient(x,y,10,x,y,ww*.6); g.add_color_stop_rgba(0,*hx(q),.35); g.add_color_stop_rgba(1,*hx(q),0); c.set_source(g); rr(c,x-ww*.44,y-h*.36,ww*.88,h*.72,h*.08); c.fill(); lab(c,s,x,y+h*.24,h*.86,q,"VT323",a=on,b=False)
+    ww=h*2.5; box(c,x-ww/2,y-h/2,ww,h,h*.16,body,12,20); rgb(c,"#2b1710"); rr(c,x-ww*.44,y-h*.36,ww*.88,h*.72,h*.08); c.fill(); lab(c,"8:88",x,y+h*.24,h*.86,"#3a141d","VT323",b=False); g=cairo.RadialGradient(x,y,10,x,y,ww*.6); g.add_color_stop_rgba(0,*hx(q),.35); g.add_color_stop_rgba(1,*hx(q),0); c.set_source(g); rr(c,x-ww*.44,y-h*.36,ww*.88,h*.72,h*.08); c.fill(); lab(c,s,x,y+h*.24,h*.86,q,"VT323",a=on,b=False)
 def bub(c,s,x,y,wd,p,z=46,q=WHITE,me=False,fg=INK,lines=None):
     """chat bubble, x,y = top left (or top right when me)"""
     L=lines or [s]; h=z*1.18*len(L)+z*.75
@@ -146,12 +146,12 @@ import arts
 def birdpic(c,x,y,s,p,blur=0,r=0.):
     if p<=0: return
     with at(c,x,y,p,r):
-        rgb(c,INK); rr(c,-s*.66+6,-s*.52+9,s*1.32,s*1.04,22); c.fill(); rr(c,-s*.66-6,-s*.52-6,s*1.32+12,s*1.04+12,24); c.fill(); c.save(); rr(c,-s*.66,-s*.52,s*1.32,s*1.04,18); c.clip(); rgb(c,("#8fe0f0","#c7f08a","#ffd08a")[blur%3]); c.paint()
+        rgb(c,INK); rr(c,-s*.66+6,-s*.52+9,s*1.32,s*1.04,22); c.fill(); rr(c,-s*.66-6,-s*.52-6,s*1.32+12,s*1.04+12,24); c.fill(); c.save(); rr(c,-s*.66,-s*.52,s*1.32,s*1.04,18); c.clip(); rgb(c,("#658deb","#c7f08a","#ffd08a")[blur%3]); c.paint()
         rd=random.Random(blur)
         for k in range(6): disc(c,rd.uniform(-.7,.7)*s,rd.uniform(-.5,.5)*s,s*.12,WHITE,.45)
         c.translate(-s*.2,s*.12); c.rotate(rd.uniform(-.4,.4)); arts.bird(c,0,0,s*.42,True); c.restore()
 OHIO=[(-.95,-.72),(-.30,-.80),(.02,-.62),(.42,-.72),(.95,-.98),(1.0,.05),(.72,.45),(.55,.60),(.42,.95),(.10,.72),(-.35,.88),(-.62,.70),(-.98,.72)]
-def ohio(c,x,y,s,mood=-1,q="#ff5fa2"):
+def ohio(c,x,y,s,mood=-1,q="#f7715a"):
     with at(c,x,y,s):
         for g,cc in((.10,INK),(0,q)):
             c.new_path(); [c.line_to(*p) for p in OHIO]; c.close_path(); rgb(c,cc); c.set_line_width(g*2+.02); c.set_line_join(1); c.stroke_preserve(); c.fill()
@@ -171,10 +171,10 @@ def dog(c,x,y,s,t,mo):
         def el(a,b,rx,ry,q,r=0.):
             for g,cc in((.05,INK),(0,q)): c.save(); c.translate(a,b); c.rotate(r); c.scale(rx+g,ry+g); disc(c,0,0,1,cc); c.restore()
         el(0,1.1,.75,.62,"#f0a04b"); el(0,1.2,.40,.44,"#fff0d8"); el(0,0,.72,.66,"#f0a04b"); el(-.66,.02,.20,.46,"#a8562a",.25+.05*math.sin(t*6)); el(.66,.02,.20,.46,"#a8562a",-.25-.05*math.sin(t*6)); el(0,.32,.36,.27+.05*mo,"#fff0d8")
-        if mo>.05: el(0,.50+.05*mo,.15,.04+.14*mo,"#7a1430"); el(0,.55+.10*mo,.10,.05*mo+.01,"#ff6f8f")
-        el(0,.20,.12,.08,"#163235"); 
+        if mo>.05: el(0,.50+.05*mo,.15,.04+.14*mo,"#93210d"); el(0,.55+.10*mo,.10,.05*mo+.01,"#ff6f8f")
+        el(0,.20,.12,.08,"#2b1710"); 
         for k in(-1,1): el(k*.27,-.12,.15,.17,"#ffffff"); disc(c,k*.27+.02,-.09,.09,INK); disc(c,k*.27+.05,-.13,.03,WHITE); 
-        rgb(c,INK); c.set_line_width(.05); [(c.move_to(k*.40,-.38-.05*mo),c.line_to(k*.16,-.42-.08*mo),c.stroke()) for k in(-1,1)]; el(0,.80,.52,.07,"#ff2f86"); el(0,.92,.10,.10,"#ffcf1a")
+        rgb(c,INK); c.set_line_width(.05); [(c.move_to(k*.40,-.38-.05*mo),c.line_to(k*.16,-.42-.08*mo),c.stroke()) for k in(-1,1)]; el(0,.80,.52,.07,"#f7715a"); el(0,.92,.10,.10,"#ffcf1a")
 # ---------------------------------------------------------------- the shots: f(c,T,u,d)
 P=lambda T,i,dl=.22,off=0.:back((T-w(i)-off+.05)/dl)
 D={}
@@ -193,7 +193,7 @@ def rules(c,T,u,d):
             blk(c,s,x,842,92,WHITE,COBALT,p=p)
 @shot
 def forget(c,T,u,d):
-    burst(c,"#0fa99b","#12c2a9",T,960,900); bust(c,"gran_suspect" if T<w(90) else "gran_tender",960,1090,720)
+    burst(c,"#32a02e","#39b935",T,960,900); bust(c,"gran_suspect" if T<w(90) else "gran_tender",960,1090,720)
     f=clamp((T-w(87))/.3); r=P(T,91); cl=lambda c:bust(c,"hero_flat",2,34,96)
     if f<1: cloud(c,960-260*f,240-60*f,2.2*(1-.5*f),T,WHITE,None,cl,p=(1-f)*back(u/.2))
     if f>=.5 and r<=0: blk(c,"?",960,300,300,GOLD,PINK,p=back((T-w(87)-.15)/.2),r=.1*math.sin(T*4))
@@ -206,7 +206,7 @@ def feed(items,T,t0,gap=.42,y0=210,bgs=CC,x=460,wd=1000,h=150,dy=178):
 def receipt(c,T,u,d):
     stripes(c,"#ffcf1a","#ffdc4d",T); 
     def sc(c):
-        burst(c,GRAPE,"#088ecc",T,270,300,18); blk(c,"PAID BY",270,170,96,WHITE,PINK)
+        burst(c,GRAPE,"#eb6b02",T,270,300,18); blk(c,"PAID BY",270,170,96,WHITE,PINK)
         for i,(n,a,s) in enumerate((("maya_bored","The Barista","felt bad for you"),("beard_suspect","Guy In Line","wanted a muffin"),("lap_smug","Laptop Lady","heard everything"),("kid_happy","Small Child","no filter"))): note(c,24,220+i*200,492,n,a,s,back((u-.12-.28*i)/.2),(CREAM,WHITE)[i%2],CC[i])
     phone(c,1330,560+30*(1-smooth(u/.3)),1000,sc,.07); bust(c,"hero_shock" if u<.8 else "hero_grin",560,1090,860); 
 def rollin(c,T,u,items,top=150,h=150,dy=186,x=430,wd=1060,gap=.3):
@@ -218,8 +218,8 @@ def wholist(c,T,u,d):
     blk(c,"WHO",960,600,430*(1+.03*math.sin(T*9)),GOLD,PINK,p=P(T,214))
 @shot
 def dentist(c,T,u,d):
-    burst(c,AQUA,"#3fd8e4",T); bust(c,"beard_suspect",560,1090,820); 
-    with at(c,1300,430,back(u/.2),.04): box(c,-400,-150,800,300,50,WHITE); lab(c,"Your Dentist",0,-20,110,fit=700); lab(c,"“They do not floss.”",0,80,62,"#0782bb",fit=700)
+    burst(c,AQUA,"#f16c55",T); bust(c,"beard_suspect",560,1090,820); 
+    with at(c,1300,430,back(u/.2),.04): box(c,-400,-150,800,300,50,WHITE); lab(c,"Your Dentist",0,-20,110,fit=700); lab(c,"“They do not floss.”",0,80,62,"#154ac4",fit=700)
     for k in range(2): blk(c,"+$1",1090+k*420,800,170,GREEN,(.02,.42,.25),p=back((T-w(218 if k==0 else 219))/.2),r=.06)
 @shot
 def alvarez(c,T,u,d):
@@ -229,20 +229,20 @@ def alvarez(c,T,u,d):
     if p>0:
         with at(c,1290,500,p*z,.035):
             def face(c):
-                box(c,-520,-370,1040,740,16,"#fff8ea"); rgb(c,"#6cc6d9"); c.rectangle(-470,-320,940,540); c.fill(); N=["kid_happy","kid2_happy","kid3_shock","pony_happy","kid2_sad","hero_grin","teen_bored","kid_angry"]
+                box(c,-520,-370,1040,740,16,"#fff8ea"); rgb(c,"#688fe8"); c.rectangle(-470,-320,940,540); c.fill(); N=["kid_happy","kid2_happy","kid3_shock","pony_happy","kid2_sad","hero_grin","teen_bored","kid_angry"]
                 for i,n in enumerate(N): bust(c,n,-350+(i%4)*233,-20+(i//4)*240,235 if n!="hero_grin" else 225)
-                lab(c,"3rd Grade, Room 12",0,310,74,"#c22c5a","Gochi Hand",b=False); rgb(c,RED); c.set_line_width(13); c.new_path(); q=clamp((T-w(232)+.3)/.4); c.save(); c.translate(-117,120); c.scale(1,1.02); c.arc(0,0,128,-1.2,-1.2+6.4*q); c.restore(); (q>0) and c.stroke()
+                lab(c,"3rd Grade, Room 12",0,310,74,"#ea3f21","Gochi Hand",b=False); rgb(c,RED); c.set_line_width(13); c.new_path(); q=clamp((T-w(232)+.3)/.4); c.save(); c.translate(-117,120); c.scale(1,1.02); c.arc(0,0,128,-1.2,-1.2+6.4*q); c.restore(); (q>0) and c.stroke()
             if CAP is not None: slab(c,-520,-370,1040,740,lambda c:(c.translate(520,370),face(c)),q=hx('#8a5a34'),rad=14)
             else: face(c)
 @shot
 def jordan(c,T,u,d):
-    burst(c,"#ff2f6e","#ff4f86",T); k=int(lerp(1,41,smooth((T-w(249)+.1)/.75))); rd=random.Random(9)
+    burst(c,"#f7715a","#f7715a",T); k=int(lerp(1,41,smooth((T-w(249)+.1)/.75))); rd=random.Random(9)
     for i in range(k):
         x,y=rd.uniform(60,1860),rd.uniform(60,840)
         if abs(x-960)>330: cloud(c,x,y,rd.uniform(.55,.85),T,CC[i%5],sd=i)
     bust(c,"lap_smug",960,1090,760); blk(c,f"×{k}",960,300 if k<41 else 290,240,GOLD,COBALT,r=-.04); p=P(T,253); p>0 and stamp(c,"TUESDAY",1420,560,150,p,GRAPE)
 @shot
-def zero(c,T,u,d): plate(c,"#063238",.7,.25) if PLATE else (rgb(c,"#063238"),c.paint()); blk(c,"0",960,760,640*(1-.05*u),(.62,.58,.78),(.25,.2,.42)); 
+def zero(c,T,u,d): plate(c,"#2b1710",.7,.25) if PLATE else (rgb(c,"#2b1710"),c.paint()); blk(c,"0",960,760,640*(1-.05*u),(.62,.58,.78),(.25,.2,.42)); 
 @shot
 def gap1(c,T,u,d):
     bust(c,"read_happy",330,1090,700); bust(c,"lap_bored",1590,1090,700,flip=True); p=P(T,281)
@@ -266,19 +266,19 @@ def clockdig(c,s,x,y,h):
 def lock(c,T,u,rows,tm="3:07",big=1000,x=960,r=0.,sh=0.):
     night(c,T)
     def sc(c):
-        g=cairo.LinearGradient(0,0,0,1080); g.add_color_stop_rgb(0,*hx("#ff5fa2")); g.add_color_stop_rgb(.55,*hx("#ffb02e")); g.add_color_stop_rgb(1,*hx("#ff5a2a")); c.set_source(g); c.paint(); [disc(c,270,1180,680-90*k,CC[k%5],.55) for k in range(5)]
+        g=cairo.LinearGradient(0,0,0,1080); g.add_color_stop_rgb(0,*hx("#f7715a")); g.add_color_stop_rgb(.55,*hx("#ffb02e")); g.add_color_stop_rgb(1,*hx("#ff5a2a")); c.set_source(g); c.paint(); [disc(c,270,1180,680-90*k,CC[k%5],.55) for k in range(5)]
         clockdig(c,tm,270,95,165); lab(c,"MORNING-ish",270,310,44,WHITE)
         for (n,a,s,v,p) in rows: note(c,22,400,496,n,a,s,p,h=186)
     phone(c,x+sh*8*math.sin(T*90),540+40*(1-smooth(u/.25)),big,sc,r+.004*math.sin(T*60)*sh)
 @shot
 def lock1(c,T,u,d): lock(c,T,u,[(None,"..." if T<w(335) else "Muted" if T<w(336) else "Muted Contact","no name","+$1",P(T,325))],big=1000+260*smooth(u/d),sh=clamp(1-u/.5)); p=P(T,331,off=.1); (p>0 and T<w(335)) and blk(c,"NO NAME?",420,560,130,WHITE,PINK,p=p,r=-.06); p=P(T,335); blk(c,"MUTED",400,520,170,GOLD,PINK,p=p,r=-.06); blk(c,"CONTACT",1530,640,150,GOLD,PINK,p=P(T,336),r=.05)
 @shot
-def night2(c,T,u,d): night(c,T,"#054d56","#0782bb"); p=P(T,370); led(c,"3:07" if p>0 else "3:06",960,360,360); row(c,470,640,980,None,"Muted Contact","again","+$1",CREAM,P(T,373),190,PINK)
+def night2(c,T,u,d): night(c,T,"#216c1e","#154ac4"); p=P(T,370); led(c,"3:07" if p>0 else "3:06",960,360,360); row(c,470,640,980,None,"Muted Contact","again","+$1",CREAM,P(T,373),190,PINK)
 @shot
 def cabo(c,T,u,d):
-    burst(c,"#0fa99b","#16bfa8",T); y=0
+    burst(c,"#c0280e","#de3011",T); y=0
     def sc(c):
-        rgb(c,"#ffe9c9"); c.paint(); M=[("WHO HAS MY SANDAL","#ff9ed2"),("lol","#a8f02e"),("which sandal","#8cf5ff"),("THE LEFT ONE","#ff9ed2"),("Brad liked a photo","#ffffff"),("CABO 2027???","#ffcf1a"),("i have a baby now","#8cf5ff"),("bring the baby","#ffcf1a"),("found the sandal","#a8f02e"),("nvm it's a fish","#a8f02e")]
+        rgb(c,"#ffe9c9"); c.paint(); M=[("WHO HAS MY SANDAL","#ffd152"),("lol","#a8f02e"),("which sandal","#f7715a"),("THE LEFT ONE","#ffd152"),("Brad liked a photo","#ffffff"),("CABO 2027???","#ffcf1a"),("i have a baby now","#f7715a"),("bring the baby","#ffcf1a"),("found the sandal","#a8f02e"),("nvm it's a fish","#a8f02e")]
         o=max(0,(u-1.0)*230)
         for i,(s,q) in enumerate(M): bub(c,s,30 if i%3 else 60,210+i*126-o,420 if len(s)>9 else 250,back((u-.18*i)/.18),38,q)
         rgb(c,PINK); c.rectangle(0,0,540,180); c.fill(); lab(c,"Cabo 2019",270,115,74,WHITE,"Shrikhand",b=False); lab(c,"14 people, somehow",270,160,30,CREAM)
@@ -291,10 +291,10 @@ def salary(c,T,u,d):
     if T<w(399)-.3: cloud(c,960,470,3.4,T,WHITE,None,lambda c:extrude(c,"...",2,2,90,PINK,COBALT,4,12,anchor="c"),p=back(u/.2)); bust(c,"hero_smug",960,1090,440)
 @shot
 def paycheck(c,T,u,d):
-    burst(c,"#12a35b","#19b768",T); y=880; a=back((u-.9)/.35) if u>.9 else 0; b=smooth((u-.15)/.6); 
+    burst(c,"#1646b4","#1b51ce",T); y=880; a=back((u-.9)/.35) if u>.9 else 0; b=smooth((u-.15)/.6); 
     box(c,420,y-560*b,330,560*b+4,24,GOLD); box(c,1000,y-190*clamp(a),330,190*clamp(a)+4,24,PINK) if a>0 else 0
     blk(c,"AFTER YOU QUIT",585,y-560*b-40,86,WHITE,COBALT,p=b); a>0 and blk(c,"BEFORE",1165,y-190*a-40,86,WHITE,COBALT,p=a); bust(c,"boss_worry",1640,1090,640); blk(c,"GREG PAYS YOU",960,150,110,GOLD,PINK,p=back(u/.2))
-def wifipanel(c,T,u,rowsn,typed,sub,col="#1fc2b0"):
+def wifipanel(c,T,u,rowsn,typed,sub,col="#1e57de"):
     if CAP is not None: slab(c,470,120,980,700,lambda c:(rgb(c,CREAM),c.paint(),c.translate(-470,-120),wifipanel(c,T,u,rowsn,typed,sub,col)),rad=60); return
     box(c,470,120,980,700,70,CREAM); rgb(c,PINK); rr(c,470,120,980,170,70); c.fill(); c.rectangle(470,220,980,70); c.fill(); lab(c,"Wi-Fi",560,240,110,WHITE,"Shrikhand",anchor="l",b=False)
     for k in range(3): rgb(c,WHITE); c.set_line_width(17); c.set_line_cap(1); c.new_path(); c.arc(1320,262,34+34*k,-2.3,-.84); c.stroke()
@@ -303,10 +303,10 @@ def wifipanel(c,T,u,rowsn,typed,sub,col="#1fc2b0"):
         if p>0: box(c,530,330+i*160,860,120,34,q,6,8,clamp(p)); lab(c,s,580,410+i*160,64 if i or 1 else 50,anchor="l",fit=760,a=clamp(p))
 @shot
 def wifi(c,T,u,d):
-    stripes(c,"#0782bb","#088cc9",T); s="I Saw What You Did"; n=int(len(s)*clamp((T-w(439)+.05)/(w(443)-w(439)+.2))); cur="|" if int(T*5)%2 else ""; wifipanel(c,T,u,[((s[:n] if T>w(439)-.05 else "HomeNetwork_5G")+cur,1,GOLD),("Linda's iPhone",1,WHITE),("FBI Van (real)",1,WHITE)],"",""); bust(c,"hero_evil",225,1090,500); T>w(443) and bust(c,"gran_suspect",1700,1090,620,flip=True)
+    stripes(c,"#154ac4","#174fd3",T); s="I Saw What You Did"; n=int(len(s)*clamp((T-w(439)+.05)/(w(443)-w(439)+.2))); cur="|" if int(T*5)%2 else ""; wifipanel(c,T,u,[((s[:n] if T>w(439)-.05 else "HomeNetwork_5G")+cur,1,GOLD),("Linda's iPhone",1,WHITE),("FBI Van (real)",1,WHITE)],"",""); bust(c,"hero_evil",225,1090,500); T>w(443) and bust(c,"gran_suspect",1700,1090,620,flip=True)
 @shot
 def viral(c,T,u,d):
-    burst(c,"#063238","#0b4e56",T); v=int(10**lerp(3.1,6.9542,smooth(u/(w(576)+.4-w(573)+.3)))); v=9000000 if v>8990000 else v
+    burst(c,"#2b1710","#10307a",T); v=int(10**lerp(3.1,6.9542,smooth(u/(w(576)+.4-w(573)+.3)))); v=9000000 if v>8990000 else v
     with at(c,960,440,1+.04*u/d,-.015):
         box(c,-640,-360,1280,720,50,INK); c.save(); rr(c,-640,-360,1280,720,50); c.clip(); s=im(S+"viral.png"); k=1280/s.get_width(); c.save(); c.scale(k,k); c.set_source_surface(s,-s.get_width()/2,-s.get_height()/2); c.paint(); c.restore(); rgb(c,INK,.6); c.rectangle(-640,250,1280,110); c.fill(); rgb(c,PINK); c.rectangle(-640,250,1280*clamp(u/d),12); c.fill(); lab(c,"MAN LOSES TO BIRD",-600,325,62,WHITE,anchor="l"); lab(c,"0:11",600,325,56,GOLD,anchor="r"); c.restore()
     blk(c,f"{v:,}",960,930 if 0 else 210,190,GOLD,PINK,p=1,r=-.02); blk(c,"VIEWS",1580,300,90,WHITE,COBALT)
@@ -314,12 +314,12 @@ def viral(c,T,u,d):
 def people(c,x,y,r,k): q=CC[k%5]; disc(c,x,y+r*1.25,r*.95,q); disc(c,x,y,r*.72,("#f6c19c","#a8653a","#e0a070","#7a4a30")[k%4])
 @shot
 def six1(c,T,u,d):
-    burst(c,"#0780b8","#088cc9",T); n=int(600*smooth((T-w(594)+.2)/(w(600)-w(594)+.3)))
+    burst(c,"#d46002","#e86a02",T); n=int(600*smooth((T-w(594)+.2)/(w(600)-w(594)+.3)))
     for k in range(n): people(c,150+(k%40)*41.5,235+(k//40)*44,14,(k*7)%19)
     blk(c,"PEOPLE YOU KNOW",700,150,100,WHITE,PINK,p=back(u/.2)); blk(c,"~600",1500,160,150,GOLD,PINK,p=P(T,600)); lab(c,"McCormick, Salganik & Zheng, 2010",960,912,32,CREAM)
 @shot
 def six2(c,T,u,d):
-    burst(c,"#ff2f6e","#ff4b80",T); q=u/d; z=lerp(1.,.36,smooth(q)); 
+    burst(c,"#f7715a","#f7715a",T); q=u/d; z=lerp(1.,.36,smooth(q)); 
     with at(c,960,470,z):
         g=int(1+12*q)
         for a in range(-3,4):
@@ -329,7 +329,7 @@ def six2(c,T,u,d):
     blk(c,"+600",960,460,260,GREEN,(.02,.42,.25),p=P(T,605)); blk(c,"EVERY 2 SECONDS",960,680,140,WHITE,COBALT,p=P(T,611),r=-.02)
 @shot
 def lasagna(c,T,u,d):
-    burst(c,"#2ec4f0","#4bd2f8",T); p=back(u/.2); mo=0
+    burst(c,"#5582eb","#638cee",T); p=back(u/.2); mo=0
     ss=[("“LA...",659),("ZAN...",660),("YUH?”",661)]; mo=.9*abs(math.sin(T*11)) if T>w(658) else .15*abs(math.sin(T*5))
     with at(c,960,470,p): box(c,-560,-380,1120,760,60,LIME); c.save(); rr(c,-560,-380,1120,760,60); c.clip(); burst(c,"#a8f02e","#bdf753",T,0,0); dog(c,0,-20,330,T,mo); c.restore()
     for i,(s,k) in enumerate(ss): blk(c,s,(430,960,1500)[i],(330,200,330)[i],150,WHITE,PINK,p=P(T,k,off=.1),r=(-.08,0,.08)[i])
@@ -347,19 +347,19 @@ def falling(c,T,u,d):
     for s,k,x,y,z,q in(("$9,000,000",668,640,150,130,GREEN),("$40,000",670,1230,560,130,GOLD),("$600",672,1560,790,130,RED)): blk(c,s,x,y,z,q,(.3,0,.2),p=P(T,k,off=.1))
 @shot
 def threemil(c,T,u,d):
-    burst(c,"#b3123f","#d11a4e",T,sp=.5); half(c,GOLD,T); v=int(3e6*smooth((T-w(728)+.0)/(w(731)-w(728)+.2))); blk(c,f"${v:,}",960,560,270,GOLD,GRAPE,r=-.02); blk(c,"IN ONE HOUR",960,800,150,WHITE,COBALT,p=P(T,732),r=.02); [bust(c,n,x,1090,330) for n,x in(("pony_angry",260),("gran_suspect",560),("teen_angry",1370),("beard_angry",1670))]
+    burst(c,"#184cc5","#245de3",T,sp=.5); half(c,GOLD,T); v=int(3e6*smooth((T-w(728)+.0)/(w(731)-w(728)+.2))); blk(c,f"${v:,}",960,560,270,GOLD,GRAPE,r=-.02); blk(c,"IN ONE HOUR",960,800,150,WHITE,COBALT,p=P(T,732),r=.02); [bust(c,n,x,1090,330) for n,x in(("pony_angry",260),("gran_suspect",560),("teen_angry",1370),("beard_angry",1670))]
 @shot
 def who(c,T,u,d):
-    burst(c,"#084c55","#0f626d",T); blk(c,"WHO",700,170,130,GOLD,PINK,p=P(T,748) if T<w(747)+.0 and 0 else back(u/.2)); q=P(T,746) if T>w(746) else 0
+    burst(c,"#0f2f7b","#10307b",T); blk(c,"WHO",700,170,130,GOLD,PINK,p=P(T,748) if T<w(747)+.0 and 0 else back(u/.2)); q=P(T,746) if T>w(746) else 0
     N=[("pony_angry","Singer superfan"),("teen_angry","Another superfan"),("gran_suspect","Upstairs neighbor"),("beard_angry","A guy in Denver")]
     for i,(n,a) in enumerate(N): row(c,240,230+i*165,900,n,a,None,"+$1",(CREAM,WHITE)[i%2],back((u-.2-.15*i)/.2),136,CC[i])
     if CAP is not None and u<8: bust(c,'hero_worry',1500,1090,640)
 @shot
 def why(c,T,u,d):
-    who(c,T,9,d); p=P(T,754); blk(c,"WHY",1480,170,130,GOLD,PINK,p=back(u/.2)); [slab(c,1220,230+i*165,460,136,lambda c:(rgb(c,"#17403f"),c.paint(),lab(c,"? ? ?",230,96,84,WHITE,F.HEAD,b=False)),key="qqq",rad=34) for i in range(4)] if CAP is not None else None; stamp(c,"WHY?",960,520,300,p,GRAPE)
+    who(c,T,9,d); p=P(T,754); blk(c,"WHY",1480,170,130,GOLD,PINK,p=back(u/.2)); [slab(c,1220,230+i*165,460,136,lambda c:(rgb(c,"#143176"),c.paint(),lab(c,"? ? ?",230,96,84,WHITE,F.HEAD,b=False)),key="qqq",rad=34) for i in range(4)] if CAP is not None else None; stamp(c,"WHY?",960,520,300,p,GRAPE)
 @shot
 def lovehate(c,T,u,d):
-    x=960; h=T>w(764)-.1; split(c,"#ff7ab8","#7a1020"); half(c,CREAM,T,4,True,False); bust(c,"pony_happy",480,1090,700); bust(c,"beard_angry",1440,1090,740); blk(c,"LOVE",480,170,150,WHITE,PINK,p=back(u/.2)); blk(c,"HATE",1440,170,150,WHITE,INK,p=P(T,759))
+    x=960; h=T>w(764)-.1; split(c,"#f7715a","#7a1020"); half(c,CREAM,T,4,True,False); bust(c,"pony_happy",480,1090,700); bust(c,"beard_angry",1440,1090,740); blk(c,"LOVE",480,170,150,WHITE,PINK,p=back(u/.2)); blk(c,"HATE",1440,170,150,WHITE,INK,p=P(T,759))
     blk(c,"+$1",480,330,130,GREEN,(.02,.42,.25),p=P(T,757)); blk(c,"+$1",1440,330,130,GREEN,(.02,.42,.25),p=P(T,761)); n=int((T-w(766)+.2)*16) if T>w(766)-.2 else 0; rd=random.Random(3); [cloud(c,(rd.uniform(1010,1150) if k%2 else rd.uniform(1730,1850)),rd.uniform(420,860),.8,T,CC[k%5],sd=k) for k in range(min(n,14))]
 def post(c,T,u,s,draw,bg):
     burst(c,*bg,T); 
@@ -368,11 +368,11 @@ def post(c,T,u,s,draw,bg):
 def pizza_(c,T,u,d): post(c,T,u,"Pizza is just hot bread.",lambda c:pizza(c,350,30,240),(TANG,"#ff9142")); blk(c,"OVERRATED",560,700,110,PINK,COBALT,p=back((u-.3)/.2))
 D["pizza"]=pizza_
 @shot
-def ohio_(c,T,u,d): post(c,T,u,"Ohio is a rumor.",lambda c:ohio(c,350,40,215),(GRAPE,"#088ecc")); blk(c,"NOT REAL",560,700,110,GOLD,PINK,p=back((u-.3)/.2))
+def ohio_(c,T,u,d): post(c,T,u,"Ohio is a rumor.",lambda c:ohio(c,350,40,215),(GRAPE,"#1751d6")); blk(c,"NOT REAL",560,700,110,GOLD,PINK,p=back((u-.3)/.2))
 D["ohio"]=ohio_
 @shot
 def millions(c,T,u,d):
-    k=0 if T<w(821)-.06 else 1 if T<w(823)-.06 else 2; t0=(w(819),w(821),w(823))[k]; burst(c,*((PINK,"#ff5a2a"),(GRAPE,"#088ecc"),("#12a35b","#1cc46f"))[k],T,sp=1.); p=back((T-t0+.08)/.18); rd=random.Random(k); [coin(c,rd.random()*W,(rd.random()*H*1.3+T*900*rd.uniform(.6,1.2))%1300-100,rd.uniform(26,60),math.cos(T*9+j)) for j in range((14,34,64)[k])]
+    k=0 if T<w(821)-.06 else 1 if T<w(823)-.06 else 2; t0=(w(819),w(821),w(823))[k]; burst(c,*((PINK,"#ff5a2a"),(GRAPE,"#1751d6"),("#319d2e","#1cc46f"))[k],T,sp=1.); p=back((T-t0+.08)/.18); rd=random.Random(k); [coin(c,rd.random()*W,(rd.random()*H*1.3+T*900*rd.uniform(.6,1.2))%1300-100,rd.uniform(26,60),math.cos(T*9+j)) for j in range((14,34,64)[k])]
     blk(c,("$20,000,000","$80,000,000","$200,000,000")[k],960,620,(230,260,300)[k],GOLD if k else WHITE,COBALT,p=p,r=(-.03,.03,-.02)[k],fit=1780)
 @shot
 def missing(c,T,u,d):
@@ -384,13 +384,13 @@ def missing(c,T,u,d):
     bust(c,"hero_worry" if T<w(843) else "hero_sad",960,1090,520)
 @shot
 def mayagone(c,T,u,d):
-    burst(c,"#19b5c4","#2cc8d6",T,sp=.03); g=clamp((T-w(863)+.1)/.8); blk(c,"6:58 AM",960,220,150,WHITE,COBALT,p=back(u/.2))
+    burst(c,"#d4232f","#de434e",T,sp=.03); g=clamp((T-w(863)+.1)/.8); blk(c,"6:58 AM",960,220,150,WHITE,COBALT,p=back(u/.2))
     if g<1:
         with at(c,960,480+900*g*g,1.,.75*g): row(c,-600,-120,1200,"maya_tender","Maya","first one, every morning","+$1",CREAM,1.,240,PINK)
     if g>.4: rgb(c,WHITE,g*.8); c.set_dash([30,24]); c.set_line_width(7); rr(c,360,360,1200,240,44); c.stroke(); c.set_dash([])
 @shot
 def earth(c,T,u,d):
-    night(c,T,"#032a2f","#05557a",False); z=1-.12*u/d
+    night(c,T,"#2b1710","#0e3080",False); z=1-.12*u/d
     with at(c,960,980,z):
         disc(c,0,0,480,INK); disc(c,0,0,466,SKY); c.save(); c.new_path(); c.arc(0,0,466,0,2*PI); c.clip(); rd=random.Random(6); off=T*40
         for k in range(9): x=(k*230-off)%2070-1035; [disc(c,x+rd.uniform(-90,90),rd.uniform(-420,-60),rd.uniform(50,120),LIME) for _ in range(4)]
@@ -402,21 +402,21 @@ def earth(c,T,u,d):
 def lock2(c,T,u,d): lock(c,T,u,[(None,"Muted Contact","every night","+$1",P(T,887))],big=1020+160*smooth(u/d),sh=clamp(1-u/.5))
 @shot
 def stopped(c,T,u,d):
-    burst(c,"#2ec4f0","#47d0f7",T,sp=.03); 
+    burst(c,"#5582eb","#638cee",T,sp=.03); 
     with at(c,960,440,back(u/.2),-.01):
         def face(c):
             box(c,-660,-300,1320,600,60,WHITE); ava(c,"gran_tender",-540,-190,72,SUN); lab(c,"Dolores, 71",-440,-165,74,anchor="l"); s="What if we all just stopped?"; n=int(len(s)*clamp((T-w(912)+.05)/(w(917)-w(912)+.3))); lab(c,s[:n],-590,30,104,anchor="l",fit=1180 if n==len(s) else 1180)
-            v=int(4e6*smooth((T-w(917))/.9)); rgb(c,PINK); [disc(c,-560+k*34,172,24,PINK) for k in(0,1)]; c.move_to(-585,184); c.line_to(-543,234); c.line_to(-501,184); c.close_path(); c.fill(); lab(c,f"{v:,}",-470,215,84,"#c2185b",anchor="l")
+            v=int(4e6*smooth((T-w(917))/.9)); rgb(c,PINK); [disc(c,-560+k*34,172,24,PINK) for k in(0,1)]; c.move_to(-585,184); c.line_to(-543,234); c.line_to(-501,184); c.close_path(); c.fill(); lab(c,f"{v:,}",-470,215,84,"#edb007",anchor="l")
         if CAP is not None: slab(c,-660,-300,1320,600,lambda c:(rgb(c,WHITE),c.paint(),c.translate(660,300),face(c)),rad=56)
         else: face(c)
 @shot
 def blocked(c,T,u,d):
-    burst(c,"#125b65","#044e70",T,sp=.03); N=["pony_angry","teen_bored","gran_suspect","beard_worry","kid_angry","lap_tired","read_tired","boss_suspect","kid2_sad","kid3_angry"]; ks=[(921,"BLOCKED",RED),(924,"MUTED",TANG),(927,"FORGOT",TEAL)]
+    burst(c,"#75151b","#0d2f7c",T,sp=.03); N=["pony_angry","teen_bored","gran_suspect","beard_worry","kid_angry","lap_tired","read_tired","boss_suspect","kid2_sad","kid3_angry"]; ks=[(921,"BLOCKED",RED),(924,"MUTED",TANG),(927,"FORGOT",TEAL)]
     for i in range(10):
         x,y=300+(i%5)*330,310+(i//5)*370; m=i%3; g=T>w(ks[m][0])+.05*i; (slab(c,x-125,y-140,250,280,lambda c,i=i,g=g:(rgb(c,CC[i%5] if not g else '#a9a39b'),c.paint(),bust(c,N[i],125,282,250,grey=g)),r=.05*math.sin(T*1.7+i),key=('por',i,g),rad=125) if CAP is not None else ava(c,N[i],x,y,128,CC[i%5],g)); g and stamp(c,ks[m][1],x,y+90,52,clamp((T-w(ks[m][0])-.05*i)/.12),ks[m][2],-.12+.05*(i%4))
 @shot
 def calendar(c,T,u,d):
-    burst(c,"#0fa99b","#14b8a6",T,sp=.03)
+    burst(c,"#c0280e","#d52d10",T,sp=.03)
     for i,(m,v,k,q) in enumerate((("MON","$80,000",932,GOLD),("TUE","$900",935,TANG),("WED","$11",938,RED))):
         p=P(T,k)
         if p>0:
@@ -424,13 +424,13 @@ def calendar(c,T,u,d):
             def face(c,m=m,v=v,i=i,on=on): rgb(c,CREAM); c.paint(); rgb(c,"#a8433a"); c.rectangle(0,0,480,165); c.fill(); lab(c,m,240,128,120,WHITE,F.HEAD,b=False); on and lab(c,v,240,410,(120,130,150)[i],"#2b2320",F.HEAD,b=False,fit=430); [disc(c,120+80*z,14,13,INK) for z in range(4)]
             with at(c,400+i*560,470,p,(-.03,.02,-.02)[i]): slab(c,-240,-280,480,560,face,r=.02*math.sin(T*2+i),key=("cal",m,on),rad=30) if CAP is not None else (c.translate(-240,-280),face(c))
 @shot
-def wifi2(c,T,u,d): stripes(c,"#4e8e9e","#5b9dad",T,sp=8); wifipanel(c,T,u,[("I Can See You",1,GOLD),("Nobody in range",clamp((T-w(963))/.3),"#cfd3e6")],"",""); bust(c,"hero_sad",225,1090,500)
+def wifi2(c,T,u,d): stripes(c,"#2f62d9","#63c860",T,sp=8); wifipanel(c,T,u,[("I Can See You",1,GOLD),("Nobody in range",clamp((T-w(963))/.3),"#cfd3e6")],"",""); bust(c,"hero_sad",225,1090,500)
 @shot
-def c305(c,T,u,d): night(c,T,"#053d44","#0f6a78",False); led(c,"3:05",960,470,480,"#a8f02e",PINK)
+def c305(c,T,u,d): night(c,T,"#771219","#82151d",False); led(c,"3:05",960,470,480,"#a8f02e",PINK)
 @shot
-def c306(c,T,u,d): night(c,T,"#053d44","#0f6a78",False); led(c,"3:06",960,470,520,"#a8f02e",PINK)
+def c306(c,T,u,d): night(c,T,"#771219","#82151d",False); led(c,"3:06",960,470,520,"#a8f02e",PINK)
 @shot
-def c307(c,T,u,d): p=T>w(1041)-.1; night(c,T,"#053d44","#0f6a78" if not p else "#a02643",False); led(c,"3:07" if p else "3:06",960,470,560+(30*max(0,1-(T-w(1041))/.3) if p else 0),"#a8f02e",PINK)
+def c307(c,T,u,d): p=T>w(1041)-.1; night(c,T,"#771219","#82151d" if not p else "#a02643",False); led(c,"3:07" if p else "3:06",960,470,560+(30*max(0,1-(T-w(1041))/.3) if p else 0),"#a8f02e",PINK)
 NAMES=["The Gym","Jordan","Cabo 2019","Greg","Condo Board","Dentist Reminders","Fantasy League","Brad (Cabo)","Other Brad","Coupon Pizza","Landlord","Book Club","That One Uncle","Ski Trip 2021"]
 def mlist(c,T,scroll,marks,q1=CREAM):
     for i in range(46):
@@ -440,22 +440,22 @@ def mlist(c,T,scroll,marks,q1=CREAM):
             if m and T>m[0]: stamp(c,m[1],1320,y+70,70,clamp((T-m[0])/.12),m[2],-.08)
 @shot
 def muted(c,T,u,d):
-    burst(c,"#136570","#05577e",T,sp=.03); n1=w(1063); s=0 if T<w(1059) else 60*smooth((T-w(1059))/.6); s+=170*smooth((T-w(1064)+.4)/.4)+170*smooth((T-w(1067)+.4)/.4)
-    mlist(c,T,s,{0:(w(1063),"NO",RED),1:(w(1065) if SL.W[1065][0].lower().startswith("no") else w(1066),"NO",RED),2:(w(1069),"STILL GOING",TANG)}); rgb(c,"#136570"); c.rectangle(-900,-900,3800,1125); c.fill(); blk(c,"MUTED",860,180,140,WHITE,PINK,p=back(u/.2)); blk(c,"46",1260,180,140,GOLD,PINK,p=P(T,1056))
+    burst(c,"#1f55e6","#2f66f2",T,sp=.03); n1=w(1063); s=0 if T<w(1059) else 60*smooth((T-w(1059))/.6); s+=170*smooth((T-w(1064)+.4)/.4)+170*smooth((T-w(1067)+.4)/.4)
+    mlist(c,T,s,{0:(w(1063),"NO",RED),1:(w(1065) if SL.W[1065][0].lower().startswith("no") else w(1066),"NO",RED),2:(w(1069),"STILL GOING",TANG)}); rgb(c,"#1f55e6"); c.rectangle(-900,-900,3800,1125); c.fill(); blk(c,"MUTED",860,180,140,WHITE,PINK,p=back(u/.2)); blk(c,"46",1260,180,140,GOLD,PINK,p=P(T,1056))
 @shot
 def bottom(c,T,u,d):
-    burst(c,"#136570","#05577e",T,sp=.03); q=smooth((T-w(1075))/(w(1081)-w(1075))); s=lerp(400,45*170-140,q)
+    burst(c,"#1f55e6","#2f66f2",T,sp=.03); q=smooth((T-w(1075))/(w(1081)-w(1075))); s=lerp(400,45*170-140,q)
     if q<1: mlist(c,T,s,{})
     mlist(c,T,45*170-200,{}) if False else None
     p=P(T,1081,off=.05)
     if p>0:
-        rgb(c,"#136570",.80); c.paint(); row(c,360,400,1200,None,"...","the first one you ever muted",None,CREAM,p,250,PINK)
+        rgb(c,"#113381",.80); c.paint(); row(c,360,400,1200,None,"...","the first one you ever muted",None,CREAM,p,250,PINK)
 @shot
 def birds(c,T,u,d):
     burst(c,"#ff8a5c","#ff9a70",T,sp=.03); [birdpic(c,x,y,s,P(T,k),b,r) for x,y,s,k,b,r in((430,330,300,1094,0,-.08),(1000,300,330,1095,1,.05),(1530,370,290,1096,2,.10),(620,700,300,1097,1,.06))]; k=w(1100); 
     for i in range(3): bub(c,"are you eating?" if i<2 else "did you eat",1000+i*60,560+i*120,620,back((T-k-.35*i)/.2),62,(WHITE,LIME,SUN)[i])
 def thread(c,T,B,big=1.,cnt=None):
-    burst(c,"#0f8a78","#149985",T,sp=.03); ava(c,"mom_tender",300,250,150,TANG); blk(c,"Mom",300,520,130,WHITE,PINK); 
+    burst(c,"#ff6420","#ff7a2e",T,sp=.03); ava(c,"mom_tender",300,250,150,TANG); blk(c,"Mom",300,520,130,WHITE,PINK); 
     if cnt: blk(c,f"{cnt}",300,700,170,GOLD,PINK); lab(c,"messages",300,770,56,CREAM)
 @shot
 def messages(c,T,u,d):
@@ -466,15 +466,15 @@ def knees(c,T,u,d):
     thread(c,T,0,cnt=212); bub(c,"I saw the video with the goose.",620,300,1160,P(T,1129),84); bub(c,"Are your knees okay?",620,540,1000,P(T,1136),100,LIME)
 @shot
 def lastmsg(c,T,u,d):
-    night(c,T,"#0c5c67","#d1447a"); ava(c,"mom_tender",960,220,150,TANG); lab(c,"tonight, 3:07 AM",960,450,60,CREAM); bub(c,"No need to answer.",430,500,1060,P(T,1159),100); bub(c,"Just thinking about you.",430,700,1060,P(T,1163),100,SUN)
+    night(c,T,"#0f2f7a","#ed6249"); ava(c,"mom_tender",960,220,150,TANG); lab(c,"tonight, 3:07 AM",960,450,60,CREAM); bub(c,"No need to answer.",430,500,1060,P(T,1159),100); bub(c,"Just thinking about you.",430,700,1060,P(T,1163),100,SUN)
 @shot
 def everynight(c,T,u,d):
-    night(c,T,"#084d56","#c23a7a",False); n=int(29*smooth((T-w(1187)+.3)/(1.1))); 
-    for i in range(29): x,y=270+(i%10)*153,330+(i//10)*190; x+=(76 if i>=20 else 0); on=i<n; CAP.append(("m",)+dev(c,x,y)[:2]+(58,on,clamp((T-w(1187)+.3-1.1*i/29)/.35))) if CAP is not None else (disc(c,x,y,62,INK),disc(c,x,y,55,GOLD if on else "#055073"))
+    night(c,T,"#77131a","#3a6ce0",False); n=int(29*smooth((T-w(1187)+.3)/(1.1))); 
+    for i in range(29): x,y=270+(i%10)*153,330+(i//10)*190; x+=(76 if i>=20 else 0); on=i<n; CAP.append(("m",)+dev(c,x,y)[:2]+(58,on,clamp((T-w(1187)+.3-1.1*i/29)/.35))) if CAP is not None else (disc(c,x,y,62,INK),disc(c,x,y,55,GOLD if on else "#0e2f7c"))
     blk(c,"29 YEARS",960,190,170,WHITE,PINK,p=P(T,1188))
 @shot
 def sorryohio(c,T,u,d):
-    burst(c,"#35c6ff","#58d2ff",T,sp=.05); rgb(c,LIME); c.rectangle(0,860,W,220); c.fill(); [box(c,x,700,50,260,6,"#7a2f5a",6,0) for x in(480,1390)]
+    burst(c,"#618cef","#618cef",T,sp=.05); rgb(c,LIME); c.rectangle(0,860,W,220); c.fill(); [box(c,x,700,50,260,6,"#a92b14",6,0) for x in(480,1390)]
     with at(c,960,420,back(u/.2)): box(c,-640,-290,1280,600,30,PINK); lab(c,"SORRY, OHIO.",-590,30,150,WHITE,F.HEAD,anchor="l",fit=700,b=False); lab(c,"You seem nice.",-585,130,76,SUN,anchor="l"); ohio(c,390,0,205,1,LIME)
 @shot
 def hey(c,T,u,d):
@@ -483,7 +483,7 @@ def hey(c,T,u,d):
 def walk(c,T,u,d): pass
 @shot
 def gapreal(c,T,u,d):
-    burst(c,GRAPE,"#088ecc",T,sp=.04); G=[(1246,"friends","pony_happy","read_happy"),(1248,"couples","maya_tender","teen_happy"),(1251,"total strangers","gran_tender","beard_suspect")]
+    burst(c,GRAPE,"#1751d6",T,sp=.04); G=[(1246,"friends","pony_happy","read_happy"),(1248,"couples","maya_tender","teen_happy"),(1251,"total strangers","gran_tender","beard_suspect")]
     if T<w(1245)-.2: cloud(c,960,470,4.2,T,WHITE,None,p=back(u/.2),tail=False); blk(c,"THE THOUGHT GAP",960,470,140,GOLD,PINK,p=back(u/.2)); blk(c,"IS REAL",960,620,140,WHITE,COBALT,p=P(T,1242))
     else:
         for i,(k,s,a,b) in enumerate(G):
@@ -497,7 +497,7 @@ def goosefinal(c,T,u,d):
 def endcard(c,T,u,d):
     burst(c,PINK,"#ff5a2a",T); half(c,SUN,T); blk(c,"WHO DID YOU THINK OF?",960,190,130,WHITE,COBALT,p=back(u/.25),fit=1700); blk(c,"GO TELL THEM",960,320,96,GOLD,GRAPE,p=back((u-.3)/.25)); p=back((u-.6)/.3)
     for x,s in((420,"WATCH NEXT"),(1500,"WATCH NEXT")):
-        with at(c,x,680,p): box(c,-330,-186,660,372,40,"#0c5c67"); lab(c,s,0,-215,54,WHITE,F.HEAD,b=False)
+        with at(c,x,680,p): box(c,-330,-186,660,372,40,"#0f2f7a"); lab(c,s,0,-215,54,WHITE,F.HEAD,b=False)
     with at(c,960,680,p*(1+.03*math.sin(T*6))): disc(c,6,12,146,INK); disc(c,0,0,142,INK); disc(c,0,0,130,AQUA); lab(c,"SUBSCRIBE",0,-165,50,WHITE,F.HEAD,b=False)
     bust(c,"herob_grin",960,1090,250); bust(c,"goose_x",1180,1090,250)
 # ---------------------------------------------------------------- overlays on 3D shots: f(c,T,u,d,h) h=heads
@@ -516,7 +516,7 @@ O["earth"]=_earth
 def _end(c,T,u,d,h):
     blk(c,"WHO DID YOU THINK OF?",960,190,130,WHITE,COBALT,p=back(u/.25),fit=1700); blk(c,"GO TELL THEM",960,320,96,GOLD,GRAPE,p=back((u-.3)/.25)); p=back((u-.6)/.3)
     for x in(400,1520):
-        with at(c,x,690,p): box(c,-330,-186,660,372,40,"#17403f"); lab(c,"WATCH NEXT",0,-212,54,WHITE,F.HEAD,b=False)
+        with at(c,x,690,p): box(c,-330,-186,660,372,40,"#143176"); lab(c,"WATCH NEXT",0,-212,54,WHITE,F.HEAD,b=False)
 O["endcard"]=_end
 def _rules(c,T,u,d,h): p=P(T,67); "teen" in h and p>0 and cloud(c,h["teen"][0],max(190,h["teen"][1]-h["teen"][2]-150),1.5,T,WHITE,None,lambda c:bust(c,"hero_flat",2,34,96),p=p)
 O["rules"]=_rules
@@ -549,7 +549,7 @@ def _(c,T,u,d,h):
 def _(c,T,u,d,h):
     f=SL.X["fight1"]-.2
     if T<f+.6:
-        rgb(c,WHITE,.95); c.set_line_width(10); [(c.move_to(x+sx*130,y),c.line_to(x,y),c.line_to(x,y+sy*110),c.stroke()) for x,y,sx,sy in((70,60,1,1),(1850,60,-1,1),(70,1020,1,-1),(1850,1020,-1,-1))]; int(T*2)%2 and disc(c,130,120,24,RED); text(c,"REC",170,141,62,WHITE,anchor="l",ow=10); text(c,f"0:{min(11,1+int(u/(f-(T-u))*11)):02d}",1330,141,62,WHITE,anchor="l",ow=10)
+        rgb(c,WHITE,.95); c.set_line_width(10); [(c.move_to(x+sx*130,y),c.line_to(x,y),c.line_to(x,y+sy*110),c.stroke()) for x,y,sx,sy in((70,60,1,1),(1850,60,-1,1),(70,1020,1,-1),(1850,1020,-1,-1))]; int(T*2)%2 and disc(c,130,120,24,RED); text(c,"REC",170,141,62,WHITE,anchor="l",ow=10); text(c,f"0:{min(11,1+int(u/(f-(T-u))*11)):02d}",400,141,62,WHITE,anchor="l",ow=10)
 @ov("buzz")
 def _(c,T,u,d,h): [cloud(c,900+420*math.sin(k*2.4),900-1000*q,.95*math.sin(PI*q)**.5,T,CC[k%5],sd=k) for k in range(12) for q in[((T*.7+k/12)%1)] if T<SL.X["fall"]+.6]; T>SL.X["fall"] and blk(c,"THUD",1350,820,170,WHITE,PINK,p=back((T-SL.X["fall"])/.15),r=.08)
 def rain(c,T,n,a=1.): [coin(c,(k*331+40)%1920,((k*197+T*(520+60*(k%5)))%1300)-100,24+9*(k%4),math.cos(T*(5+k%3)+k)) for k in range(n)]
