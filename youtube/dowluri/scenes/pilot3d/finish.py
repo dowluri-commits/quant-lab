@@ -5,11 +5,12 @@ import cairo
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 C = "/tmp/claude-0/s/176501027019/scratchpad/cafe/"
-q = json.load(open(HERE + "/tm.json"))
+TD = os.environ.get("TMDIR", HERE)
+q = json.load(open(TD + "/tm.json"))
 T, L = q["T"], q["L"]
-WORDS = json.load(open(HERE + "/words.json"))
-POPS = json.load(open(HERE + "/pops.json"))
-PROJ = json.load(open(HERE + "/proj.json"))
+WORDS = json.load(open(TD + "/words.json"))
+POPS = json.load(open(TD + "/pops.json"))
+PROJ = json.load(open(TD + "/proj.json"))
 src, out = sys.argv[1:3]
 STEP = int(sys.argv[3]) if len(sys.argv) > 3 else 1
 T0, T1 = (float(sys.argv[4]), float(sys.argv[5])) if len(sys.argv) > 5 else (0, T["END"])
@@ -360,4 +361,5 @@ def main():
     print("frames", i, "->", out)
 
 
-main()
+if __name__ == "__main__":
+    main()

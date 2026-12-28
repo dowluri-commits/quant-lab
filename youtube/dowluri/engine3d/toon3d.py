@@ -331,6 +331,7 @@ class Static:
 
 
 # ------------------------------------------------------------------ 2D face
+LID = 1.  # -1: lids slope the same way as the brows
 FACE0 = dict(open=(1.0, 1.0), look=(0.0, 0.0), brow=(0.0, 0.0), tilt=(0.0, 0.0), mouth="flat", mo=0.0, mw=1.0, smile=0.0,
              low=0.0, blush=0.5, sweat=0.0, pupil=1.0, wide=0.0)
 
@@ -394,7 +395,7 @@ def draw_face(c, S, st, f):
             c.rectangle(cx - ew, ly - 30, 2 * ew, 52)
             c.fill()
             # lids
-            tl = f["tilt"][i] * 26
+            tl = f["tilt"][i] * 26 * LID
             c.set_source_rgb(*dark)
             c.move_to(cx - ew - 9, ey - eh - 20)
             c.line_to(cx + ew + 9, ey - eh - 20)

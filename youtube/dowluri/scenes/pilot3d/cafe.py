@@ -10,7 +10,8 @@ import toon3d as T
 import art
 from toon3d import key, lerp, smooth, wob, clamp, ellipsoid as E, tube as TU, rbox, lathe, mat, hexc
 
-TM = json.load(open(os.path.join(HERE, "tm.json")))
+TD = os.environ.get("TMDIR", HERE)          # timing folder: the pilot, or a longer episode
+TM = json.load(open(os.path.join(TD, "tm.json")))
 q, V, ENV = TM["T"], TM["L"], TM["env"]
 B, C, D, TAP, DECL, EE, F, STARE, COUGH, BUZZ, H, NOTIF, I, J, K, M, N, TITLE, END = [q[k] for k in
     "B C D TAP DECL E F STARE COUGH BUZZ H NOTIF I J K M N TITLE END".split()]
@@ -178,7 +179,6 @@ def build_set():
             for a in (-.16, .16):
                 for b in (-.15, .15):
                     S.put(TU([(tx + a, cy + b, 0), (tx + a, cy + b, .46)], .016, 6), dark)
-    S.box((.34, .24, .018), (-2.33, 1.42, .785), met, .006)
     S.put(lathe([(.04, 0), (.05, .09), (.045, .09)], 14, c=(-2.15, 3.55, .775)), cups[0], True)
     S.build()
     # outside
@@ -422,8 +422,10 @@ def build_props():
     b.matrix_local = Matrix.Translation((0, -.03, .16)) @ Matrix.Rotation(math.pi, 4, "X")
     PR["pstate"] = None
     book = prop("book", T.join([rbox((.13, .012, .18), (-.066, 0, 0), .004), rbox((.13, .012, .18), (.066, 0, 0), .004)]), m("book", "#ff2f86"), .004)
-    book.matrix_world = Matrix.Translation((-2.35, 3.70, .97)) @ Matrix.Rotation(-.35, 4, "X")
-    prop("lapt", rbox((.36, .012, .24), (0, 0, .12), .01), m("lapt", "#cfd2d6", spec=.4, rough=.4), .004).matrix_world = Matrix.Translation((-2.33, 1.52, .79)) @ Matrix.Rotation(-.25, 4, "X")
+    book.matrix_world = Matrix.Translation((-2.35, 3.655, .955)) @ Matrix.Rotation(.30, 4, "X")
+    prop("lapt", rbox((.36, .012, .24), (0, 0, .12), .01), m("lapt", "#cfd2d6", spec=.4, rough=.4), .004).matrix_world = Matrix.Translation((-2.35, 1.375, .795)) @ Matrix.Rotation(.30, 4, "X")
+    prop("lapb", rbox((.36, .235, .018), (-2.35, 1.495, .789), .006), m("lapt", "#cfd2d6"), .004)
+    prop("lapk", rbox((.31, .115, .006), (-2.35, 1.470, .799), .003), m("lapk", "#2750bd"), 0)
 
 
 # ================================================================== ACTING
@@ -630,7 +632,8 @@ def crowd(t):
         s = smooth((t - M + .5) / .4)
         gz = gaze(c, -2.35, y, yaw)
         ty = .012 * math.sin(t * 17) * (n == "lap") * (1 - s)
-        c.pose((-2.35, y), yaw, 0, (-4., 0.), 0, lerp((3 * wob(t, sd, .2), 12., 0.), (gz[0], gz[1], 3.), s), (0, 0, 0), math.sin(t * 1.5 + sd), R=(.13, -.42, .86 + ty), L=(-.13, -.42, .86 - ty), hr="flat", hl="flat", dirr=((-.12, -1, -.1), (0, 0, -1)), dirl=((.12, -1, -.1), (0, 0, -1)))
+        c.pose((-2.35, y), yaw, 0, (-4., 0.), 0, lerp((3 * wob(t, sd, .2), 12., 0.), (gz[0], gz[1], 3.), s), (0, 0, 0), math.sin(t * 1.5 + sd), **(dict(R=(.105, -.290, .872 + ty), L=(-.105, -.290, .872 - ty), hr="flat", hl="flat", dirr=((-.10, -1, -.22), (0, .1, -1)), dirl=((.10, -1, -.22), (0, .1, -1))) if n == "lap" else
+                 dict(R=(.168, -.330, .885), L=(-.168, -.330, .885), hr="hold", hl="hold", dirr=((-.10, -.75, .65), (-1, 0, 0)), dirl=((.10, -.75, .65), (1, 0, 0)))))
         c.face(open=eyes((.78 + .2 * s,) * 2, blink(t, sd, 3.6)), look=lerp((.05, .7), gz[2], clamp(s * 2.5)), brow=(.2 + .5 * s,) * 2, smile=.1, mw=.7)
 
 
@@ -809,7 +812,7 @@ if __name__ == "__main__":
                 u, v = w2c(sc, sc.camera, p), w2c(sc, sc.camera, top)
                 row.append((n, round(u.x * 1920, 1), round((1 - u.y) * 1080, 1), round(abs(v.y - u.y) * 1080, 1)))
             res[fr] = row
-        json.dump(res, open(os.path.join(HERE, "proj.json"), "w"))
+        json.dump(res, open(os.path.join(TD, "proj.json"), "w"))
         print(row)
         sys.exit()
     if a[1] == "still":
