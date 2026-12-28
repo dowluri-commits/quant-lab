@@ -27,7 +27,7 @@ def room(S,x0,x1,y0,y1,zt,wall,wallw,floor,skirt,ceil):
     S.quad((x0,y1,zt),(x1-x0,0,0),(0,y0-y1,0),ceil)
 def tree(S,x,y,s,a,b,seed=1):
     random.seed(seed); S.put(TU([(x,y,0),(x+.04*s,y,.6*s),(x-.02*s,y,1.3*s)],[.11*s,.08*s,.07*s],12),m("trunk","#7a2f5a"),True)
-    for k in range(7): S.put(E(random.uniform(.36,.55)*s,(x+random.uniform(-.5,.5)*s,y+random.uniform(-.3,.3)*s,(1.55+random.uniform(-.2,.7))*s),16,10),m(a,a) if k%3 else m(b,b),True)
+    for k in range(7): S.put(E(random.uniform(.36,.55)*s,(x+random.uniform(-.5,.5)*s,y+random.uniform(-.3,.3)*s,(1.55+random.uniform(-.2,.7))*s),36,20),m(a,a) if k%3 else m(b,b),True)
 # ------------------------------------------------------------------ places
 def street():
     S=T.Static("street"); S.quad((-9,-1.6,0),(18,0,0),(0,3.6,0),tex("pav",1800,360,arts.pavers)); S.quad((-14,-9,-.12),(28,0,0),(0,7.45,0),m("road","#5a4a8c"))
@@ -100,20 +100,26 @@ def office():
     plate("desk","plate",.42,.12,tex("nplate",840,240,arts.sign("Hey You",None,"#1a4fd6","#fff6d6","Fredoka")),(-.55,-.985,.90)); grp("desk","platb",rbox((.44,.05,.14),(-.55,-.955,.90),.01),dk,.005)
     grp("gdesk","gd",rbox((2.0,.8,.08),(0,-.62,.84),.02),m("gdk","#7a1f5a")); grp("gdesk","gdf",rbox((1.9,.06,.8),(0,-.95,.42),.01),m("gdk2","#a02c78"),.006); grp("gdesk","gph",T.join([rbox((.22,.2,.07),(.62,-.62,.91),.02),TU([(.52,-.62,.99),(.62,-.62,1.02),(.72,-.62,.99)],.03,10)]),m("gphn","#ffcf2e"),.005)
     plate("gdesk","gplate",.5,.14,tex("gplate",1000,280,arts.sign("GREG",None,"#ffb11a","#5b1e6e","Chango","#5b1e6e")),(-.45,-.985,.96)); grp("gdesk","gpb",rbox((.52,.05,.16),(-.45,-.955,.96),.01),m("gphn","#ffcf2e"),.005)
+def ST(pts,radii,seg=24,flat=1.,k=9):
+    """tube through a smooth curve instead of straight pieces"""
+    P=np.array([[*a,b] for a,b in zip(pts,radii)],float); Q=np.vstack([2*P[0]-P[1],P,2*P[-1]-P[-2]]); o=[]
+    for i in range(1,len(Q)-2):
+        for u in np.arange(k)/k: o.append(.5*(2*Q[i]+(Q[i+1]-Q[i-1])*u+(2*Q[i-1]-5*Q[i]+4*Q[i+1]-Q[i+2])*u*u+(3*Q[i]-Q[i-1]-3*Q[i+1]+Q[i+2])*u**3))
+    o=np.array(o+[P[-1]]); return TU(o[:,:3],o[:,3],seg,flat)
 def goose(name):
     r=empty(name); W,O,K=m("gw","#fffaf0"),m("gor","#ff8a1f"),m("gk","#241338"); g=name
     def q(n,vf,mt,ink=.008): o=T.add(name+n,T.to_mesh(name+n,vf,True),mt,r,ink); G.setdefault(g+("c" if n[0]=="c" else "h" if n[0]=="h" else ""),[]).append(o); return o
-    q("body",E((.23,.36,.22),(0,0,.52),26,16),W); q("tail",TU([(0,.28,.56),(0,.46,.68)],[.13,.03],12),W)
+    q("body",E((.23,.36,.22),(0,0,.52),48,30),W); q("tail",ST([(0,.24,.55),(0,.37,.61),(0,.46,.68)],[.14,.085,.03],24),W)
     q("legs",T.join([TU([(s*.10,.02,.36),(s*.10,.02,.06)],.022,8) for s in(-1,1)]+[E((.075,.12,.022),(s*.10,-.05,.025),14,8) for s in(-1,1)]),O,.006)
-    q("cwing",T.join([E((.05,.25,.15),(s*.22,.04,.55),18,10) for s in(-1,1)]),m("gw2","#dfe9ff"))
+    q("cwing",T.join([E((.05,.25,.15),(s*.22,.04,.55),34,20) for s in(-1,1)]),m("gw2","#dfe9ff"))
     def head(p,n,open_):
-        x,y,z=p; q(n+"head",E((.105,.125,.105),p,20,12),W)
-        q(n+"beak",T.join([TU([(x,y-.09,z-.0),(x,y-.25,z+(.05 if open_ else -.02))],[.052,.018],10),TU([(x,y-.09,z-.035),(x,y-(.20 if open_ else .22),z-(.10 if open_ else .045))],[.045,.016],10)]),O,.006)
-        q(n+"eye",T.join([E(.026,(x+s*.078,y-.070,z+.028),12,8) for s in(-1,1)]),K,0); q(n+"brow",T.join([TU([(x+s*.032,y-.128,z+.052),(x+s*.108,y-.070,z+.090)],.013,8) for s in(-1,1)]),K,0)
-    q("cneck",TU([(0,-.20,.62),(0,-.34,.82),(0,-.30,1.05),(0,-.30,1.22)],[.13,.085,.068,.075],16),W); head((0,-.33,1.27),"c",False)
-    q("hneck",TU([(0,-.20,.60),(0,-.42,.70),(0,-.66,.80),(0,-.84,.86)],[.13,.085,.068,.075],16),W); head((0,-.92,.90),"h",True)
+        x,y,z=p; q(n+"head",E((.105,.125,.105),p,40,24),W)
+        q(n+"beak",T.join([TU([(x,y-.09,z-.0),(x,y-.25,z+(.05 if open_ else -.02))],[.052,.018],20),TU([(x,y-.09,z-.035),(x,y-(.20 if open_ else .22),z-(.10 if open_ else .045))],[.045,.016],20)]),O,.006)
+        q(n+"eye",T.join([E(.026,(x+s*.078,y-.070,z+.028),20,12) for s in(-1,1)]),K,0); q(n+"brow",T.join([TU([(x+s*.032,y-.128,z+.052),(x+s*.108,y-.070,z+.090)],.013,8) for s in(-1,1)]),K,0)
+    q("cneck",ST([(0,-.20,.62),(0,-.34,.82),(0,-.30,1.05),(0,-.30,1.22)],[.13,.085,.068,.075],28),W); head((0,-.33,1.27),"c",False)
+    q("hneck",ST([(0,-.20,.60),(0,-.42,.70),(0,-.66,.80),(0,-.84,.86)],[.13,.085,.068,.075],28),W); head((0,-.92,.90),"h",True)
     q("htong",TU([(0,-1.0,.885),(0,-1.14,.90)],[.02,.008],8),m("gton","#ff3f6e"),0)
-    q("hwing",T.join([TU([(s*.16,.02,.64),(s*.42,.06,.95),(s*.62,.10,1.22)],[.13,.19,.05],14,.35) for s in(-1,1)]),m("gw2","#dfe9ff"))
+    q("hwing",T.join([ST([(s*.16,.02,.64),(s*.42,.06,.95),(s*.62,.10,1.22)],[.13,.19,.05],26,.35) for s in(-1,1)]),m("gw2","#dfe9ff"))
     G[name+"_r"]=r; return r
 def park():
     S=T.Static("park"); S.quad((-12,-7,0),(24,0,0),(0,13,0),tex("grass",2000,1080,arts.grass)); 

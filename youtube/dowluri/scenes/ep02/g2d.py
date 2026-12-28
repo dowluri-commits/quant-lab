@@ -461,7 +461,7 @@ def _(c,T,u,d,h):
     if "boss" in h: x,y,r=h["boss"]; k=int(19*smooth((T-w(168)+.5)/.9)); cloud(c,min(x+60,1700),max(150,y-r-120),1.7,T,CC[0],f"×{max(1,k)}",p=back((u-.5)/.2))
 @ov("neighbors")
 def _(c,T,u,d,h):
-    n=int(31*clamp((T-w(445)+.05)/(w(448)-w(445)+.2))); rd=random.Random(12); [cloud(c,70+(k*331)%1800,110+(k*197)%560,.72,T,CC[k%5],sd=k) for k in range(n)]; blk(c,f"×{max(1,n)}",960,820,170,GOLD,PINK,r=-.03)
+    n=int(31*clamp((T-w(445)+.05)/(w(448)-w(445)+.2))); rd=random.Random(12); [cloud(c,70+(k*331)%1800,110+(k*197)%560,.72,T,CC[k%5],sd=k) for k in range(n)]; blk(c,f"×{max(1,n)}",960,400,230,GOLD,PINK,r=-.03)
 @ov("fight")
 def _(c,T,u,d,h):
     f=SL.X["fight1"]-.2

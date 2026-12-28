@@ -793,6 +793,11 @@ def frame(t):
     return camera(t)
 
 
+def _room():
+    """leave cleanly (code 75) once memory has crept up; the wrapper starts a fresh process"""
+    r=int(open("/proc/self/statm").read().split()[1])*4096/1e6; _room.b=min(getattr(_room,"b",r) if _room.k>4 else r,1e9); _room.k+=1
+    if _room.k>6 and(r>_room.b+650 or r>3300): print("fresh start at",int(r),"MB",flush=True); os._exit(75)
+_room.k=0
 if __name__ == "__main__":
     a = sys.argv
     t0 = time.time()
@@ -831,8 +836,9 @@ if __name__ == "__main__":
     for t, p in jobs:
         t1 = time.time()
         if a[1] == "work":
-            if os.path.exists(p):
+            if os.path.exists(p) or (os.environ.get("EVEN") and int(p[-9:-4]) % 2):
                 continue
+            _room()
             try:
                 os.close(os.open(p[:-4] + ".lock", os.O_CREAT | os.O_EXCL))
             except FileExistsError:

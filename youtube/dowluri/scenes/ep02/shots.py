@@ -184,6 +184,11 @@ def heads(sc):
     return r
 def tableph():
     o=T.add("tph",T.to_mesh("tph",rbox((.118,.014,.225),(0,0,0),.02),False),m("tphb","#ff2f86",spec=.5,rough=.3),None,.004); q=quad_obj("tphs",.106,.206,mat("phs",tex=art.img("phs",260,500,scr_art),emit=1.0)); q.parent=o; q.location=(0,-.0076,0); return o
+def _room():
+    """leave cleanly (code 75) once memory has crept up; the wrapper starts a fresh process"""
+    r=int(open("/proc/self/statm").read().split()[1])*4096/1e6; _room.b=min(getattr(_room,"b",r) if _room.k>4 else r,1e9); _room.k+=1
+    if _room.k>6 and(r>_room.b+650 or r>3300): print("fresh start at",int(r),"MB",flush=True); os._exit(75)
+_room.k=0
 if __name__=="__main__":
     # shots.py still PLACE W SAMPLES OUT [names] | shots.py work PLACES W SAMPLES OUT PARITY
     mode,places,Wd,Sm,out=sys.argv[1],sys.argv[2].split(","),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; os.makedirs(out,exist_ok=True); place=places[0]; t0=time.time()
@@ -212,6 +217,7 @@ if __name__=="__main__":
     for f,p in jobs:
         if mode=="work":
             if os.path.exists(p+".png"): continue
+            _room()
             try: os.close(os.open(p+".lock",os.O_CREAT|os.O_EXCL))
             except FileExistsError: continue
             print("claim",p,flush=True)

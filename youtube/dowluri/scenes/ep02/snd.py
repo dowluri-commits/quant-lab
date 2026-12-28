@@ -8,15 +8,28 @@ TL=json.load(open(HERE+"/tl.json")); class_=type("TI",(),dict(T=dict(END=TL["tot
 exec(compile(src[a:b],"helpers","exec"))
 _z=np.zeros
 class npz: pass
-def zeros2(): return _z((n,2),np.float32)
+import itertools; _c=itertools.count(); os.makedirs(EP+'bus',exist_ok=True)
+def zeros2(): return np.memmap(EP+f'bus/{next(_c)}.f32',np.float32,'w+',shape=(n,2))          # on disk, not in memory
 def _mv(y,k): cs=np.cumsum(np.insert(y.astype(np.float64),0,0)); i=np.arange(len(y)); h=k//2; return (cs[np.minimum(i+h,len(y))]-cs[np.maximum(i-h,0)])/k
-def eq(a,bands,shelf=None):                      # one channel at a time, single precision
-    a=np.asarray(a,np.float32); F=np.fft.rfftfreq(len(a),1/SR).astype(np.float32)+1e-6; g=_z(len(F),np.float32)
-    for f,o,d in bands: g+=d*np.exp(-.5*(np.log2(F/f)/(o/2))**2)
-    if shelf: g+=shelf[1]/(1+(shelf[0]/F)**3)
-    g=(10**(g/20)).astype(np.float32); out=np.empty_like(a)
-    for c in range(a.shape[1]): out[:,c]=np.fft.irfft(np.fft.rfft(a[:,c])*g,len(a))
+BL,OV=40*SR,SR//2
+def filt(a,H,big=20*SR*60):
+    """zero-phase filter in 40 s blocks with half a second of overlap thrown away, so memory stays small"""
+    a=np.asarray(a,np.float32); N=len(a); out=np.empty_like(a) if N<SR*200 else zeros2()[:N]
+    for i in range(0,N,BL):
+        l,r_=max(0,i-OV),min(N,i+BL+OV); m=r_-l+2*OV; g=H(np.fft.rfftfreq(m,1/SR)).astype(np.float32); z=_z((m,a.shape[1]),np.float32); z[OV:OV+r_-l]=a[l:r_]
+        z=np.fft.irfft(np.fft.rfft(z,axis=0)*g[:,None],m,axis=0); j=min(N,i+BL); out[i:j]=z[OV+i-l:OV+j-l]
     return out
+def lp(a,f): return filt(a,lambda F:1/np.sqrt(1+(F/f)**4))
+def hp(a,f): return filt(a,lambda F:(F/f)**2/np.sqrt(1+(F/f)**4))
+def eq(a,bands,shelf=None):
+    def H(F):
+        F=F+1e-6; g=np.zeros(len(F))
+        for f,o,d in bands: g+=d*np.exp(-.5*(np.log2(F/f)/(o/2))**2)
+        if shelf: g+=shelf[1]/(1+(shelf[0]/F)**3)
+        return 10**(g/20)
+    return filt(a,H)
+def curve(pts):
+    k=np.arange(0,n+480,480); return np.interp(np.arange(n,dtype=np.float32),k,np.interp(k/SR,[p[0] for p in pts],[p[1] for p in pts])).astype(np.float32)
 def level(x,target=-17.,ratio=3.):
     ee=np.sqrt(np.maximum(_mv(x[:,0]**2,int(.03*SR)),0))+1e-6; l_=20*np.log10(ee); d=np.clip(l_-target,-14,12); g=-d*(1-1/ratio); g[l_<-44]=0; g=_mv(g,int(.05*SR)); return (x*db(np.clip(g,-9,6))[:,None]).astype(np.float32)
 import shotlist as SL
@@ -63,11 +76,19 @@ while i<len(SL.SH):                                         # join neighbouring 
     i=j+1
 room(3022,ST["party"],EN["leave"],-33); room(1874,ST["showerthink"],EN["showerthink"],-33); room(1782,ST["neighbors"],EN["neighbors"],-38); room(1048,ST["floor"],w(1040),-31,8000,0.); room(1048,ST["sleep307"],w(324),-37,8000,0.); room(3022,ST["truck"],EN["truck"],-38)
 # duck under speech
-sp=np.abs(dry[:,0]); k=int(.05*SR); cs=np.cumsum(np.insert(sp**2,0,0)); en=np.sqrt(np.maximum(0,(cs[np.minimum(np.arange(n)+k//2,n)]-cs[np.maximum(np.arange(n)-k//2,0)])/k)); on=(en>db(-38)).astype(float); step=480; o2=on[:n-n%step].reshape(-1,step).max(1); la,rel=int(.14*SR)//step,int(.38*SR)//step
+en=np.sqrt(np.maximum(0,_mv(dry[:,0]**2,int(.05*SR)))); del dry; on=(en>db(-38)).astype(float); step=480; o2=on[:n-n%step].reshape(-1,step).max(1); la,rel=int(.14*SR)//step,int(.38*SR)//step
 hold=np.array([o2[max(0,i-rel):i+la+1].max() for i in range(len(o2))]); kk=np.hanning(17); duck=np.interp(np.arange(n),np.arange(len(hold))*step,np.convolve(np.pad(hold,8,"edge"),kk/kk.sum(),"valid"))[:,None]
-duck=duck.astype(np.float32); del cs,en
+duck=duck.astype(np.float32); del en
+_late=[]
+def out_(a,i,j,x):
+    if _late: a[_late[0]:_late[1]]=_late[2]
+    _late[:]=[i,j,x]
+def fl(a):
+    a[_late[0]:_late[1]]=_late[2]; _late.clear()
 def under(a,drop,scoop,wide=1.):
-    mid=a.mean(1,keepdims=True); a=((mid*(.82-wide))+a*wide).astype(np.float32); b=eq(a,[(2200,3.2,-scoop)]); b*=np.float32(db(-drop)); b-=a; b*=duck; b+=a; return b
+    for i in range(0,n,BL):                                  # block by block, in place
+        l,r_=max(0,i-OV),min(n,i+BL+OV); j=min(n,i+BL); x=np.array(a[l:r_]); m=x.mean(1,keepdims=True); x=(m*(.82-wide)+x*wide).astype(np.float32); y=eq(x,[(2200,3.2,-scoop)])*np.float32(db(-drop)); x=x[i-l:j-l]; y=y[i-l:j-l]; k=duck[i:j]; out_(a,i,j,x*(1-k)+y*k)
+    fl(a); return a
 mus=under(mus,7.,9.,1.35); amb=under(amb,8.,8.,1.3)
 # ---- effects
 fx=zeros2(); L=PIL["L"]; swh=speed(R(1490),1.); pop,coin,cut=R(2358),R(2069),lambda a,d,o=.2:fade(a[:int(d*SR)],.001,o)
@@ -99,7 +120,7 @@ for k_ in range(11): cash(w(117)+.10*k_,-25,1+.04*k_,(-.4,.4)[k_%2])
 [cash(w(k_),-21) for k_ in(218,219)]; [cash(w(249)-.1+.042*k_,-28,1+.012*k_) for k_ in range(18)]; thud(w(253),-15); boom(w(266),-13); put(fx,tone(160,120,.06,(1,.3),dec=30),w(269),-20); boom(w(281),-18); thud(w(304)-.02,-10); put(fx,fade(R(946)[:int(.8*SR)],.001,.3),w(304),-21)
 for k_,g_ in((325,-18),(373,-21),(887,-19)): buzz(w(k_)-.25,g_-2); put(fx,R(2354),w(k_),g_)
 [put(fx,cut(R(2354),.5),ST["cabo"]+.18*k_,-29,(-.3,.3)[k_%2]) for k_ in range(10)]; boom(w(335),-18); [thud(w(k_),-18) for k_ in(399,402)]; put(fx,R(2354),w(370),-24)
-t=X["trumpet"]; put(fx,cut(R(980),1.4,.2),t,-13); put(fx,cut(R(478),1.6,.6),t+1.35,-30); [cash(ST["gregmad"]+.05*k_,-29,1+.01*k_) for k_ in range(30)]; sw(ST["paycheck"]+.9,-22); boom(ST["paycheck"]+1.2,-17)
+t=X["trumpet"]; put(fx,cut(R(980),1.4,.2),t,-7); put(fx,cut(R(478),1.6,.6),t+1.35,-30); [cash(ST["gregmad"]+.05*k_,-29,1+.01*k_) for k_ in range(30)]; sw(ST["paycheck"]+.9,-22); boom(ST["paycheck"]+1.2,-17)
 put(fx,cut(R(2532),1.5,.2),w(439)-.05,-22); [cash(w(445)+.065*k_,-27,1+.012*k_,(-.6,0,.6)[k_%3]) for k_ in range(31)]; [cash(w(496)+.05*k_,-28,1+.01*k_) for k_ in range(22)]
 t=w(518); boom(t+.5,-12); riser(t-.9,t+.45,-27); honk(t+.95,-15); honk(ST["goosestare"]+.5,-20,.9); honk(w(546)+.3,-14); f1=X["fight1"]
 for k_,d_ in enumerate((-.1,.35,.7,1.2,1.65,2.1,2.5,2.9)): t_=ST["fight"]+.5+max(0,d_); (t_<EN["fight"]-.1) and (honk(t_,-18,1+.12*(k_%3),(-.4,.4)[k_%2]),put(fx,cut(R(784),.35),t_+.18,-21,(.3,-.3)[k_%2]))
@@ -118,7 +139,10 @@ for k_ in(0,1.05): put(fx,tone(440,440,.45,(1,.0),dec=1.)+tone(480,480,.45,(1,.0
 put(fx,tone(300,200,.04,(1,.5),dec=40),ST["pickup"]+.25,-26); [put(fx,tone(880*(1+.02*k_),880*(1+.02*k_),.12,(1,.2),dec=16),w(1187)-.3+.04*k_,-37) for k_ in range(29)]
 [cash(t_,-24) for t_ in(w(1199),)]; put(fx,cut(R(1376),2.2,.4),ST["writes"]+.5,-28); pp(w(1222),-22); cash(w(1223),-20); [pp(w(k_),-24) for k_ in(1246,1248,1251)]
 g_=X["goosebuzz"]; buzz(g_-.1,-17); put(fx,R(2354),g_,-15); cash(g_+.1,-17); honk(g_+.95,-11); honk(g_+1.4,-13,1.15); sw(ST["endcard"],-19); boom(ST["endcard"]+.12,-13)
-fx=fx*(1-.35*duck)                                           # effects lean back a little while someone talks
-bed=mus+amb+fx; mix=voice+bed; mix=np.tanh(mix*1.02)/1.02; mix[-int(.8*SR):]*=np.linspace(1,0,int(.8*SR))[:,None]
-sf.write(EP+"mix.wav",mix.astype(np.float32),SR)
-r=lambda a:20*np.log10(np.sqrt((a[on>0]**2).mean())+1e-9); print("voice",round(r(voice),1),"music+room",round(r(mus+amb),1),"effects",round(r(fx),1),"peak",round(float(np.abs(mix).max()),2),"len",n/SR)
+fx*=(1-.35*duck)                                           # effects lean back a little while someone talks
+on=on>0; r=lambda *z:round(10*np.log10(np.mean([np.mean(sum(np.array(a[i:i+BL]) for a in z)[on[i:i+BL]]**2) for i in range(0,n,BL) if on[i:i+BL].any()])+1e-12),1)
+print("voice",r(voice),"music+room",r(mus,amb),"effects",r(fx)); pk=0.
+with sf.SoundFile(EP+"mix.wav","w",SR,2,"FLOAT") as f:
+    for i in range(0,n,BL):
+        x=np.array(voice[i:i+BL])+mus[i:i+BL]+amb[i:i+BL]+fx[i:i+BL]; x=np.tanh(x*1.02)/1.02; t=np.arange(i,i+len(x)); x*=np.clip((n-t)/(.8*SR),0,1)[:,None].astype(np.float32); pk=max(pk,float(np.abs(x).max())); f.write(x)
+print("peak",round(pk,2),"len",n/SR)
