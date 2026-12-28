@@ -93,3 +93,8 @@ The reference is a dark 2D-style fantasy fight animation. Notes from the owner's
 - Nothing may look default: every screen, poster, wallpaper and prop gets its own bold colours and artwork. Hands, phone grips, eyes and movement must look right.
 - To do: 8 new places (office, night bedroom, party, street, park with goose, mansion, ice cream truck, bathroom), then render, mix, thumbnail, title and description.
 - LIMIT: the owner has little weekly usage left until Friday, Jan 1. Work in few, large steps, reuse the cafe's characters and props, and send only milestone messages. Stop after the first two new places so the owner can check the usage meter.
+
+### Full video build (Dec 29, 2026)
+- Code in `scenes/ep02/`: `tl.json` (timeline), `shotlist.py`, `world.py` (places), `shots.py` (3D), `g2d.py` (drawn screens, captions, counter), `comp.py` (assembly), `snd.py` (mix), `thumb.py`. Length 8:43, 142 shots.
+- Blender slowly leaks memory: the workers restart themselves above about 3.3 GB. Never run more than 4 at once.
+- Output: `final/thought_dollar_FULL_v01.mp4` (every second frame), then a smoother v02. Publish kit: `final/publish_thought_dollar.md`.

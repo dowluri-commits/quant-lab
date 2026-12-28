@@ -199,9 +199,9 @@ if __name__=="__main__":
     if not jobs and place!="port": sys.exit()
     sc=build("park" if place=="port" else place,Wd,Sm); TABLEPH=tableph(); print("build",round(time.time()-t0,1),flush=True)
     if place=="port":                                      # cut-out busts for the drawn screens
-        sc.render.film_transparent=True; sc.render.image_settings.color_mode="RGBA"; sc.render.resolution_x=sc.render.resolution_y=560
+        sc.render.film_transparent=True; sc.render.image_settings.color_mode="RGBA"; sc.render.resolution_x=sc.render.resolution_y=int(os.environ.get("PRES",560))
         J="hero:flat,shock,smug,sad,evil,tender,worry,grin,angry maya:happy,bored,tender boss:angry,worry,suspect gran:tender,suspect teen:bored,happy,angry beard:suspect,angry,worry pony:happy,angry,bored kid:angry,happy kid2:sad,happy kid3:shock,angry lap:smug,bored,tired,angry read:happy,tired,shock mom:tender,worry goose:x gooseb:x herob:grin,sad,smug,evil"
-        for q in J.split():
+        for q in os.environ.get("PJOBS",J).split():
             n,fs=q.split(":")
             for f in fs.split(","):
                 clear(); light("day"); b=n in("herob","gooseb"); k=dict(herob="hero",gooseb="goose").get(n,n)
