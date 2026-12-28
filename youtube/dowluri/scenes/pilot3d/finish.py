@@ -335,7 +335,7 @@ def main():
           "[a]format=gbrp[a2];[a2][g]blend=all_mode=screen:all_opacity=0.22,vibrance=intensity=0.06,eq=contrast=1.04:brightness=-0.006:saturation=1.0,vignette=PI/7,format=bgra")
     rd = subprocess.Popen(["ffmpeg", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-filter_complex", vf, "-r", str(FPS), "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
     wr = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-ss", str(T0), "-t", str(T1 - T0), "-i", C + "mix.wav",
-                           "-map", "0:v", "-map", "1:a", "-af", "volume=5.8dB,alimiter=limit=0.88:level=false", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+                           "-map", "0:v", "-map", "1:a", "-af", "volume=3.5dB,alimiter=limit=0.88:level=false", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
                            "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     n, i = W * H * 4, 0
     while i < f1 - f0:

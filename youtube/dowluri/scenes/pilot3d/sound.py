@@ -85,6 +85,29 @@ def curve(pts):
     return np.interp(np.arange(n) / SR, [p[0] for p in pts], [p[1] for p in pts])
 
 
+def eq(a, bands, shelf=None):
+    """smooth bell boosts and cuts: (centre Hz, width in octaves, dB); shelf = (Hz, dB)"""
+    F = np.fft.rfftfreq(len(a), 1 / SR) + 1e-6
+    g = np.zeros(len(F))
+    for f, o, d in bands:
+        g += d * np.exp(-.5 * (np.log2(F / f) / (o / 2)) ** 2)
+    if shelf:
+        g += shelf[1] / (1 + (shelf[0] / F) ** 3)
+    return np.fft.irfft(np.fft.rfft(a, axis=0) * db(g)[:, None], len(a), axis=0)
+
+
+def level(x, target=-17., ratio=3.):
+    """even out loud and quiet syllables so every word stays in front"""
+    w = int(.030 * SR)
+    e = np.sqrt(np.convolve(x[:, 0] ** 2, np.ones(w) / w, "same")) + 1e-6
+    d = np.clip(20 * np.log10(e) - target, -14, 12)
+    g = -d * (1 - 1 / ratio)
+    g[20 * np.log10(e) < -44] = 0
+    k = int(.050 * SR)
+    g = np.convolve(g, np.ones(k) / k, "same")
+    return x * db(np.clip(g, -9, 6))[:, None]
+
+
 # ---- voice
 voice = np.zeros((n, 2))
 dry = np.zeros((n, 2))
@@ -94,12 +117,14 @@ for k, (a, b) in L.items():
     x = np.stack([x, x], 1)
     r = np.sqrt((x[np.abs(x[:, 0]) > .02] ** 2).mean())
     x = hp(x * db(-19.5) / r, 80)
-    x = np.tanh(x * 1.6) / 1.6
-    put(dry, x, a)
+    put(dry, np.tanh(x * 1.6) / 1.6, a)
+    x = eq(x, [(260, 1.3, -3.5), (3200, 1.6, 5.0)], (7500, 3.0))      # less mud, more consonants and air
+    x = level(x) * db(1.5)
+    x = np.tanh(x * 1.5) / 1.5
     if k in ("b1", "h1"):
-        put(voice, verb(x, .16, .30), a, 0, -.06 if k == "b1" else .04)
+        put(voice, verb(x, .09, .25), a, 0, -.06 if k == "b1" else .04)
     else:
-        put(voice, verb(x, .025, .15), a)
+        put(voice, x, a)
 sf.write("/tmp/claude-0/s/176501027019/scratchpad/cafe/voice.wav", dry[:, 0], SR)
 
 # ---- beds
@@ -109,7 +134,7 @@ amb = lp(amb, 5200)
 amb *= db(-31) / np.sqrt((amb ** 2).mean())
 S, CO, BZ = q["STARE"], q["COUGH"], q["BUZZ"]
 g = curve([(0, 1.25), (q["DECL"], 1.25), (q["DECL"] + .25, .55), (S - .1, .5), (S + .35, .06), (BZ + 1.0, .06), (BZ + 1.8, .6), (q["K"], .6), (q["K"] + .3, .22), (q["M"] - .05, .22), (q["M"] + .2, 1.1), (q["N"], .9), (q["TITLE"], .9), (q["TITLE"] + .3, .25), (END, 0)])
-fx += amb * g[:, None]
+amb = amb * g[:, None]
 mus = np.zeros((n, 2))
 
 
@@ -122,11 +147,26 @@ def music(f, start, at, end, lev, fi=.05, fo=.3):
 music(SFX + "m6.mp3", .0, .0, q["DECL"] + .02, -30, .02, .03)          # bouncy opening, dies on the beep
 music(SFX + "m595.mp3", 0., q["NOTIF"] + .1, q["M"] + .05, -31, .6, .25)     # curious, a little magic
 music(SFX + "m6.mp3", 12.0, q["M"], END, -28.5, .02, .9)
-# duck music under speech
+# the voice owns the middle: beds drop early, come back slowly, and give up the speech range while somebody talks
 sp = np.abs(dry[:, 0])
-w = int(.12 * SR)
-sp = np.sqrt(np.convolve(sp ** 2, np.ones(w) / w, "same"))
-mus *= (1 - .42 * np.clip(sp / db(-26), 0, 1))[:, None]
+w = int(.05 * SR)
+on = (np.sqrt(np.convolve(sp ** 2, np.ones(w) / w, "same")) > db(-38)).astype(float)
+la, rel = int(.14 * SR), int(.38 * SR)                                   # look ahead, hold through short gaps
+step = 480
+o2 = on[:n - n % step].reshape(-1, step).max(1)
+hold = np.array([o2[max(0, i - rel // step):i + la // step + 1].max() for i in range(len(o2))])
+k = np.hanning(17)
+duck = np.interp(np.arange(n), np.arange(len(hold)) * step, np.convolve(np.pad(hold, 8, "edge"), k / k.sum(), "valid"))[:, None]
+
+
+def under(a, drop, scoop, wide=1.):
+    mid, side = a.mean(1, keepdims=True), (a - a.mean(1, keepdims=True))
+    a = mid * .82 + side * wide
+    return a * (1 - duck) + eq(a, [(2200, 3.2, -scoop)]) * db(-drop) * duck
+
+
+mus = under(mus, 8., 9., 1.35)
+amb = under(amb, 9., 8., 1.3)
 
 # ---- effects, each tied to something on screen
 R = lambda i: norm(read(SFX + f"s{i}.mp3"))
@@ -168,7 +208,9 @@ put(fx, R(1992), L["h1"][1] + .12, -20)
 put(fx, swh, q["TITLE"] - .12, -21)
 put(fx, tone(75, 38, 1.2, (1, .35, .1), dec=3), q["TITLE"], -13)
 put(fx, R(866), q["TITLE"] + .1, -24)
-mix = voice + fx + mus
+fx = fx * (1 - duck) + eq(fx, [(2600, 2.6, -4.)]) * db(-2.) * duck
+mix = voice + fx + amb + mus
+np.save("/tmp/claude-0/s/176501027019/scratchpad/cafe/stems.npy", np.stack([voice, fx + amb + mus]).astype(np.float32))
 mix[-int(.35 * SR):] *= np.linspace(1, 0, int(.35 * SR))[:, None]
 pk = np.abs(mix).max()
 mix = np.tanh(mix * 1.25) / 1.25
