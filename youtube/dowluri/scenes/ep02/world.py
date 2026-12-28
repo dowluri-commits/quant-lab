@@ -114,8 +114,8 @@ def goose(name):
     q("cwing",T.join([E((.05,.25,.15),(s*.22,.04,.55),34,20) for s in(-1,1)]),m("gw2","#dfe9ff"))
     def head(p,n,open_):
         x,y,z=p; q(n+"head",E((.105,.125,.105),p,40,24),W)
-        q(n+"beak",T.join([TU([(x,y-.09,z-.0),(x,y-.25,z+(.05 if open_ else -.02))],[.052,.018],20),TU([(x,y-.09,z-.035),(x,y-(.20 if open_ else .22),z-(.10 if open_ else .045))],[.045,.016],20)]),O,.006)
-        q(n+"eye",T.join([E(.026,(x+s*.078,y-.070,z+.028),20,12) for s in(-1,1)]),K,0); q(n+"brow",T.join([TU([(x+s*.032,y-.128,z+.052),(x+s*.108,y-.070,z+.090)],.013,8) for s in(-1,1)]),K,0)
+        zt=.05 if open_ else -.02; y2,z2=(-.20,-.10) if open_ else (-.22,-.045)
+        q(n+"beak",T.join([ST([(x,y-.09,z),(x,y-.17,z+zt*.45),(x,y-.25,z+zt)],[.054,.040,.022],40),E(.022,(x,y-.25,z+zt),32,20),ST([(x,y-.09,z-.035),(x,y+(y2-.09)/2,z+(z2-.035)/2),(x,y+y2,z+z2)],[.046,.032,.018],40),E(.018,(x,y+y2,z+z2),32,20)]),O,.006); q(n+"eye",T.join([E(.026,(x+s*.078,y-.070,z+.028),20,12) for s in(-1,1)]),K,0); q(n+"brow",T.join([TU([(x+s*.032,y-.128,z+.052),(x+s*.108,y-.070,z+.090)],.013,20) for s in(-1,1)]),K,0)
     q("cneck",ST([(0,-.20,.62),(0,-.34,.82),(0,-.30,1.05),(0,-.30,1.22)],[.13,.085,.068,.075],28),W); head((0,-.33,1.27),"c",False)
     q("hneck",ST([(0,-.20,.60),(0,-.42,.70),(0,-.66,.80),(0,-.84,.86)],[.13,.085,.068,.075],28),W); head((0,-.92,.90),"h",True)
     q("htong",TU([(0,-1.0,.885),(0,-1.14,.90)],[.02,.008],8),m("gton","#ff3f6e"),0)
@@ -131,7 +131,7 @@ def park():
     S.build(); plate("day","psky",46,17,tex("psky",1400,520,lambda c,w,h:(arts.sky("#1aa7ff","#ffe9c9")(c,w,h),arts.skyline(c,w,h,.80,("#ff9fc0","#ffc08a","#b79bff","#8fd8ee"),"#fff6d6",9))[0],1.0),(0,9,5.4))
     goose("goose"); goose("goose2")
     grp("ice","cn",lathe([(.006,-.10),(.045,.07)],16),m("cone","#f2a24a"),.004,True,CH["hero"].hand[1]); G["ice"].append(T.add("ic",T.to_mesh("ic",T.join([E(.062,(0,0,.105),16,10),E(.046,(0,0,.175),14,9)]),True),m("ice","#ff4f93"),CH["hero"].hand[1],.004))
-    for o in G["ice"]: o.matrix_local=Matrix.Translation((0,-.050,.075))@Matrix.Rotation(PI/2,4,"Y")
+    for o in G["ice"]: o.matrix_local=Matrix.Translation((0,-.050,.075))@Matrix.Rotation(-PI/2,4,"Y")
     grp("sold","sp",rbox((.08,.08,1.4),(1.05,.75,.7),.01),m("post","#fff3d6")); plate("sold","sb",1.15,.74,tex("soldp",1000,640,arts.sign("SOLD","geese: see owner","#ff2f6e","#fff6d6","Chango")),(1.05,.70,1.45),0,-.1)
 def mansion():
     S=T.Static("hall"); gold=m("gold","#ffc21a",spec=.6,rough=.25); room(S,-5,5,-4.5,5.2,5.2,m("mwall","#0fa3a3"),m("mwalls","#0c8a92"),tex("mfl",1400,1360,arts.checker("#ff4f7b","#fff0dc",14)),gold,m("mceil","#ffd9b0"))
@@ -189,7 +189,7 @@ def props():
     G["trumpet"]=[T.add("trp",T.to_mesh("trp",T.join([TU([(0,0,0),(0,-.36,.02)],.016,10),lathe([(.016,0),(.030,.10),(.085,.18),(.10,.19)],22),TU([(0,-.06,.0),(0,-.10,-.085),(0,-.24,-.085),(0,-.28,.0)],.013,8)]+[TU([(0,-.14-.035*i,-.09),(0,-.14-.035*i,.055)],.012,8) for i in range(3)])),t,CH["hero"].neck,.004)]
     me=G["trumpet"][0].data; co=np.empty(len(me.vertices)*3); me.vertices.foreach_get("co",co); co=co.reshape(-1,3); a=len(TU([(0,0,0),(0,-.36,.02)],.016,10)[0]); b=a+4*22; q=co[a:b].copy(); co[a:b]=np.stack([q[:,0],-.36-q[:,2],q[:,1]+.02],1); me.vertices.foreach_set("co",co.ravel()); me.update()
     G["trumpet"][0].location=(0,-.33,-.20)
-    cup=T.add("cup",T.to_mesh("cup",lathe([(.045,-.08),(.06,.08)],18)),m("cups_","#ff3b3b"),CH["beard"].hand[1],.005); cup.matrix_local=Matrix.Translation((0,-.050,.075))@Matrix.Rotation(PI/2,4,"Y"); G["cup"]=[cup]
+    cup=T.add("cup",T.to_mesh("cup",lathe([(.045,-.08),(.06,.08)],18)),m("cups_","#ff3b3b"),CH["beard"].hand[1],.005); cup.matrix_local=Matrix.Translation((0,-.050,.075))@Matrix.Rotation(-PI/2,4,"Y"); G["cup"]=[cup]
     k=T.add("keyx",T.to_mesh("keyx",T.join([TU([(.045*math.cos(a),-.05,.17+.045*math.sin(a)) for a in np.linspace(0,6.28,14)],.012,8),TU([(0,-.05,.125),(0,-.05,.0)],.013,8),rbox((.05,.02,.02),(.03,-.05,.01),.003),rbox((.04,.02,.02),(.025,-.05,.045),.003)])),t,CH["hero"].hand[1],.004); G["key"]=[k]
 # ------------------------------------------------------------------ poses
 LEG={}
@@ -219,12 +219,12 @@ def arms(a,t=0.,sd=0.):
         elif q=="phone": L((.185,-.350,1.050),"phone",PH)
         elif q=="phoneR": R((.185,-.350,1.050),"phone",PH)
         elif q=="scroll": L((.185,-.350,1.050),"phone",PH); u=.5+.5*math.sin(t*5); R((.06,-.40,1.00+.05*u),"card",((-.45,-.5,.55),(-.3,.85,-.2)))
-        elif q=="wave": u=math.sin(t*9); R((.36+.05*u,-.14,1.43),"open",((.25*u+.15,-.05,1.),(0,-1,.1)))
+        elif q=="wave": u=math.sin(t*9); R((.50+.05*u,-.18,1.30),"open",((.30*u+.22,-.05,1.),(0,-1,.1)))
         elif q=="shrug": R((.40,-.24,1.00),"open",((.75,-.55,.15),(0,-.2,1.))); L((.40,-.24,1.00),"open",((.75,-.55,.15),(0,-.2,1.)))
         elif q=="desk": R((.20,-.34,.92),"flat",((-.25,-1,-.10),(0,0,-1))); L((.20,-.34,.92),"flat",((-.25,-1,-.10),(0,0,-1)))
         elif q=="type": u=.010*math.sin(t*19); R((.12,-.34,.93+u),"flat",((-.12,-1,-.2),(0,0,-1))); L((.12,-.34,.93-u),"flat",((-.12,-1,-.2),(0,0,-1)))
         elif q=="ice": R((.20,-.33,1.04),"hold",((-.85,-.40,.12),(-.25,.95,0)))
-        elif q=="icehigh": R((.30,-.10,1.44),"hold",((-.75,-.30,.55),(-.25,.95,0)))
+        elif q=="icehigh": R((.52,-.10,1.36),"hold",((-.85,-.40,.12),(-.25,.95,0)))
         elif q=="ear": R((.335,-.07,1.36),"flat",((-.10,-.10,1.),(-1,-.1,0)))
         elif q=="up": R((.43,-.10,1.62),"hold",((0,-.1,1.),(0,-1,0))); L((.43,-.10,1.62),"hold",((0,-.1,1.),(0,-1,0)))
         elif q=="cheeks": R((.30,-.20,1.17),"flat",((-.18,-.12,1.),(-1,.35,0))); L((.30,-.20,1.17),"flat",((-.18,-.12,1.),(-1,.35,0)))

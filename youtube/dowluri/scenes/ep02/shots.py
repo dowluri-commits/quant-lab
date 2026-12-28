@@ -101,7 +101,7 @@ def whowas(t,d): light("indoor"); on("gdesk"); P("boss",0,.05,0,"desk","suspect"
 def gregmad(t,d): light("party" if False else "indoor"); on("gdesk"); P("boss",0,.05,0,"desk","worry",t,a2="cheeks",p=s(t,.8,1.2),look=(.7*math.sin(t*5),.1),head=(8*math.sin(t*4),0,6*math.sin(t*3)),lean=(0,4*math.sin(t*4)),blinks=False); cam((0,-2.2,1.55),(0,0,1.55),31,t/d,(0,-1.7,1.58),t=t)
 # ---- park
 CR=[("kid",-1.7,2.0,0,"rest"),("teen",-.9,2.4,0,"phoneR"),("pony",2.2,1.9,0,"rest"),("gran",2.9,1.5,0,"rest")]
-def goosereveal(t,d): light("gold"); on("day"); gooseP("goose",0,0,lerp(-70,-6,bk(t,.75,.3)),False,t); cam((.12,-2.0,.85),(0,-.1,1.02),lerp(32,52,s(t,.9,1.5)),t=t)
+def goosereveal(t,d): light("gold"); on("day"); gooseP("goose",0,0,lerp(-70,-6,bk(t,.75,.3)),False,t); cam((.12,-2.0,.85),(0,-.1,1.02),lerp(32,44,s(t,.9,1.5)),s(t,.9,1.5),a1=(0,-.1,1.13),t=t)
 def parkwide(t,d): light("day"); on("day","ice"); P(H,-.9,.1,10,"ice","happy",t,look=(.2,.4)); gooseP("goose",1.7,.3,-75,False,t); cam((.3,-5.4,1.9),(.2,.6,1.15),29,t/d,(.25,-4.7,1.75),t=t)
 def icecream(t,d): light("day"); on("day","ice"); P(H,0,0,0,"ice","grin",t,look=(.35,.65),head=(8,9,6)); cam((.35,-1.75,1.42),(.03,0,1.36),33,t/d,(.25,-1.5,1.42),t=t)
 def goosestare(t,d): light("gold"); on("day"); gooseP("goose",0,0,0,False,t); cam((0,-1.9,1.22),(0,-.3,1.24),lerp(42,95,s(t,.2,d)),t=t)
@@ -193,7 +193,8 @@ if __name__=="__main__":
     # shots.py still PLACE W SAMPLES OUT [names] | shots.py work PLACES W SAMPLES OUT PARITY
     mode,places,Wd,Sm,out=sys.argv[1],sys.argv[2].split(","),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; os.makedirs(out,exist_ok=True); place=places[0]; t0=time.time()
     if mode=="still":
-        want=sys.argv[6].split(",") if len(sys.argv)>6 else None; want=want and {q.split("@")[0]:float((q+"@.62").split("@")[1]) for q in want}; jobs=[(a+int((b-a)*(want[n] if want else .62)),f"{out}/{place}_{n}") for a,b,p,n in SL.SH if p==place and (not want or n in want)]
+        want=[(q+"@.62").split("@")[:2] for q in sys.argv[6].split(",")] if len(sys.argv)>6 else [(n,".62") for a,b,p,n in SL.SH if p==place]; SP={n:(a,b) for a,b,p,n in SL.SH if p==place}
+        jobs=[(SP[n][0]+int((SP[n][1]-SP[n][0])*float(u)),f"{out}/{place}_{n}"+("" if u==".62" else f"_{int(float(u)*100):02d}")) for n,u in want if n in SP]
     else: par=int(sys.argv[6]); jobs=[(f,f"{out}/f_{f:05d}") for a,b,p,n in SL.SH if p==place for f in range(a,b) if f%2==par]
     jobs=[j for j in jobs if mode=="still" or not os.path.exists(j[1]+".png")]
     if not jobs and place!="port": sys.exit()
