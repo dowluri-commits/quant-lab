@@ -31,7 +31,7 @@ def tree(S,x,y,s,a,b,seed=1):
 # ------------------------------------------------------------------ places
 def street():
     S=T.Static("street"); S.quad((-9,-1.6,0),(18,0,0),(0,3.6,0),tex("pav",1800,360,arts.pavers)); S.quad((-14,-9,-.12),(28,0,0),(0,7.45,0),m("road","#4d7f8c"))
-    S.box((18,.16,.14),(0,-1.62,-.05),m("kerb","#ffd9a0"))
+    S.box((18,.16,.14),(0,-1.62,-.05),m("kerb","#e2cda6"))
     for i in range(9): S.quad((-9+i*2.2,-4.9,-.115),(1.2,0,0),(0,.16,0),m("dash","#ffe14d"))
     S.build()
     for g,n in(("day",False),("night",True)):
@@ -39,15 +39,15 @@ def street():
         plate(g,"sky"+g,46,17,tex("sky"+g,1400,520,arts.sky("#043d44","#066997",None,120,"#ffe9a8") if n else arts.sky("#17b4ff","#ffd9ec"),1.0),(0,9,6))
         plate(g,"housesb"+g,17,5.2,tex("houses"+g),(0,-9.2,2.6),0,PI); plate(g,"skyb"+g,46,17,tex("sky"+g),(0,-13,6),0,PI)
     for i,x in enumerate((-3.6,-1.1,2.2,4.6)):                    # steps, planters
-        grp("deco",f"step{i}",rbox((.9,.34,.16),(x,1.84,.08)),m("step","#ffd3a8"))
+        grp("deco",f"step{i}",rbox((.9,.34,.16),(x,1.84,.08)),m("step","#dfc49c"))
         grp("deco",f"pl{i}",T.join([rbox((.42,.30,.34),(x+.78,1.80,.17),.03)]),m(f"plc{i%2}",("#0780b8","#ff3f81")[i%2]))
         grp("deco",f"bush{i}",T.join([E(.17,(x+.78+dx,1.78,.46+dz),14,9) for dx,dz in((-.12,0),(.12,.02),(0,.13))]),m("bush","#12a35b"),.006,True)
     for x in(-2.4,3.3):
-        grp("deco",f"lamp{x}",T.join([TU([(x,-1.25,0),(x,-1.25,2.7),(x+.25,-1.25,2.95),(x+.5,-1.25,2.85)],.045,10),lathe([(.13,0),(.13,.06),(.06,.3)],16,c=(x,-1.25,0))]),m("lampp","#0f7f8c"),.007,True); grp("deco",f"lampb{x}",E((.15,.15,.12),(x+.5,-1.25,2.78),16,10),m("lampb","#fff1a8",emit=1.6))
+        grp("deco",f"lamp{x}",T.join([TU([(x,-1.25,0),(x,-1.25,2.7),(x+.25,-1.25,2.95),(x+.5,-1.25,2.85)],.045,10),lathe([(.13,0),(.13,.06),(.06,.3)],16,c=(x,-1.25,0))]),m("lampp","#2b6670"),.007,True); grp("deco",f"lampb{x}",E((.15,.15,.12),(x+.5,-1.25,2.78),16,10),m("lampb","#fff1a8",emit=1.6))
     # glass door on the camera side
     fr=m("dframe","#ffb11a")
     grp("door","dfr",T.join([rbox((.13,.12,2.75),(s*.72,-.40,1.37),.02) for s in(-1,1)]+[rbox((1.57,.12,.14),(0,-.40,2.70),.02),rbox((1.57,.12,.12),(0,-.40,.05),.02)]),fr)
-    grp("door","dwall",T.join([rbox((3.2,.16,3.6),(s*2.40,-.40,1.8),.0) for s in(-1,1)]+[rbox((1.7,.16,.9),(0,-.40,3.2),.0)]),m("dwall","#c2185b"))
+    grp("door","dwall",T.join([rbox((3.2,.16,3.6),(s*2.40,-.40,1.8),.0) for s in(-1,1)]+[rbox((1.7,.16,.9),(0,-.40,3.2),.0)]),m("dwall","#a8433a"))
     grp("door","dshine",([(-.55,-.415,1.9),(-.30,-.415,2.5),(-.16,-.415,2.5),(-.55,-.415,1.56)],[(0,1,2,3)]),mat("dsh",(1,1,1),alpha=.30,emit=1.),0)
     grp("door","dh",TU([(.55,-.47,1.05),(.55,-.52,1.05),(.55,-.52,1.45),(.55,-.47,1.45)],.022,10),m("dhm","#0780b8"),.005,True)
     plate("door","dsign",.42,.17,tex("pull",630,255,arts.sign("PULL",None,"#0780b8","#fff6d6")),(.30,-.425,.86))
@@ -59,35 +59,35 @@ def street():
     grp("car","cl",T.join([E((.05,.12,.09),(-1.50,y+s*.36,.60),14,9) for s in(-1,1)]),m("clight","#fff1a8",emit=1.2),.005,True)
     o=plate("note","note",.46,.32,tex("note",690,480,arts.sign("Sorry.",None,"#fff27a","#055d86","Gochi Hand","#fff27a")),(-1.05,-1.36,1.02),-.75,-.12); 
     # ice cream truck
-    grp("truck","tb",T.join([rbox((3.6,1.5,1.9),(.3,1.0,1.25),.14),rbox((.9,1.4,1.1),(-1.75,1.0,.86),.16)]),m("tbody","#ff9ecb"))
+    grp("truck","tb",T.join([rbox((3.6,1.5,1.9),(.3,1.0,1.25),.14),rbox((.9,1.4,1.1),(-1.75,1.0,.86),.16)]),m("tbody","#f3e3c3"))
     grp("truck","ts",T.join([rbox((3.62,1.52,.16),(.3,1.0,z),.02) for z in(.55,.85)]),m("tstr","#19b5c4"),0)
-    grp("truck","thw",rbox((1.7,.10,.80),(.35,.24,1.55),.03),m("thole","#6e1a2e"),.006); grp("truck","tsh",rbox((1.9,.42,.07),(.35,.10,1.12),.02),m("dframe","#ffb11a"))
-    grp("truck","taw",T.join([rbox((.24,.62,.05),(-.49+.24*i,-.02,2.02),.01) for i in range(0,8,2)]),m("dwall","#c2185b")); grp("truck","taw2",T.join([rbox((.24,.62,.05),(-.49+.24*i,-.02,2.02),.01) for i in range(1,8,2)]),m("cream2","#fff6e4"))
+    grp("truck","thw",rbox((1.7,.10,.80),(.35,.24,1.55),.03),m("thole","#4a1f22"),.006); grp("truck","tsh",rbox((1.9,.42,.07),(.35,.10,1.12),.02),m("dframe","#ffb11a"))
+    grp("truck","taw",T.join([rbox((.24,.62,.05),(-.49+.24*i,-.02,2.02),.01) for i in range(0,8,2)]),m("dwall","#a8433a")); grp("truck","taw2",T.join([rbox((.24,.62,.05),(-.49+.24*i,-.02,2.02),.01) for i in range(1,8,2)]),m("cream2","#fff6e4"))
     grp("truck","tcone",lathe([(.03,0),(.30,.75)],20,c=(1.2,1.0,2.15)),m("cone","#f2a24a")); grp("truck","tice",T.join([E(.36,(1.2,1.0,3.05),20,12),E(.25,(1.2,1.0,3.38),18,10),E(.09,(1.22,1.0,3.66),12,8)]),m("ice","#ff4f93"),.008,True)
     plate("truck","tsign",1.6,.42,tex("tsign",1200,315,arts.sign("MR. DRIPPY","probably dairy","#0781ba","#ffe14d","Chango","#19b5c4")),(.35,.232,2.33)); 
     G["truck"]+= [grp("_",f"tt{x}",(np.array([(x+.32*math.cos(a),.30+d,.32+.32*math.sin(a)) for d in(-.1,.1) for a in np.arange(26)*T.TAU/26]),[tuple(range(26)),tuple(range(51,25,-1))]+[(i,26+i,26+(i+1)%26,(i+1)%26) for i in range(26)]),w_) for x in(-1.3,1.4)]
     p=T.join([rbox((.08,.08,1.5),(1.15,.9,.75),.01)]); grp("sold","sp",p,m("post","#fff3d6")); plate("sold","sb",1.25,.80,tex("soldb",1000,640,arts.sign("SOLD","to a person hit by a door","#12a35b","#fff6d6","Chango")),(1.15,.85,1.55),0,-.1)
 def bedroom():
-    S=T.Static("bed"); room(S,-3.2,3.0,-3.2,2.1,2.9,tex("wpfish",1600,760,arts.paper_bed),m("wpside","#055a81"),tex("bfl",900,900,arts.planks("#ff9a3d","#ffb35c",2,13)),m("bskirt","#ffd23f"),m("bceil","#136570"))
-    S.box((.10,1.35,1.0),(-1.62,1.05,.62),m("hboard","#ff3f81")); S.box((2.7,1.25,.24),(-.30,1.05,.17),m("bframe","#ff3f81")); S.box((2.6,1.2,.24),(-.30,1.05,.38),m("mattr","#fff0dc"),.07)
-    S.box((.52,.42,.55),(-2.05,.72,.27),m("nstand","#19b5c4")); S.box((.38,.02,.16),(-2.05,.50,.30),m("bskirt","#ffd23f")); S.put(E(.025,(-2.05,.48,.30),10,8),m("hboard","#ff3f81"),True)
-    S.box((1.72,.10,1.32),(1.25,2.06,1.70),m("bskirt","#ffd23f")); S.quad((.47,2.0,1.12),(1.56,0,0),(0,0,1.16),tex("bwin",1200,890,lambda c,w,h:(arts.sky("#05434b","#a8344f",None,70,"#ffe9a8")(c,w,h),arts.skyline(c,w,h,.9,("#116570","#055a81","#055d86")))[0],1.0))
-    S.box((.05,.12,1.2),(1.25,1.99,1.70),m("bskirt","#ffd23f")); S.box((1.6,.12,.05),(1.25,1.99,1.70),m("bskirt","#ffd23f"))
+    S=T.Static("bed"); room(S,-3.2,3.0,-3.2,2.1,2.9,tex("wpfish",1600,760,arts.paper_bed),m("wpside","#055a81"),tex("bfl",900,900,arts.planks("#b57a45","#c58b54",2,13)),m("bskirt","#f1e2c4"),m("bceil","#136570"))
+    S.box((.10,1.35,1.0),(-1.62,1.05,.62),m("hboard","#9a5a33")); S.box((2.7,1.25,.24),(-.30,1.05,.17),m("bframe","#8a4f2d")); S.box((2.6,1.2,.24),(-.30,1.05,.38),m("mattr","#fff0dc"),.07)
+    S.box((.52,.42,.55),(-2.05,.72,.27),m("nstand","#a4683c")); S.box((.38,.02,.16),(-2.05,.50,.30),m("bskirt","#f1e2c4")); S.put(E(.025,(-2.05,.48,.30),10,8),m("hboard","#9a5a33"),True)
+    S.box((1.72,.10,1.32),(1.25,2.06,1.70),m("bskirt","#f1e2c4")); S.quad((.47,2.0,1.12),(1.56,0,0),(0,0,1.16),tex("bwin",1200,890,lambda c,w,h:(arts.sky("#05434b","#a8344f",None,70,"#ffe9a8")(c,w,h),arts.skyline(c,w,h,.9,("#116570","#055a81","#055d86")))[0],1.0))
+    S.box((.05,.12,1.2),(1.25,1.99,1.70),m("bskirt","#f1e2c4")); S.box((1.6,.12,.05),(1.25,1.99,1.70),m("bskirt","#f1e2c4"))
     for i in range(8): S.box((.10,.16,.62),(.78+.135*i,1.94,.48),m("rad","#fff0dc"),.04)
-    S.put(TU([(2.45,1.4,.02),(2.45,1.4,.35)],.03,8),m("lampp","#0f7f8c")); 
+    S.put(TU([(2.45,1.4,.02),(2.45,1.4,.35)],.03,8),m("lampp","#2b6670")); 
     for k,(x,y,z,q) in enumerate(((2.1,-.1,.10,"#a8f02e"),(2.35,.15,.12,"#ff6a4d"),(1.95,.2,.17,"#19b5c4"),(2.2,.05,.24,"#ffd23f"))): S.put(E((.26,.20,.10),(x,y,z),16,8),m(q,q),True)
     S.quad((-2.95,2.05,1.35),(.75,0,0),(0,0,1.0),tex("p1",600,800,arts.sign("NAP","is a sport","#19b5c4","#fff6d6","Shrikhand","#ff6a4d")))
     S.build(); G["_"]=[]
-    grp("lampon","nl",lathe([(.09,0),(.10,.03),(.03,.06),(.03,.22)],16,c=(-2.18,.78,.545)),m("hboard","#ff3f81")); G["lampon"].append(T.add("nls",T.to_mesh("nls",lathe([(.17,.0),(.09,.20)],20,c=(-2.18,.78,.76))),m("shade","#ffe07a",emit=1.1),None,.006))
+    grp("lampon","nl",lathe([(.09,0),(.10,.03),(.03,.06),(.03,.22)],16,c=(-2.18,.78,.545)),m("hboard","#9a5a33")); G["lampon"].append(T.add("nls",T.to_mesh("nls",lathe([(.17,.0),(.09,.20)],20,c=(-2.18,.78,.76))),m("shade","#ffe07a",emit=1.1),None,.006))
     grp("clock","ck",rbox((.36,.14,.19),(-1.93,.60,.645),.03),m("ckb","#ff6a4a",spec=.5,rough=.3),.005)
     for s in("3:05","3:06","3:07","8:30"): plate("ck"+s,"cks"+s,.30,.13,tex("ck"+s,1260,546,arts.clock(s),1.0),(-1.93,.525,.645))
-    grp("blanket","bl",T.clay("bl",[rbox((1.75,1.22,.20),(.12,1.03,.60),.08),E((.80,.38,.24),(-.05,1.02,.62))],.03,6,.6) if 0 else T.join([rbox((1.80,1.26,.20),(.32,1.04,.62),.09),E((.86,.40,.28),(.25,1.02,.62),24,14)]),m("blan","#ff6a2b"),.008,True)
+    grp("blanket","bl",T.clay("bl",[rbox((1.75,1.22,.20),(.12,1.03,.60),.08),E((.80,.38,.24),(-.05,1.02,.62))],.03,6,.6) if 0 else T.join([rbox((1.80,1.26,.20),(.32,1.04,.62),.09),E((.86,.40,.28),(.25,1.02,.62),24,14)]),m("blan","#d9673a"),.008,True)
     grp("blanket","blf",rbox((.22,1.27,.10),(-.53,1.04,.70),.05),m("blanf","#ffe14d"),.007); grp("pillow","pil",E((.33,.50,.14),(-1.12,1.04,.60),24,12),m("pillow","#d9fbff"),.008,True)
 def office():
-    S=T.Static("office"); room(S,-4.2,4.2,-3.4,4.2,2.9,m("owall","#ff8f6b"),m("owalls","#ff7752"),tex("ofl",1200,1080,arts.checker("#0781ba","#088ecc",18)),m("oskirt","#fff0d0"),m("oceil","#ffe6c9"))
+    S=T.Static("office"); room(S,-4.2,4.2,-3.4,4.2,2.9,m("owall","#e6d9bd"),m("owalls","#d9c9a8"),tex("ofl",1200,1080,arts.checker("#b9b2a2","#c9c2b1",14)),m("oskirt","#fff0d0"),m("oceil","#ffe6c9"))
     S.box((3.6,.1,1.5),(1.2,4.16,1.75),m("oskirt","#fff0d0")); S.quad((-.5,4.09,1.08),(3.4,0,0),(0,0,1.34),tex("owin",1500,600,lambda c,w,h:(arts.sky("#25a8f5","#ffe9c9")(c,w,h),c.scale(1,1.5),arts.city(("#ff8a6b","#f2b45c","#8ee0d0","#5fb8cf","#e8718f"),4)(c,w,h*.72))[0],1.0))
     for x in(.62,1.74): S.box((.07,.12,1.4),(x,4.08,1.75),m("oskirt","#fff0d0"))
-    part,dk,lg=m("part","#12b0a2"),m("odesk","#ffcf2e"),m("oleg","#c2185b")
+    part,dk,lg=m("part","#2f8f86"),m("odesk","#c88b4e"),m("oleg","#5a3a2a")
     for x in(-2.9,0,2.9):
         S.box((2.5,.09,1.18),(x,1.15,.59),part,.02); S.box((2.52,.12,.06),(x,1.15,1.20),lg)
         S.box((.09,1.6 if x else .55,1.18),(x+1.35,.35 if x else .86,.59),part,.02)
@@ -98,7 +98,7 @@ def office():
     grp("desk","dk",T.join([rbox((1.9,.72,.06),(0,-.62,.80),.02)]),dk); grp("desk","dkl",T.join([rbox((.08,.6,.78),(s*.85,-.62,.39),.01) for s in(-1,1)]+[rbox((1.7,.04,.5),(0,-.36,.5),.01)]),lg)
     grp("desk","kb",rbox((.44,.16,.025),(0,-.60,.845),.008),m("kb","#fff3d6"),.004); grp("desk","mug",lathe([(.05,0),(.055,.12)],18,c=(.62,-.62,.83)),m("mug","#ff3f81"),.005); grp("desk","stap",T.join([E((.035,.035,.035),(-.62+.05*i,-.60,.85+.03*(i%2)),10,8) for i in range(4)]),m("ducks","#ff7a1f"),.004,True)
     plate("desk","plate",.42,.12,tex("nplate",840,240,arts.sign("Hey You",None,"#0780b8","#fff6d6","Fredoka")),(-.55,-.985,.90)); grp("desk","platb",rbox((.44,.05,.14),(-.55,-.955,.90),.01),dk,.005)
-    grp("gdesk","gd",rbox((2.0,.8,.08),(0,-.62,.84),.02),m("gdk","#7a1f5a")); grp("gdesk","gdf",rbox((1.9,.06,.8),(0,-.95,.42),.01),m("gdk2","#a02c78"),.006); grp("gdesk","gph",T.join([rbox((.22,.2,.07),(.62,-.62,.91),.02),TU([(.52,-.62,.99),(.62,-.62,1.02),(.72,-.62,.99)],.03,10)]),m("gphn","#ffcf2e"),.005)
+    grp("gdesk","gd",rbox((2.0,.8,.08),(0,-.62,.84),.02),m("gdk","#6b3d26")); grp("gdesk","gdf",rbox((1.9,.06,.8),(0,-.95,.42),.01),m("gdk2","#7d4a2e"),.006); grp("gdesk","gph",T.join([rbox((.22,.2,.07),(.62,-.62,.91),.02),TU([(.52,-.62,.99),(.62,-.62,1.02),(.72,-.62,.99)],.03,10)]),m("gphn","#ffcf2e"),.005)
     plate("gdesk","gplate",.5,.14,tex("gplate",1000,280,arts.sign("GREG",None,"#ffb11a","#6e1a2e","Chango","#6e1a2e")),(-.45,-.985,.96)); grp("gdesk","gpb",rbox((.52,.05,.16),(-.45,-.955,.96),.01),m("gphn","#ffcf2e"),.005)
 def ST(pts,radii,seg=24,flat=1.,k=9):
     """tube through a smooth curve instead of straight pieces"""
@@ -123,35 +123,35 @@ def goose(name):
     G[name+"_r"]=r; return r
 def park():
     S=T.Static("park"); S.quad((-12,-7,0),(24,0,0),(0,13,0),tex("grass",2000,1080,arts.grass)); 
-    S.put((np.array([(.9+3.1*math.cos(a)*(1+.10*math.sin(3*a)),2.6+1.25*math.sin(a),.015) for a in np.arange(48)*T.TAU/48]),[tuple(range(48))]),m("pondr","#ffe3a3")); S.put((np.array([(.9+2.95*math.cos(a)*(1+.10*math.sin(3*a)),2.6+1.13*math.sin(a),.03) for a in np.arange(48)*T.TAU/48]),[tuple(range(48))]),m("pond","#12b4ea",spec=.6,rough=.08))
+    S.put((np.array([(.9+3.1*math.cos(a)*(1+.10*math.sin(3*a)),2.6+1.25*math.sin(a),.015) for a in np.arange(48)*T.TAU/48]),[tuple(range(48))]),m("pondr","#e2cda6")); S.put((np.array([(.9+2.95*math.cos(a)*(1+.10*math.sin(3*a)),2.6+1.13*math.sin(a),.03) for a in np.arange(48)*T.TAU/48]),[tuple(range(48))]),m("pond","#12b4ea",spec=.6,rough=.08))
     for x,y in((-.3,2.4),(1.9,2.9),(2.4,2.2)): S.put((np.array([(x+.22*math.cos(a),y+.12*math.sin(a),.04) for a in np.linspace(.4,6.0,20)]),[tuple(range(20))]),m("lily","#12a35b"))
     for i,(x,y,s,a,b) in enumerate(((-4.2,3.4,1.25,"#ff5f8f","#ff86ab"),(-2.6,4.8,1.0,"#ff9a1f","#ffb84d"),(4.9,3.6,1.3,"#088ecc","#088ecc"),(3.4,5.1,1.0,"#ff5f8f","#ff86ab"),(-6.3,4.8,1.4,"#12a35b","#2ec97a"),(6.8,5.2,1.3,"#ff9a1f","#ffb84d"))): tree(S,x,y,s,a,b,i)
-    S.box((1.5,.40,.06),(-2.5,1.25,.46),m("bench","#ff6a2b")); S.box((1.5,.06,.40),(-2.5,1.45,.78),m("bench","#ff6a2b"))
-    for s in(-.6,.6): S.box((.08,.42,.46),(-2.5+s,1.27,.23),m("lampp","#0f7f8c"))
+    S.box((1.5,.40,.06),(-2.5,1.25,.46),m("bench","#b9703c")); S.box((1.5,.06,.40),(-2.5,1.45,.78),m("bench","#b9703c"))
+    for s in(-.6,.6): S.box((.08,.42,.46),(-2.5+s,1.27,.23),m("lampp","#2b6670"))
     S.build(); plate("day","psky",46,17,tex("psky",1400,520,arts.soft(5600,2080,lambda c,w,h:(arts.sky("#1a9bf5","#ffe6cf")(c,w,h),arts.city(("#ff8a6b","#f2b45c","#8ee0d0","#5fb8cf","#e8718f","#d8c3a0"))(c,w,h)),.20),1.0),(0,9,5.4))
     goose("goose"); goose("goose2")
     grp("ice","cn",lathe([(.006,-.10),(.045,.07)],16),m("cone","#f2a24a"),.004,True,CH["hero"].hand[1]); G["ice"].append(T.add("ic",T.to_mesh("ic",T.join([E(.062,(0,0,.105),16,10),E(.046,(0,0,.175),14,9)]),True),m("ice","#ff4f93"),CH["hero"].hand[1],.004))
     for o in G["ice"]: o.matrix_local=Matrix.Translation((0,-.050,.075))@Matrix.Rotation(-PI/2,4,"Y")
     grp("sold","sp",rbox((.08,.08,1.4),(1.05,.75,.7),.01),m("post","#fff3d6")); plate("sold","sb",1.15,.74,tex("soldp",1000,640,arts.sign("SOLD","geese: see owner","#ff2f6e","#fff6d6","Chango")),(1.05,.70,1.45),0,-.1)
 def mansion():
-    S=T.Static("hall"); gold=m("gold","#ffc21a",spec=.6,rough=.25); room(S,-5,5,-4.5,5.2,5.2,m("mwall","#0fa3a3"),m("mwalls","#0c8a92"),tex("mfl",1400,1360,arts.checker("#ff4f7b","#fff0dc",14)),gold,m("mceil","#ffd9b0"))
+    S=T.Static("hall"); gold=m("gold","#ffc21a",spec=.6,rough=.25); room(S,-5,5,-4.5,5.2,5.2,m("mwall","#0fa3a3"),m("mwalls","#0c8a92"),tex("mfl",1400,1360,arts.checker("#2f2a28","#efe3cd",14)),gold,m("mceil","#ffd9b0"))
     for x in(-4.3,-2.4,2.4,4.3): S.put(lathe([(.34,0),(.34,.16),(.24,.24),(.21,2.2),(.24,4.3),(.36,4.5),(.36,4.7)],24,c=(x,4.4,0)),m("col","#ffe9d0"),True)
-    for i in range(12): S.box((2.6-.02*i,.30,.18),(0,4.9-.26*(11-i)+.0,.09+.18*i),m("stair","#fff0dc")); S.box((1.3,.31,.03),(0,4.895-.26*(11-i),.19+.18*i),m("carpet","#0887c2"),.0); S.box((1.3,.03,.19),(0,4.75-.26*(11-i)-.012,.10+.18*i),m("carpet","#0887c2"),.0)
+    for i in range(12): S.box((2.6-.02*i,.30,.18),(0,4.9-.26*(11-i)+.0,.09+.18*i),m("stair","#fff0dc")); S.box((1.3,.31,.03),(0,4.895-.26*(11-i),.19+.18*i),m("carpet","#8c2430"),.0); S.box((1.3,.03,.19),(0,4.75-.26*(11-i)-.012,.10+.18*i),m("carpet","#8c2430"),.0)
     for s in(-1,1): S.put(TU([(s*1.36,2.0,.9),(s*1.36,4.9,3.0)],.06,12),gold,True); [S.put(TU([(s*1.36,2.0+.48*k,.05+.33*k),(s*1.36,2.0+.48*k,.9+.345*k)],.025,8),gold,True) for k in range(7)]
     S.box((1.5,.10,1.95),(0,5.14,3.55),gold); S.quad((-.65,5.07,2.68),(1.3,0,0),(0,0,1.75),tex("mehero",780,1050,arts.photo("hero")))
     for x in(-3.35,3.35): S.box((1.1,.10,2.3),(x,5.16,2.2),gold); S.quad((x-.47,5.09,1.13),(.94,0,0),(0,0,2.14),tex("mwin",470,1070,arts.sky("#ff7ab8","#ffe27a","#fff6e4"),1.0))
-    S.put(lathe([(.30,0),(.30,.5),(.24,.55)],20,c=(-3.1,1.7,0)),m("ped","#0887c2")); S.put(T.join([E((.17,.26,.16),(-3.1,1.7,.80)),TU([(-3.1,1.56,.88),(-3.1,1.48,1.05),(-3.1,1.50,1.22)],[.09,.05,.05],12),E(.075,(-3.1,1.46,1.25)),TU([(-3.1,1.40,1.25),(-3.1,1.28,1.24)],[.035,.012],8)]),gold,True)
+    S.put(lathe([(.30,0),(.30,.5),(.24,.55)],20,c=(-3.1,1.7,0)),m("ped","#7d1f2b")); S.put(T.join([E((.17,.26,.16),(-3.1,1.7,.80)),TU([(-3.1,1.56,.88),(-3.1,1.48,1.05),(-3.1,1.50,1.22)],[.09,.05,.05],12),E(.075,(-3.1,1.46,1.25)),TU([(-3.1,1.40,1.25),(-3.1,1.28,1.24)],[.035,.012],8)]),gold,True)
     for x,z in((0,4.1),): S.put(TU([(x,1.0,z),(x,1.0,5.2)],.02,8),gold); [S.put(T.join([TU([(x,1.0,z),(x+.55*math.cos(a),1.0+.55*math.sin(a),z-.12),(x+.75*math.cos(a),1.0+.75*math.sin(a),z+.10)],.022,8)]),gold,True) or S.put(E(.07,(x+.75*math.cos(a),1.0+.75*math.sin(a),z+.19),12,8),m("mbulb","#fff3b8",emit=1.8),True) for a in np.arange(8)*T.TAU/8]
     S.build(); G["day"]=[]
-    grp("sofa","so",T.join([rbox((2.3,.85,.34),(0,.12,.30),.10),rbox((2.3,.24,.80),(0,.52,.62),.10),rbox((.26,.85,.56),(-1.1,.12,.42),.10),rbox((.26,.85,.56),(1.1,.12,.42),.10)]),m("sofa","#088ecc")); grp("sofa","sol",T.join([rbox((.1,.1,.14),(s*1.0,y,.07)) for s in(-1,1) for y in(-.2,.4)]),gold)
+    grp("sofa","so",T.join([rbox((2.3,.85,.34),(0,.12,.30),.10),rbox((2.3,.24,.80),(0,.52,.62),.10),rbox((.26,.85,.56),(-1.1,.12,.42),.10),rbox((.26,.85,.56),(1.1,.12,.42),.10)]),m("sofa","#a8462c")); grp("sofa","sol",T.join([rbox((.1,.1,.14),(s*1.0,y,.07)) for s in(-1,1) for y in(-.2,.4)]),gold)
     grp("table","tb",T.join([lathe([(.70,.62),(.70,.68)],36,c=(0,-.2,0)),lathe([(.30,0),(.30,.04),(.05,.10),(.05,.62)],20,c=(0,-.2,0))]),gold)
-    grp("party","ball",E(.34,(0,.9,3.05),22,14),mat("ball",hexc("#cfe6ff"),spec=.9,rough=.1,metal=.6),.008); grp("party","tab",rbox((3.4,.6,.95),(0,2.0,.47),.03),m("sofa","#088ecc")); grp("party","cups",T.join([lathe([(.05,0),(.07,.16)],14,c=(-1.3+.35*i,1.9,.95)) for i in range(8)]),m("cups_","#ff3b3b"),.005)
+    grp("party","ball",E(.34,(0,.9,3.05),22,14),mat("ball",hexc("#cfe6ff"),spec=.9,rough=.1,metal=.6),.008); grp("party","tab",rbox((3.4,.6,.95),(0,2.0,.47),.03),m("sofa","#a8462c")); grp("party","cups",T.join([lathe([(.05,0),(.07,.16)],14,c=(-1.3+.35*i,1.9,.95)) for i in range(8)]),m("cups_","#ff3b3b"),.005)
     grp("party","bun",T.join([(np.array([(-4+.8*i+dx,3.0,3.3-.35*math.sin((i+.5)*PI/10)+dz) for dx,dz in((-.24,0),(.24,0),(0,-.42))]),[(0,1,2)]) for i in range(0,10,2)]),m("bun1","#ffe14d",emit=.9),0); grp("party","bun2",T.join([(np.array([(-4+.8*i+dx,3.0,3.3-.35*math.sin((i+.5)*PI/10)+dz) for dx,dz in((-.24,0),(.24,0),(0,-.42))]),[(0,1,2)]) for i in range(1,10,2)]),m("bun2","#a8f02e",emit=.9),0)
 def bathroom():
-    S=T.Static("bath"); t=tex("bt",1280,960,arts.btiles); room(S,-2.6,2.6,-3.2,1.4,2.7,t,t,tex("bfl2",900,800,arts.checker("#116570","#fff0dc",12)),m("bsk","#ff4f7b"),m("bcl","#ffe9d0"))
+    S=T.Static("bath"); t=tex("bt",1280,960,arts.btiles); room(S,-2.6,2.6,-3.2,1.4,2.7,t,t,tex("bfl2",900,800,arts.checker("#2f6f5e","#f1e6d2",12)),m("bsk","#2f6f5e"),m("bcl","#ffe9d0"))
     S.put(T.join([rbox((1.9,.80,.55),(1.35,.92,.38),.16)]),m("tub","#fff6ec")); S.box((1.62,.54,.06),(1.35,.92,.63),m("water","#5fd8ff"),.02); S.put(T.join([E(.10,(1.0+.16*i,.85+.1*(i%2),.68),12,8) for i in range(6)]),m("foam","#ffffff"),True)
     S.put(T.join([E((.09,.13,.08),(1.75,.85,.73)),E(.06,(1.75,.77,.84))]),m("duck","#ffcf1a"),True); S.put(TU([(1.75,.73,.84),(1.75,.67,.835)],[.025,.012],8),m("gor","#ff8a1f"),True)
-    S.put(lathe([(.14,0),(.12,.25),(.22,.40),(.23,.43)],24,1,1.2,(-1.95,.72,0)),m("tub","#fff6ec"),True); S.box((.46,.18,.42),(-1.95,1.24,.68),m("tub","#fff6ec"),.04); S.put(lathe([(.235,.43),(.235,.47)],24,1,1.2,(-1.95,.72,0)),m("seat","#ff4f7b"),True)
+    S.put(lathe([(.14,0),(.12,.25),(.22,.40),(.23,.43)],24,1,1.2,(-1.95,.72,0)),m("tub","#fff6ec"),True); S.box((.46,.18,.42),(-1.95,1.24,.68),m("tub","#fff6ec"),.04); S.put(lathe([(.235,.43),(.235,.47)],24,1,1.2,(-1.95,.72,0)),m("seat","#d9573f"),True)
     S.box((.95,.05,.75),(.95,1.37,1.75),m("dframe","#ffb11a")); S.quad((.52,1.335,1.42),(.86,0,0),(0,0,.66),m("mirr","#c9f6ff")); S.build(); G["_"]=[]
     cw=m("cuck","#7d1029"); cx,cz=-.45,2.02                                      # cuckoo clock with split-flap numbers
     grp("wclock","wcr",T.join([rbox((.62,.10,.06),(cx,1.32,cz+z),.015) for z in(-.145,.145)]+[rbox((.07,.10,.30),(cx+x,1.32,cz),.015) for x in(-.275,.275)]+[rbox((.60,.03,.32),(cx,1.355,cz),.0)]),cw,.005)
@@ -161,11 +161,11 @@ def bathroom():
     grp("goosepop","gph",T.join([E((.052,.062,.050),(0,0,0),18,12),TU([(0,.02,-.02),(0,.16,-.05)],[.032,.030],12)]),m("gw","#fffaf0"),.005,True); grp("goosepop","gpb",TU([(0,-.05,-.005),(0,-.125,-.018)],[.026,.008],12),m("gor","#ff8a1f"),.004,True); grp("goosepop","gpe",T.join([E((.010,.010,.012),(x*.034,-.046,.016),8,6) for x in(-1,1)]),m("gk","#0a2a2c"),0,True)
     grp("pend","pn",T.join([rbox((.014,.014,.34),(0,0,-.17),.003),lathe([(.0,-.40),(.055,-.37),(.055,-.33),(.0,-.30)],22)]),m("gold","#ffc21a",spec=.6,rough=.25),.004)
     for s in("3:05","3:06","3:07"): plate("ck"+s,"wck"+s,.46,.21,tex("wck"+s,1260,575,arts.clock(s,"#ffe9e2","#0b5a58","#7d1029"),1.0),(-.45,1.305,2.02))
-    grp("shower","cur",(np.array([(-1.3+.05*i,-.38+.05*math.sin(i*1.1),z) for z in(.15,1.36) for i in range(53)]),[(i,i+1,54+i,53+i) for i in range(52)]),m("curt","#ff4f93"),.008,True); grp("shower","rail",TU([(-1.5,-.38,1.38),(1.5,-.38,1.38)],.03,10),m("dframe","#ffb11a"),.005); grp("shower","sh",T.join([lathe([(.17,0),(.14,.05),(.03,.10)],20,c=(.05,-.05,2.35)),TU([(.05,-.05,2.42),(.05,.25,2.62),(.05,.9,2.62)],.03,10)]),m("lampp","#0f7f8c"),.006)
+    grp("shower","cur",(np.array([(-1.3+.05*i,-.38+.05*math.sin(i*1.1),z) for z in(.15,1.36) for i in range(53)]),[(i,i+1,54+i,53+i) for i in range(52)]),m("curt","#e0604a"),.008,True); grp("shower","rail",TU([(-1.5,-.38,1.38),(1.5,-.38,1.38)],.03,10),m("dframe","#ffb11a"),.005); grp("shower","sh",T.join([lathe([(.17,0),(.14,.05),(.03,.10)],20,c=(.05,-.05,2.35)),TU([(.05,-.05,2.42),(.05,.25,2.62),(.05,.9,2.62)],.03,10)]),m("lampp","#2b6670"),.006)
     for k in range(26): random.seed(k); o=grp("drops",f"dr{k}",TU([(0,0,0),(0,0,.10)],[.006,.012],6),m("dropm","#9feaff",emit=.9),0); o["p"]=(random.uniform(-.28,.34),random.uniform(-.28,.12),random.random())
     grp("shower","cap",E((.36,.34,.24),(0,0,.20),24,12),m("capm","#a8f02e"),.008,True,CH["boss"].neck)
 def momroom():
-    S=T.Static("mom"); room(S,-3,3,-3.2,1.9,2.8,tex("wpm",1500,700,arts.paper_mom),m("wpms","#f4784c"),tex("mfl2",900,800,arts.planks("#b8432f","#c9553c",5,12)),m("msk","#0f8a78"),m("mcl","#ffcf9e"))
+    S=T.Static("mom"); room(S,-3,3,-3.2,1.9,2.8,tex("wpm",1500,700,arts.paper_mom),m("wpms","#e9c391"),tex("mfl2",900,800,arts.planks("#96562f","#a9673c",5,12)),m("msk","#0f8a78"),m("mcl","#ffcf9e"))
     S.box((1.24,.08,1.24),(1.45,1.88,1.72),m("msk","#0f8a78")); S.quad((.89,1.83,1.16),(1.12,0,0),(0,0,1.12),tex("mwn",800,800,arts.sky("#06393f","#06608a",None,60,"#fff0b0"),1.0)); S.box((.05,.1,1.15),(1.45,1.82,1.72),m("msk","#0f8a78"))
     for i,(x,z,k,r) in enumerate(((-2.2,1.95,"bird",.05),(-1.45,2.12,"baby",-.04),(-1.55,1.35,"bird2",.06),(-.72,2.25,"bird",-.05),(2.5,1.9,"bird2",.04))): plate("deco",f"ph{i}",.60,.70,tex("ph"+k,480,560,arts.photo(k)),(x,1.86,z)); 
     S.box((.85,.45,.75),(-1.75,1.55,.37),m("cab","#19b5c4")); S.put(lathe([(.11,0),(.13,.04),(.05,.10),(.06,.30)],18,c=(-1.75,1.5,.75)),m("dframe","#ffb11a"),True); S.put(lathe([(.26,.0),(.15,.28)],22,c=(-1.75,1.5,1.05)),m("mshade","#ffe48a",emit=1.2),True); S.build()
@@ -287,12 +287,12 @@ LIE=[]
 def lie(n,x=.50,y=1.04,z=.60):
     """parent matrix that puts a standing pose on its back, head to the left"""
     CH[n].root.parent=BED; BED.matrix_world=Matrix.Translation((x,y,z))@Matrix(((0,0,-1,0),(1,0,0,0),(0,-1,0,0),(0,0,0,1))); LIE.append(n)
-LIGHT=dict(day=((-.55,.62,-.60),6.6,(1,.84,.58),.74,"#e3e9ff",13),gold=((-.80,.45,-.35),6.6,(1,.70,.40),.70,"#ffd9c4",14),indoor=((-.62,.55,-.58),6.2,(1,.82,.56),.76,"#ffe6da",12),night=((.45,.35,-.75),3.6,(.80,.84,1.),.80,"#a3bdf2",15),glow=((.4,.4,-.7),2.0,(.80,.86,1.),.80,"#a9c4f2",20),party=((-.3,.5,-.8),2.8,(1,.62,.82),.88,"#ffa9c6",20),warm=((-.45,-.50,-.72),2.9,(1,.80,.58),.74,"#ffd2b4",12),cold=((.45,.5,-.7),4.2,(.78,.88,1.),.70,"#b9cdf4",12))
+LIGHT=dict(day=((-.55,.62,-.60),5.1,(1,.90,.74),.74,"#e3e9ff",13),gold=((-.80,.45,-.35),6.2,(1,.80,.56),.70,"#ffd9c4",14),indoor=((-.62,.55,-.58),6.2,(1,.82,.56),.76,"#ffe6da",12),night=((.45,.35,-.75),3.6,(.80,.84,1.),.80,"#a3bdf2",15),glow=((.4,.4,-.7),2.0,(.80,.86,1.),.80,"#a9c4f2",20),party=((-.3,.5,-.8),2.8,(1,.62,.82),.88,"#ffd6c4",20),warm=((-.45,-.50,-.72),2.9,(1,.80,.58),.74,"#ffd2b4",12),cold=((.45,.5,-.7),4.2,(.78,.88,1.),.70,"#b9cdf4",12))
 DR=AM=None
 def light(name,t=0.):
     if DR: DR.sun(name)
     if AM: AM.show(name)
-    d,e,c,w,wc,f=LIGHT[name]; so=cafe.SUN["sun"]; so.data.energy,so.data.color=e,c; so.matrix_world=Vector(d).to_track_quat("-Z","Y").to_matrix().to_4x4()
+    d,e,c,w,wc,f=LIGHT[name]; so=cafe.SUN["sun"]; so.data.angle=0.; so.data.shadow_filter_radius=.3; so.data.energy,so.data.color=e,c; so.matrix_world=Vector(d).to_track_quat("-Z","Y").to_matrix().to_4x4()
     if name=="party": h=[(1,.25,.7),(.2,.8,1),(1,.8,.15)][int(t*2.1)%3]; cafe.SUN["fill"].data.color=h
     elif name=="glow": cafe.SUN["fill"].data.color=(.45,.9,1.)
     else: cafe.SUN["fill"].data.color=(1,.93,.86)
@@ -311,6 +311,6 @@ def build(place,width,samples):
     else:
         nb=lambda:None; a,b,c=cafe.build_set,cafe.build_cast,cafe.build_props; cafe.build_set,cafe.build_cast,cafe.build_props=nb,nb,nb; sc=cafe.build(width,samples); cafe.build_set,cafe.build_cast,cafe.build_props=a,b,c; cast()
         PLACES[place]()
-        import dress; dress.dress(place); globals()['DR']=dress; import amb; amb.build(place); globals()['AM']=amb
+        import dress; dress.dress(place); globals()['DR']=dress; import amb; amb.build(place); globals()['AM']=amb; dress.merge()
     props(); BED=empty("lieroot")
     return sc

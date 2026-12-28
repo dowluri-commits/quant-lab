@@ -83,7 +83,7 @@ def city(cols,seed=9):
 def houses(night=False):
     def f(c,w,h):
         c.scale(2,2); w,h=w/2,h/2
-        P=[("#ff6b57","#ffd23f","#134f56"),("#1fc2b0","#ff3f81","#fff3d6"),("#ffb11a","#0781ba","#fff3d6"),("#0886c1","#a8f02e","#ffd0e4"),("#ff4f93","#0780b8","#fff3d6"),("#8fdc2b","#ff6a1f","#134f56")]
+        P=[("#c4553f","#efc15a","#2b4a4c"),("#3f9c8c","#c8463f","#fbf0d8"),("#e0a745","#2f6f8f","#fbf0d8"),("#3d7ea6","#d9a13a","#fbf0d8"),("#d9705f","#2f6b74","#fbf0d8"),("#7fa05a","#d9682f","#f7ecd2")]
         n=6; s=w/n; random.seed(2); sky("#05597f" if night else "#8fdcff","#06638f" if night else "#c9ecff",None,14 if night else 0)(c,w,h); random.seed(2)
         for i,(a,b,d) in enumerate(P):
             x=i*s; top=h*(.03+.09*(i%3)); dk=tuple(v*(.33 if night else 1) for v in art.T.hexc(a)); dk=(dk[0],dk[1],min(1,dk[2]+(.16 if night else 0)))
@@ -109,23 +109,23 @@ def houses(night=False):
             dx=x+s*(.36 if i%2 else .12); rgb(c,b if not night else "#175c65"); rr(c,dx,h*.74,s*.28,h*.3,16); c.fill(); rgb(c,d if not night else "#ffb52e"); rr(c,dx+s*.05,h*.77,s*.18,h*.08,10); c.fill(); dot(c,dx+s*.24,h*.89,7,"#ffd23f"); door(c,dx,h*.74,s*.28,h*.26)
     return f
 def pavers(c,w,h):
-    random.seed(3); n=16; s=w/n; rgb(c,"#c98aa6"); c.paint()
+    random.seed(3); n=16; s=w/n; rgb(c,"#a89a86"); c.paint()
     for j in range(int(h/s)+1):
-        for i in range(-1,n): d=random.uniform(-.03,.03); rgb(c,tuple(v+d for v in art.T.hexc("#f3b7c6" if random.random()<.8 else "#ffd3a8"))); rr(c,i*s+(s/2 if j%2 else 0)+2,j*s+2,s-4,s-4,5); c.fill()
+        for i in range(-1,n): d=random.uniform(-.03,.03); rgb(c,tuple(v+d for v in art.T.hexc("#d6c7ae" if random.random()<.8 else "#c9b394"))); rr(c,i*s+(s/2 if j%2 else 0)+2,j*s+2,s-4,s-4,5); c.fill()
 def grass(c,w,h):
     rgb(c,"#58a52a"); c.paint(); random.seed(8)
     for k in range(420): x,y,q=random.random()*w,random.random()*h,random.uniform(30,110); g=cairo.RadialGradient(x,y,0,x,y,q); u=random.choice([(.30,.62,.13),(.50,.78,.22),(.22,.50,.16),(.62,.80,.30)]); g.add_color_stop_rgba(0,*u,.35); g.add_color_stop_rgba(1,*u,0); c.set_source(g); c.paint() if 0 else (c.arc(x,y,q,0,TAU),c.fill())
     for k in range(900): x,y=random.random()*w,random.random()*h; rgb(c,random.choice(["#4f9c20","#7cc443","#418a1a"])); c.set_line_width(4); c.move_to(x,y); c.line_to(x+random.uniform(-8,8),y-random.uniform(10,24)); c.stroke()
     for k in range(110): x,y=random.random()*w,random.random()*h; q=random.choice(["#ff4f93","#ffffff","#ffcf1a","#ff7a1f"]); [dot(c,x+7*math.cos(a),y+7*math.sin(a),5,q) for a in(0,1.57,3.14,4.71)]; dot(c,x,y,4,"#0781ba")
 def paper_bed(c,w,h):                                                         # fish wearing hats
-    rgb(c,"#066e9e"); c.paint(); random.seed(1)
+    rgb(c,"#e3cfa4"); c.paint(); random.seed(1)
     for j in range(7):
         for i in range(10):
-            x,y=(i+(.5 if j%2 else 0))*w/9.5,(j+.5)*h/7; q=random.choice(["#ff6a4d","#21c7c1","#ffc61a","#ff5fa8"]); c.save(); c.translate(x,y); c.scale(-1 if (i+j)%3==0 else 1,1); c.rotate(-.1)
+            x,y=(i+(.5 if j%2 else 0))*w/9.5,(j+.5)*h/7; q=random.choice(["#cf5a3c","#3f8f86","#e0a23a","#5d7fa3"]); c.save(); c.translate(x,y); c.scale(-1 if (i+j)%3==0 else 1,1); c.rotate(-.1)
             c.save(); c.scale(1.5,1); dot(c,0,0,21,q); c.restore(); poly(c,[(-24,0),(-50,-20),(-50,20)],q); dot(c,15,-5,6,"#ffffff"); dot(c,17,-5,3,"#0b353b"); poly(c,[(-6,-20),(20,-20),(7,-46)],"#fff0d8"); dot(c,7,-47,5,"#ff3f81"); c.restore()
 def planks(a,b,seed=2,n=11):
     def f(c,w,h):
-        random.seed(seed)
+        random.seed(seed); rgb(c,tuple(v*.45 for v in art.T.hexc(a))); c.paint()
         for i in range(n):
             y=0
             while y<h:
@@ -138,16 +138,16 @@ def checker(a,b,n=12):
             for j in range(int(h/s)+1): rgb(c,a if (i+j)%2 else b); c.rectangle(i*s,j*s,s+1,s+1); c.fill()
     return f
 def btiles(c,w,h):
-    random.seed(7); n=16; s=w/n; rgb(c,"#fff0dc"); c.paint()
+    random.seed(7); n=22; s=w/n; rgb(c,"#cfc4aa"); c.paint()
     for j in range(int(h/s)+1):
         for i in range(n):
-            x,y=i*s,j*s; q=random.random(); rgb(c,"#ff7b2e" if j%4==3 else "#19b5c4" if q<.85 else "#ffcf2e"); rr(c,x+3,y+3,s-6,s-6,7); c.fill()
-            if q>=.85 and j%4!=3: dot(c,x+s/2,y+s/2,s*.27,"#ff4f7b"); dot(c,x+s/2,y+s/2,s*.12,"#fff0dc")
+            x,y=i*s,j*s; q=random.random(); rgb(c,"#2f8574" if j%6==4 else "#f3ead6" if q<.93 else "#e9d9b6"); rr(c,x+3,y+3,s-6,s-6,7); c.fill()
+            if q>=.93 and j%6!=4: dot(c,x+s/2,y+s/2,s*.26,"#e0835a"); dot(c,x+s/2,y+s/2,s*.12,"#f6e7c8")
 def paper_mom(c,w,h):
-    rgb(c,"#ff8a5c"); c.paint(); random.seed(4)
+    rgb(c,"#efd2a2"); c.paint(); random.seed(4)
     for j in range(8):
         for i in range(11):
-            x,y=(i+(.5 if j%2 else 0))*w/10.5,(j+.5)*h/8; rgb(c,"#0f8a78"); c.set_line_width(5); c.move_to(x,y+34); c.curve_to(x+8,y+15,x-8,y+8,x,y); c.stroke(); dot(c,x-10,y+22,7,"#0f8a78"); [dot(c,x+13*math.cos(a*TAU/6),y-4+13*math.sin(a*TAU/6),10,"#ffe0c2" if (i+j)%2 else "#ffd23f") for a in range(6)]; dot(c,x,y-4,8,"#c22c5a")
+            x,y=(i+(.5 if j%2 else 0))*w/10.5,(j+.5)*h/8; rgb(c,"#0f8a78"); c.set_line_width(5); c.move_to(x,y+34); c.curve_to(x+8,y+15,x-8,y+8,x,y); c.stroke(); dot(c,x-10,y+22,7,"#0f8a78"); [dot(c,x+13*math.cos(a*TAU/6),y-4+13*math.sin(a*TAU/6),10,"#d9704c" if (i+j)%2 else "#e8a93c") for a in range(6)]; dot(c,x,y-4,8,"#c22c5a")
 def bird(c,x,y,s,blur=False):
     """one of mom's birds"""
     for k in range(4 if blur else 1):

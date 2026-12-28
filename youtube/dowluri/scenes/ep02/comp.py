@@ -1,7 +1,8 @@
 """joins 3D frames and drawn shots into the picture. comp.py seg F0 F1 OUT | comp.py sheet OUT name[@frac] .."""
 import sys, os, json, subprocess, bisect, time
 from g2d import *
-import shotlist as SL
+import shotlist as SL, importlib.util as _iu
+_sp=_iu.spec_from_file_location("finish_cafe",HERE+"/../pilot3d/finish.py"); FO=_iu.module_from_spec(_sp); _a=sys.argv; sys.argv=[_a[0],"x","y"]; _sp.loader.exec_module(FO); sys.argv=_a   # the approved opening keeps its own look
 FE,FC=S+"f_ep",S+"f_cafe"; CE=int(round(SL.TL["cafe_end"]*30))
 VF=("scale=1920:1080:flags=lanczos,split[a][b];[b]scale=480:270,curves=all='0/0 0.62/0 0.95/0.75 1/1',gblur=sigma=9,scale=1920:1080,format=gbrp[g];[a]format=gbrp[a2];[a2][g]blend=all_mode=screen:all_opacity=0.22,vibrance=intensity=0.06,eq=contrast=1.04:brightness=-0.006:saturation=1.0,vignette=PI/7,format=bgra")
 WIPE=[SL.w(k) for k in(71,152,190,273,385,518,591,714,826,892,949,1197,1225)]
@@ -16,17 +17,13 @@ def near(p,a,b,still):
 def paint(c,buf,f,a,b,place,name):
     t=f/30
     if buf is not None: pass
-    if place=="cafe" and name=="cafe": F.dust(c,t); F.magic(c,t); F.thoughts(c,t,f); F.counter(c,t); F.captions(c,t); F.title(c,t); return
+    if place=="cafe" and name=="cafe": FO.dust(c,t); FO.magic(c,t); FO.thoughts(c,t,f); FO.counter(c,t); FO.captions(c,t); FO.title(c,t); return
     u,d=(f-a)/30,(b-a)/30
     if place=="2d":
         import g2d as g_; g_.PLATE=(SL.PLATE[name],u+(sum(map(ord,name))%40)/10) if name in SL.PLATE else None; z=1+.045*max(0,1-u/.14)**2; c.save(); c.translate(W/2,H/2); c.scale(z,z); c.translate(-W/2,-H/2); D[name](c,t,u,d); c.restore(); g_.PLATE=None; F.dust(c,t)
     else:
         F.dust(c,t); p=(src(f,name))[:-4]+".json"; h=json.load(open(p)) if os.path.exists(p) else HEADS.get(name,{}); o=O.get(name); o and o(c,t,u,d,h)
     counter(c,t,name); captions(c,t)
-    for q in WIPE:                                         # coloured rings when we go somewhere new
-        x=(t-q+.08+.12)/.42
-        if 0<=x<1:
-            for k,col in enumerate((GOLD,PINK,AQUA)): r=1500*smooth(x*1.25-.10*k); c.set_line_width(max(0,150*(1-x))); rgb(c,col); c.new_path(); c.arc(W/2,H/2,r,0,6.3); c.stroke()
 HEADS={}
 if __name__=="__main__":
     n=W*H*4

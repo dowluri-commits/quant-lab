@@ -78,4 +78,4 @@ def show(light):
     for o,k,a in L:
         for w in(o if isinstance(o,(tuple,list)) else (o,)):
             if w.name.startswith("bill"): w.hide_render=off
-            elif k in("bird","bfly"): w.hide_render=light in("night","cold","glow")
+            elif k in("bird","bfly"): w.hide_render=k=="bird" or light in("night","cold","glow")

@@ -197,7 +197,7 @@ if __name__=="__main__":
     if mode=="still":
         want=[(q+"@.62").split("@")[:2] for q in sys.argv[6].split(",")] if len(sys.argv)>6 else [(n,".62") for a,b,p,n in SL.SH if p==place]; SP={n:(a,b) for a,b,p,n in SL.SH if p==place}
         jobs=[(SP[n][0]+int((SP[n][1]-SP[n][0])*float(u)),f"{out}/{place}_{n}"+("" if u==".62" else f"_{int(float(u)*100):02d}")) for n,u in want if n in SP]
-    elif mode=='plate': jobs=[((k,i/15),f'{out}/{k}_{i:03d}') for k in HO.PLATES.get(place,{}) for i in range(120)]; jobs=jobs[::int(sys.argv[6])] if len(sys.argv)>6 else jobs
+    elif mode=='plate': jobs=[((k,i/5),f'{out}/{k}_{i:03d}') for k in HO.PLATES.get(place,{}) for i in range(41)]; jobs=jobs[::int(sys.argv[6])] if len(sys.argv)>6 else jobs
     else: par=int(sys.argv[6]); jobs=[(f,f"{out}/f_{f:05d}") for a,b,p,n in SL.SH if p==place for f in range(a,b) if f%2==par]
     jobs=[j for j in jobs if mode=="still" or not os.path.exists(j[1]+".png")]
     if not jobs and place!="port": sys.exit()

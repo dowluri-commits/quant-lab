@@ -13,9 +13,9 @@ def tile(kind,n=768):
     def noise(lo,hi,sx=1.,sy=1.):
         r=np.hypot(fx*sx,fy*sy); f=np.fft.fft2(rs.normal(size=(n,n)))*np.exp(-(r/hi)**2)*(1-np.exp(-(r/lo)**2)); z=np.fft.ifft2(f).real; return z/z.std()
     if kind=="wood": a=.94+.055*noise(3,60,1.,14.)+.03*noise(1,8,1.,5.)
-    elif kind=="cloth": y,x=np.mgrid[:n,:n]; a=.95+.035*np.sin(x*TAU/6)*np.sin(y*TAU/6)+.04*noise(1,9)+.025*noise(60,300)
-    elif kind=="stone": a=.92+.06*noise(1,10)+.05*noise(20,120)-.14*np.clip(noise(4,30)-1.7,0,1)
-    else: a=.95+.040*noise(1,7)+.028*noise(30,200)
+    elif kind=="cloth": y,x=np.mgrid[:n,:n]; a=.95+.035*np.sin(x*TAU/6)*np.sin(y*TAU/6)+.03*noise(1,9)+.006*noise(60,200)
+    elif kind=="stone": a=.92+.06*noise(1,10)+.015*noise(20,90)-.10*np.clip(noise(4,30)-1.7,0,1)
+    else: a=.96+.030*noise(1,6)+.007*noise(30,120)
     a=np.clip(a,.62,1.12); im=bpy.data.images.new("tl_"+kind,n,n,alpha=False,float_buffer=True); px=np.ones((n,n,4),np.float32); px[...,:3]=a[...,None]; im.colorspace_settings.name="Non-Color"; im.pixels.foreach_set(px.ravel()); im.pack(); return im
 _T={}
 def pattern(kind,w=1024):
@@ -72,13 +72,42 @@ def shade(kind,a,col="#093d44"):
     im=bpy.data.images.new(n,256,256,alpha=True); y,x=np.mgrid[:256,:256]/255.; f=(1-y)**2.2 if kind=="lin" else np.clip(1-np.hypot(x-.5,y-.5)*2,0,1)**1.35; px=np.zeros((256,256,4),np.float32); px[...,3]=f*a; im.pixels.foreach_set(px.ravel()); im.pack()
     mt=bpy.data.materials.new(n); mt.use_nodes=True; nt=mt.node_tree; nt.nodes.clear(); o=nt.nodes.new("ShaderNodeOutputMaterial"); ti=nt.nodes.new("ShaderNodeTexImage"); ti.image=im; ti.extension="EXTEND"; e=nt.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value=(*T.lin(T.hexc(col)),1); t=nt.nodes.new("ShaderNodeBsdfTransparent"); x=nt.nodes.new("ShaderNodeMixShader")
     nt.links.new(ti.outputs["Alpha"],x.inputs[0]); nt.links.new(t.outputs[0],x.inputs[1]); nt.links.new(e.outputs[0],x.inputs[2]); nt.links.new(x.outputs[0],o.inputs[0]); mt.surface_render_method="BLENDED"; mt["dt"]=1; _T[n]=mt; return mt
-def under(S,x,y,w,d,a=.55,z=.012): S.quad((x-w/2,y-d/2,z),(w,0,0),(0,d,0),shade("rad",a))
-def corners(S,x0,x1,y0,y1,zt,a=.42):
-    k=shade("lin",a); e=.006; W=x1-x0; D=y1-y0
-    S.quad((x0,y1-e-.07,.0),(W,0,0),(0,0,.95),k); S.quad((x1,y1-e-.09,zt),(-W,0,0),(0,0,-.75),k); S.quad((x1,y1-.07,.01),(-W,0,0),(0,-1.1,0),k)
-    S.quad((x0+e,y1,zt),(0,0,-zt),(.95,0,0),k) if 0 else None
-    S.quad((x0,y1-.08,zt),(0,0,-zt),(.9,0,0),k); S.quad((x1,y1-.08,0),(0,0,zt),(-.9,0,0),k)
-    for x,s in((x0,1),(x1,-1)): S.quad((x+s*.068,y0 if s>0 else y1,0),(0,s*D,0),(0,0,.9),k); S.quad((x+s*.07,y1 if s>0 else y0,zt),(0,-s*D,0),(0,0,-.75),k); S.quad((x+s*.068,y1 if s>0 else y0,.011),(0,-s*D,0),(s*1.0,0,0),k)
+UN=[]; CO=[]
+def under(S,x,y,w,d,a=.55,z=.012): UN.append((x,y,w,d,a,z))
+def corners(S,x0,x1,y0,y1,zt,a=.42): CO.append((x0,x1,y0,y1,zt,a))
+def bake():
+    """soft contact shade as part of the surfaces: a top-down map for everything that faces up near the floor, a height ramp for the walls"""
+    if not UN and not CO: return
+    n=1024; R_=12.; g=(np.arange(n)+.5)/n*2*R_-R_; X,Y=np.meshgrid(g,g); A=np.zeros((n,n))
+    for x,y,w,d,a,z in UN:
+        if z<.3: r=np.hypot((X-x)/(w/2),(Y-y)/(d/2)); A=1-(1-A)*(1-a*np.clip(1-r,0,1)**1.35)
+    for x0,x1,y0,y1,zt,a in CO:
+        A=1-(1-A)*(1-a*np.clip(1-(y1-Y)/1.1,0,1)**2.2*(Y<y1+.1))
+        for q in(X-x0,x1-X): A=1-(1-A)*(1-a*.8*np.clip(1-q/.8,0,1)**2.2*(q>-.1))
+    px=np.ones((n,n,4),np.float32); tint=np.array([.10,.13,.13]); px[...,:3]=1-A[...,None]*(1-tint); im=bpy.data.images.new("shademap",n,n,alpha=False,float_buffer=True); im.colorspace_settings.name="Non-Color"; im.pixels.foreach_set(px.ravel()); im.pack()
+    fl,wa=set(),set()
+    for o in bpy.data.objects:
+        if o.type!="MESH" or o.parent or o.name.startswith(("gobo","goose")): continue
+        for q in o.data.polygons:
+            if q.area<3.: continue
+            c=o.matrix_world@q.center; k=o.material_slots[q.material_index].material if q.material_index<len(o.material_slots) else None
+            if k is None or k.name=="INK": continue
+            if abs(q.normal.z)>.9 and c.z<.06: fl.add(k)
+            elif CO and abs(q.normal.z)<.1 and abs(o.matrix_world.translation.z)<.01 and c.y<CO[0][3]+.2 and c.y>CO[0][2]-.2: wa.add(k)
+    for k,wall in [(k,0) for k in fl]+[(k,1) for k in wa-fl]:
+        nt=k.node_tree; b=next((x for x in nt.nodes if x.type in("BSDF_DIFFUSE","BSDF_PRINCIPLED")),None)
+        if b is None: continue
+        ge=nt.nodes.new("ShaderNodeNewGeometry"); mu=nt.nodes.new("ShaderNodeMix"); mu.data_type="RGBA"; mu.blend_type="MULTIPLY"; mu.inputs[0].default_value=1.; s_=b.inputs[0]
+        if s_.is_linked: nt.links.new(s_.links[0].from_socket,mu.inputs[6])
+        else: mu.inputs[6].default_value=s_.default_value[:]
+        if not wall:
+            v=nt.nodes.new("ShaderNodeVectorMath"); v.operation="MULTIPLY_ADD"; v.inputs[1].default_value=(1/(2*R_),)*3; v.inputs[2].default_value=(.5,)*3; ti=nt.nodes.new("ShaderNodeTexImage"); ti.image=im; ti.extension="EXTEND"; nt.links.new(ge.outputs["Position"],v.inputs[0]); nt.links.new(v.outputs[0],ti.inputs[0]); f=ti.outputs[0]
+        else:
+            zt,a=CO[0][4:]; sp=nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(ge.outputs["Position"],sp.inputs[0]); mr=nt.nodes.new("ShaderNodeMapRange"); mr.inputs[1].default_value=0.; mr.inputs[2].default_value=zt; nt.links.new(sp.outputs[2],mr.inputs[0]); cr=nt.nodes.new("ShaderNodeValToRGB"); e=cr.color_ramp; e.interpolation="EASE"
+            for pos,v in((0.,1-a*.9),(min(.45,.9/zt),1.),(max(.55,1-.75/zt),1.),(1.,1-a*.9)):
+                q=e.elements[0] if pos==0. else e.elements[1] if pos==1. else e.elements.new(pos); q.color=(v,min(1,v*1.02),min(1,v*1.02),1)
+            nt.links.new(mr.outputs[0],cr.inputs[0]); f=cr.outputs[0]
+        nt.links.new(f,mu.inputs[7]); nt.links.new(mu.outputs[2],s_)
 # ---- sunlight patterns: an unseen frame between the sun and the set
 def gobo(kind,names,ctr=(0,0,1.),dist=9.,seed=1):
     """kind: blinds | panes | tall | leaves. one per light direction, switched on by light()"""
@@ -176,7 +205,7 @@ def d_street(S):
     S.put(lathe([(.17,0),(.21,.60),(.22,.62),(.22,.68),(.10,.76)],20,c=(-3.05,1.52,0)),m("bin","#12a35b"),True)
     for x,y in((5.6,1.3),(-5.6,1.3)): Q.tree(S,x,y,1.15,"#12a35b","#2ec97a",int(x)); S.box((.9,.9,.10),(x,y,.05),m("planter","#c98aa6"),.03); under(S,x,y,2.6,1.6,.5)
     for i in range(26): x,y=rd.uniform(-7,7),rd.uniform(-1.4,1.7); S.put((np.array([(x+.05*math.cos(t+i)*(1.6 if k%2 else 1),y+.035*math.sin(t+i),.006+.006*(k%2)) for k,t in enumerate(np.arange(6)*TAU/6)]),[tuple(range(6))]),m("leaf%d"%(i%3),("#ff9a1f","#2ec97a","#ffd23f")[i%3]))
-    S.put((np.array([(1.9+.36*math.cos(t),-3.2+.30*math.sin(t),-.112) for t in np.arange(28)*TAU/28]),[tuple(range(28))]),m("manh","#275960")); k=shade("lin",.45); S.quad((-9,1.985,0),(18,0,0),(0,0,1.0),k); S.quad((9,1.98,.012),(-18,0,0),(0,-1.0,0),k); S.quad((-9,-1.71,.0),(18,0,0),(0,-.7,-.0),k) if 0 else None
+    S.put((np.array([(1.9+.36*math.cos(t),-3.2+.30*math.sin(t),-.112) for t in np.arange(28)*TAU/28]),[tuple(range(28))]),m("manh","#275960"))
     for x in(-3.6,-1.1,2.2,4.6): under(S,x+.35,1.75,1.7,.8,.45)
     gobo("leaves",("day",),(0,0,1.),11,3)
 def d_bedroom(S):
@@ -270,3 +299,46 @@ def dress(place):
     skip={s.material for c in Q.CH.values() for o in c.root.children_recursive if hasattr(o,"material_slots") for s in o.material_slots if s.material and s.material.name!="INK"}
     for o in list(bpy.data.objects):
         if o.type=="MESH" and not any(s.material in skip for s in o.material_slots) and not o.name.startswith(("gobo","goose")): surface(o)
+    bake()
+# ---- speed: every plain-coloured material shares one shader; the colour itself moves onto the mesh. looks identical, compiles far less per frame
+_SH={}
+def plaincol(mt):
+    """(key, colour) when the material is just one flat colour (plus our surface texture), else None"""
+    if mt is None or mt.name=="INK" or not mt.node_tree or mt.surface_render_method=="BLENDED" or mt.use_backface_culling or mt.get("shared"): return None
+    n=mt.node_tree.nodes; b=[x for x in n if x.type in("BSDF_DIFFUSE","BSDF_PRINCIPLED","EMISSION")]; rest=sorted(x.type for x in n if x not in b and x.type!="OUTPUT_MATERIAL")
+    if len(b)!=1 or b[0].outputs[0].links[0].to_node.type!="OUTPUT_MATERIAL": return None
+    b=b[0]; s=b.inputs[0]
+    if rest==[]: 
+        if s.is_linked: return None
+        c,til=s.default_value[:3],None
+    elif rest==sorted(["TEX_IMAGE","NEW_GEOMETRY","VECT_MATH","MIX"]):
+        mu=next(x for x in n if x.type=="MIX"); ti=next(x for x in n if x.type=="TEX_IMAGE"); 
+        if mu.inputs[6].is_linked: return None
+        c,til=mu.inputs[6].default_value[:3],(ti.image.name,round(next(x for x in n if x.type=="VECT_MATH").inputs[3].default_value,3))
+    else: return None
+    if b.type=="EMISSION":
+        if b.inputs["Strength"].is_linked: return None
+        k=b.inputs["Strength"].default_value; return ("E",til),[v*k for v in c]
+    if any(q.is_linked for q in b.inputs if q!=s): return None
+    p=(round(b.inputs["Roughness"].default_value,2),)+((round(b.inputs["Metallic"].default_value,2),round(b.inputs["Specular IOR Level"].default_value,2)) if b.type=="BSDF_PRINCIPLED" else ())
+    return (b.type,til,p),list(c)
+def shared(key,mt):
+    if key not in _SH:
+        n=mt.copy(); n.name="sh_"+str(len(_SH)); n["shared"]=1; nt=n.node_tree; at=nt.nodes.new("ShaderNodeAttribute"); at.attribute_name="flatcol"; b=next(x for x in nt.nodes if x.type in("BSDF_DIFFUSE","BSDF_PRINCIPLED","EMISSION")); mu=next((x for x in nt.nodes if x.type=="MIX"),None)
+        nt.links.new(at.outputs["Color"],mu.inputs[6] if mu else b.inputs[0])
+        if b.type=="EMISSION": b.inputs["Strength"].default_value=1.
+        _SH[key]=n
+    return _SH[key]
+def merge():
+    done={}
+    for o in bpy.data.objects:
+        if o.type!="MESH" or not o.data.polygons: continue
+        me=o.data
+        if me.name in done: continue
+        if me.users>1 and any(s.link=="OBJECT" for s in o.material_slots): continue
+        done[me.name]=1; hit={i:plaincol(s.material) for i,s in enumerate(o.material_slots)}; hit={i:h for i,h in hit.items() if h}
+        if not hit: continue
+        mi=np.zeros(len(me.polygons),np.int32); me.polygons.foreach_get("material_index",mi); lt=np.zeros(len(me.polygons),np.int32); me.polygons.foreach_get("loop_total",lt)
+        tab=np.ones((max(len(o.material_slots),int(mi.max())+1),4),np.float32)
+        for i,(k,c) in hit.items(): tab[i,:3]=c; o.material_slots[i].material=shared(k,o.material_slots[i].material)
+        at=me.attributes.new("flatcol","FLOAT_COLOR","CORNER"); at.data.foreach_set("color",np.repeat(tab[mi],lt,axis=0).ravel())
