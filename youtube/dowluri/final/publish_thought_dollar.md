@@ -10,8 +10,8 @@ You Get $1 Every Time Someone Thinks About You (Who Pays at 3:07 AM?)
 ```
 
 ## Thumbnails
-- **Main:** `thought_dollar_thumb_A.jpg` (the big +$1)
-- **Test & compare:** `thought_dollar_thumb_B.jpg` (3:07 AM, who is it?)
+- **Main:** `thought_dollar_thumb_A_v2.jpg` (the big +$1)
+- **Test & compare:** `thought_dollar_thumb_B_v2.jpg` (3:07 AM, who is it?)
 
 ## Description
 ```
