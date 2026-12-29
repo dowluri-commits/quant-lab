@@ -754,6 +754,8 @@ class Char:
 
     def face(self, **f):
         F = {**FACE0, **f}
+        if getattr(self, "f3", None):
+            return self.f3.update(F)
         k = str({a: (round(b, 3) if isinstance(b, float) else tuple(round(x, 3) for x in b) if isinstance(b, tuple) else b) for a, b in F.items()})
         if k != self.fkey:
             self.fkey = k

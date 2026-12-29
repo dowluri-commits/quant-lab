@@ -834,7 +834,7 @@ if __name__ == "__main__":
     sc = build(W, S)
     print("build", round(time.time() - t0, 1), flush=True)
     if os.environ.get("MOTION"):      # eased heads and eyes, every frame, saved as jpg
-        sys.path.insert(0, os.path.join(HERE, "../ep02")); import motion as MO, gloss; gloss.gloss(); MO.install(lambda n: "x"); MO.bake(0, 1004, lambda i: frame(i / FPS), only_head=True); print("bake cafe", flush=True)
+        sys.path.insert(0, os.path.join(HERE, "../ep02")); import motion as MO, gloss, face3d; face3d.build(CH); gloss.gloss(); MO.install(lambda n: "x"); MO.bake(0, 1004, lambda i: frame(i / FPS), only_head=True); print("bake cafe", flush=True)
         sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 97
         for f in [f for f in range(1004) if not os.environ.get("SPARSE") or f % 30 == 0]:
             p = f"{out}/f_{f:05d}"

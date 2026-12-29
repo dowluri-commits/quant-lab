@@ -40,7 +40,7 @@ def door2(t,d): light("day"); door_(t,d)
 def door_(t,d):
     on("door","day","deco"); h=.55*d; hit=t>=h; y=lerp(1.4,.02,t/h) if not hit else .02; P(H,0,y,0,"rest" if not hit else "glass","tired" if not hit else "sad",t,head=(0,8 if not hit else 0,6 if hit else 0)); cam((-.3,-1.95,1.40),(0,.05,1.38),33,t/d,(-.15,-1.8,1.42),t=t,shake=.015*max(0,1-(t-h)/.3) if hit else 0)
 def nobodylooks(t,d):
-    light("cold"); on("day","deco","door"); P(H,0,.10,0,"glass","sad",t)
+    light("day"); on("day","deco","door"); P(H,0,.10,0,"glass","sad",t)
     for i,(n,x0,x1,y,f) in enumerate((("teen",-2.0,1.2,1.05,"bored"),("pony",2.0,-1.0,.85,"bored"),("lap",-2.8,.2,1.35,"bored"))): u=t/d; P(n,lerp(x0,x1,u),y,90 if x1>x0 else -90,"phone",f,t+i,look=(0,.8),head=(0,16,0),z=.02*abs(math.sin(t*8+i)),ph="ph_"+n if n!="lap" else "ph_lap")
     cam((.45,-2.6,1.50),(0,.3,1.35),29,t/d,(.4,-2.4,1.5),t=t)
 def minds(t,d): light("gold"); on("day","deco"); P(H,0,-.1,0,"rest",mixf("flat","tender",s(t,.4,1.0)),t,look=(0,-.5),head=(0,-9,4)); crowd([("gran",-1.5,1.0,-20,"rest"),("beard",1.45,1.15,20,"rest"),("read",-.85,1.35,-10,"rest"),("pony",.8,1.4,10,"rest")],t,"happy",(0,-.1,1.6)); cam((0,-2.5,1.50),(0,0,1.50),27,t/d,(0,-2.15,1.52),t=t)

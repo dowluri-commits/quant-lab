@@ -314,10 +314,11 @@ def cam(e,a,l,u=0.,e1=None,a1=None,l1=None,t=0.,shake=0.,roll=0.):
     ev,av=Vector(e),Vector(a); dv=(av-ev).normalized(); pos=av-dv*2.0+Vector((0,0,.8))+dv.cross(Vector((0,0,1)))*-1.; cafe.SUN["fill"].matrix_world=Matrix.Translation(pos)@(av-pos).to_track_quat("-Z","Y").to_matrix().to_4x4()
 def build(place,width,samples):
     global BED
-    if place=="cafe": sc=cafe.build(width,samples); LEGX=("lap","read"); [LEG.setdefault(n,{"now":"sit","sit":[CH[n].legs[0].data,CH[n].legs[3].data]}) for n in LEGX]
+    import face3d, gloss
+    if place=="cafe": sc=cafe.build(width,samples); face3d.build(CH); gloss.gloss(); LEGX=("lap","read"); [LEG.setdefault(n,{"now":"sit","sit":[CH[n].legs[0].data,CH[n].legs[3].data]}) for n in LEGX]
     else:
-        nb=lambda:None; a,b,c=cafe.build_set,cafe.build_cast,cafe.build_props; cafe.build_set,cafe.build_cast,cafe.build_props=nb,nb,nb; sc=cafe.build(width,samples); cafe.build_set,cafe.build_cast,cafe.build_props=a,b,c; cast()
+        nb=lambda:None; a,b,c=cafe.build_set,cafe.build_cast,cafe.build_props; cafe.build_set,cafe.build_cast,cafe.build_props=nb,nb,nb; sc=cafe.build(width,samples); cafe.build_set,cafe.build_cast,cafe.build_props=a,b,c; cast(); face3d.build(CH)
         PLACES[place]()
-        import dress; dress.dress(place); globals()['DR']=dress; import amb; amb.build(place); globals()['AM']=amb; dress.merge(); import gloss; gloss.gloss()
+        import dress; dress.dress(place); globals()['DR']=dress; import amb; amb.build(place); globals()['AM']=amb; dress.merge(); gloss.gloss()
     props(); BED=empty("lieroot")
     return sc
