@@ -65,7 +65,7 @@ def walkers(t,d):
     cam((0,-4.2,1.6),(0,.3,1.35),27,u,(0,-3.8,1.55),t=t)
 # ---- bedroom
 def bedlie(n,f,t,look=(0,0),head=(0,0,0),cl="3:07",lamp=False,mo=None,**k): lie(n); P(n,0,0,0,"bed",f,t*.6,look=look,head=head,mo=mo,**k); on("blanket","pillow","clock","ck"+cl); lamp and on("lampon")
-def awake(t,d): light("night"); bedlie("teen","stare",t,look=(.5*math.sin(t*1.3),-.1),blinks=t>1.5); on("lampon") if False else None; cam((-.7,-.75,2.35),(-.72,.98,.75),31,t/d,(-.75,-.35,2.15),t=t,roll=-6+4*t/d)
+def awake(t,d): light("night"); bedlie("teen","stare",t,look=(.5*math.sin(t*1.3),-.1),blinks=t>1.5); [setattr(o,"hide_render",True) for o in cafe.CH["teen"].objs if o.name.startswith("teen_hp")]; cam((-.7,-.75,2.35),(-.72,.98,.75),31,t/d,(-.75,-.35,2.15),t=t,roll=-6+4*t/d)
 def sit(n,a,f,t,x=.0,**k): P(n,x,.66,0,a,f,t,z=.06,leg="sit",**k); on("pillow")
 def scroll(t,d): light("night"); on("lampon","clock","ck8:30"); sit(H,"scroll",mixf("calm","happy",s(t,.8,1.6)),t,look=(-.25,.8),head=(-4,13,0),ph="ph"); cam((1.0,-2.3,1.75),(-.1,.6,1.10),29,t/d,(.75,-1.9,1.65),t=t)
 def danger(t,d): light("night"); on("lampon"); sit(H,"phone",mixf("happy","suspect",bk(t,.7)),t,look=(0,.75 if t<.8 else 0.),head=(0,12 if t<.8 else 0,0),ph="ph"); cam((-.1,-1.0,1.62),(0,.6,1.48),36,t/d,(-.05,-.8,1.6),t=t)
