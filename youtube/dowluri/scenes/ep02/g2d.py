@@ -661,8 +661,16 @@ for i,q in enumerate(CH):
     q.append(e)
 MUTE=[(w(912)-.05,w(918)-.1),(w(1114)-.05,w(1140)-.1),(w(1159)-.05,w(1167)-.1),(w(1222)-.05,w(1223)-.05),(w(303)-.05,w(305)-.1)]
 def captions(c,T):
+    """big, bouncy 3D words like the cafe's; the word being spoken lights up. The quiet ending stays calm."""
     if any(a<=T<b for a,b in MUTE): return
     for ws,col,end in CH:
         if ws[0][1]-.03<=T<end:
-            F.capline(c,[(q[0],GOLD if q[0].lower().strip(".,?!:") in MON else WHITE) for q in ws],W/2,985,clamp((T-ws[0][1]+.05)/.12))
-            return
+            calm=T>w(1000); u=(T-ws[0][1]+.03)/(.13 if not calm else .22); p=F.back(u,1.5 if not calm else .4); z=.80+.20*p if not calm else .94+.06*p
+            size=84; F.font(c,F.HEAD,size); sp=24; wd=[c.text_extents(q[0]).x_advance for q in ws]; tot=sum(wd)+sp*(len(ws)-1); z*=min(1.,1640/tot)
+            c.save(); c.translate(W/2,992); calm or c.rotate((-.016,.013,-.009,.017)[int(ws[0][1]*10)%4]); c.scale(z,z); x=-tot/2
+            on_=max((i for i,q in enumerate(ws) if q[1]-.03<=T),default=0)
+            for i,(q,d) in enumerate(zip(ws,wd)):
+                m=q[0].lower().strip(".,?!:") in MON
+                F.extrude(c,q[0],x,0,size,CAPM if m else CAPN if i==on_ else (1,1,1),CAPS2 if m else CAPS,7,17); x+=d+sp
+            c.restore(); return
+CAPN,CAPM,CAPS,CAPS2=(1.,.86,.10),(.36,.95,.22),(.05,.22,.72),(.02,.36,.10)
