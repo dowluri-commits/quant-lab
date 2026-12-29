@@ -2,22 +2,23 @@
 
 ## Title
 ```
-What If You Got $1 Every Time Someone Thought About You?
+What If You Got $1 Every Time Someone THOUGHT About You?
 ```
 Second title for Test & compare:
 ```
-You Get $1 Every Time Someone Thinks About You (Who Pays at 3:07 AM?)
+What If You Earned $1 for Every THOUGHT About You?
 ```
 
-## Thumbnails
-- **Main:** `thought_dollar_thumb_A_v2.jpg` (the big +$1)
-- **Test & compare:** `thought_dollar_thumb_B_v2.jpg` (3:07 AM, who is it?)
+## Thumbnails (full 3D scenes)
+- **Main:** `thought_dollar_thumb_A_v3.jpg` (everyone thinking +$1)
+- **Test & compare:** `thought_dollar_thumb_B_v3.jpg` (3:07 AM, who is it?)
 
 ## Description
 ```
-What if you got $1 every time someone thought about you? You have $4 in the bank, one very awkward coffee order, and a phone that suddenly tells you exactly who is thinking about you.
+What if you got $1 every time someone THOUGHT about you? You start with $4 and one very awkward coffee order. Then a goose makes you famous, the money goes crazy... and every night at 3:07 AM, one more dollar arrives from somebody you can't see. 👀
 
-Then, every night at 3:07 AM, one more dollar arrives. And you have no idea who sent it.
+💬 Who would be YOUR 3:07 AM dollar? Tell me in the comments.
+🔔 Subscribe for more What Ifs!
 
 ⏱️ CHAPTERS
 0:00 $4 in the bank
@@ -35,14 +36,9 @@ Then, every night at 3:07 AM, one more dollar arrives. And you have no idea who 
 7:06 212 messages
 8:07 Who did you just think of?
 
-📚 SOURCES
-• People think about us more than we expect after a conversation: Cooney, Boothby & Lee, "The Thought Gap After Conversation", Journal of Experimental Psychology: General
-• The average American knows roughly 600 people: McCormick, Salganik & Zheng (2010), Journal of the American Statistical Association
+📚 The science is real: Cooney, Boothby & Lee, "The Thought Gap After Conversation" (Journal of Experimental Psychology: General). McCormick, Salganik & Zheng 2010 (Journal of the American Statistical Association).
 
-The story, the people and the goose are fictional. The voices are computer generated.
-Music and sound effects: Mixkit.
-
-Tell me in the comments: who did you think of first?
+The story, the people and the goose are fictional. The voices are computer generated. Music and sound effects: Mixkit.
 
 #whatif #animation #story
 ```
