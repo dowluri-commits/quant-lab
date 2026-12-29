@@ -761,7 +761,7 @@ def build(width, samples):
     sd = bpy.data.lights.new("sun", "SUN")
     sd.energy, sd.color, sd.angle = 6.0, (1, .80, .54), .004
     SUN["sun"] = bpy.data.objects.new("sun", sd)
-    sd.shadow_maximum_resolution = .004
+    sd.shadow_maximum_resolution = .0004
     if os.environ.get("DRAFT"):
         sc.eevee.use_shadows = False
     ad = bpy.data.lights.new("fill", "AREA")

@@ -298,7 +298,7 @@ DR=AM=None
 def light(name,t=0.):
     if DR: DR.sun(name)
     if AM: AM.show(name)
-    d,e,c,w,wc,f=LIGHT[name]; so=cafe.SUN["sun"]; so.data.angle=0.; so.data.shadow_filter_radius=.3; so.data.energy,so.data.color=e,c; so.matrix_world=Vector(d).to_track_quat("-Z","Y").to_matrix().to_4x4()
+    d,e,c,w,wc,f=LIGHT[name]; so=cafe.SUN["sun"]; so.data.angle=0.; so.data.shadow_filter_radius=1.2; so.data.shadow_maximum_resolution=.0004; so.data.energy,so.data.color=e,c; so.matrix_world=Vector(d).to_track_quat("-Z","Y").to_matrix().to_4x4()
     if name=="party": k_=t*2.1; H3=[(1,.36,.18),(.35,.55,1),(1,.75,.15)]; h=lerp(H3[int(k_)%3],H3[(int(k_)+1)%3],smooth(clamp((k_%1-.55)/.45))); cafe.SUN["fill"].data.color=h
     elif name=="glow": cafe.SUN["fill"].data.color=(1.,.84,.66)
     else: cafe.SUN["fill"].data.color=(1,.93,.86)
