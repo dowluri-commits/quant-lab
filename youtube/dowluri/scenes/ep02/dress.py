@@ -50,8 +50,46 @@ def pattern(kind,w=1024):
                         c.set_source_rgba(.02,.16,.24,.36); c.move_to(0,-s*.46); c.curve_to(sg*s*.34,-s*.30,sg*s*.02,-s*.12,sg*s*.30,0); c.curve_to(sg*s*.40,s*.18,sg*s*.10,s*.26,0,s*.46); c.close_path(); c.fill()
                         c.set_source_rgba(1,.86,.45,1); c.set_line_width(5); c.move_to(sg*s*.06,s*.20); c.curve_to(sg*s*.30,s*.16,sg*s*.30,-s*.12,sg*s*.12,-s*.10); c.stroke(); art.dot(c,sg*s*.12,-s*.08,8,"#ffe0a0")
                     art.dot(c,0,0,s*.06,"#ffe0a0"); c.restore()
+        elif kind=="inlay":        # table top: sunburst, checker ring, stars. centre sits at world (0,-.2)
+            for X in(.143*W,1.143*W):
+                for Y in(0,H):
+                    c.save(); c.translate(X,Y); r=W*.5
+                    art.rgb(c,"#1549d8"); c.arc(0,0,r*1.02,0,7); c.fill()
+                    for k in range(48): art.rgb(c,"#ffffff" if k%2 else "#1238a8"); c.move_to(0,0); c.arc(0,0,r*.93,k*TAU/48,(k+1)*TAU/48); c.close_path(); c.fill()
+                    art.rgb(c,"#e8321c"); c.arc(0,0,r*.80,0,7); c.fill()
+                    for k in range(24): art.rgb(c,"#ffd21c" if k%2 else "#ff7a12"); c.move_to(0,0); c.arc(0,0,r*.74,k*TAU/24,(k+1)*TAU/24); c.close_path(); c.fill()
+                    art.rgb(c,"#1549d8"); c.arc(0,0,r*.36,0,7); c.fill()
+                    arts.poly(c,[((r*.30 if k%2==0 else r*.13)*math.sin(k*PI/8),-(r*.30 if k%2==0 else r*.13)*math.cos(k*PI/8)) for k in range(16)],"#ffffff")
+                    for k in range(12): art.dot(c,r*.77*math.cos(k*TAU/12),r*.77*math.sin(k*TAU/12),r*.028,"#ffe92e")
+                    c.restore()
+        elif kind=="ducks":        # shower curtain: rubber ducks on waves
+            art.rgb(c,"#e8321c"); c.paint(); s=W/4
+            for j in range(8):
+                art.rgb(c,"#ff7a12" if j%2 else "#c81e14"); c.set_line_width(H*.022); c.move_to(-20,j*H/8)
+                for i in range(65): c.line_to(i*W/64,j*H/8+math.sin(i*TAU/8)*H*.012)
+                c.stroke()
+            for j in range(4):
+                for i in range(-1,5):
+                    c.save(); c.translate((i+.5+.5*(j%2))*s,(j+.5)*s); c.scale(s*.0036*(1 if j%2 else -1),s*.0036)
+                    for q,k in(("#2a1a12",9),("#ffdf1c",0)):
+                        art.rgb(c,q); c.save(); c.scale(1,.62); c.arc(0,38,62+k,0,7); c.restore(); c.fill(); c.arc(36,-26,34+k,0,7); c.fill(); c.move_to(-40-k,30); c.line_to(-86-k*1.5,-8-k); c.line_to(-30,8-k); c.close_path(); c.fill()
+                    art.rgb(c,"#ff7a12"); c.save(); c.translate(76,-20); c.scale(1,.5); c.arc(0,0,17,0,7); c.restore(); c.fill(); art.dot(c,44,-36,6,"#2a1a12"); art.rgb(c,"#ffb400"); c.set_line_width(7); c.arc(-8,14,26,.2,2.8); c.stroke(); c.restore()
+        elif kind=="sprinkle":     # ice cream truck paint
+            art.rgb(c,"#1f9bff"); c.paint(); c.set_line_cap(1); q=("#ffffff","#ffe92e","#ff3b2a","#7be01e","#ff8a12","#1238c8"); pts=[]
+            while len(pts)<74:
+                x,y=rd.uniform(0,W),rd.uniform(0,H)
+                if all(min(abs(x-a),W-abs(x-a))**2+min(abs(y-b),H-abs(y-b))**2>(W*.092)**2 for a,b in pts): pts.append((x,y))
+            for k,(x,y) in enumerate(pts):
+                a=rd.uniform(0,PI); l=W*.017
+                for ox in(-W,0,W):
+                    for oy in(-H,0,H): art.rgb(c,q[k%6]); c.set_line_width(W*.017); c.move_to(x+ox-l*math.cos(a),y+oy-l*math.sin(a)); c.line_to(x+ox+l*math.cos(a),y+oy+l*math.sin(a)); c.stroke()
+        elif kind=="glass":        # car windows: sky, clouds and a glint
+            g=cairo.LinearGradient(0,0,0,H*.5)
+            for a,k in((0,"#0f3fd0"),(.5,"#2f9bff"),(1,"#9fe0ff")): g.add_color_stop_rgb(a,*[int(k[z:z+2],16)/255 for z in(1,3,5)])
+            g.set_extend(cairo.EXTEND_REFLECT); c.set_source(g); c.paint()
+            for i in range(-6,8): c.set_source_rgba(1,1,1,.55 if i%2 else .30); c.set_line_width(W*(.05 if i%2 else .018)); c.move_to(i*W*.25,H); c.line_to(i*W*.25+H*.6,0); c.stroke()
     n="pt_"+kind; im=art.img(n,w,w,f); return im
-PATT=dict(blan=("quilt",1.15),sofa=("tuft",1.0),mwall=("damask",.62),mwalls=("damask",.62))
+PATT=dict(blan=("quilt",1.15),sofa=("tuft",1.0),mwall=("damask",.62),mwalls=("damask",.62),tabt=("inlay",.714),curt=("ducks",1.25),tbody=("sprinkle",.55),cwin=("glass",.8))
 KIND=dict(wood=("bench","trunk","step","hboard","bframe","odesk","cab","mtab","mtabl","shelfw","post","dframe","bskirt","crate","pianow","gdk","gdk2"),cloth=("sofa","blan","blanf","pillow","mattr","curt","carpet","rug","part","towel","velv","cush"),stone=("road","kerb","col","stair","rock","ped","planter","mfl"))
 def surface(o):
     for sl in o.material_slots:

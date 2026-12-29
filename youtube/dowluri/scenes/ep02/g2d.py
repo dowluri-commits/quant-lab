@@ -139,9 +139,9 @@ def phone(c,x,y,h,fn,r=0.,q=PINK,q2=LIME):
         rgb(c,INK); rr(c,-302+14,-592+22,604,1184,92); c.fill(); rgb(c,INK); rr(c,-302,-592,604,1184,92); c.fill(); rgb(c,q); rr(c,-292,-582,584,1164,84); c.fill()
         for i in range(9): [disc(c,s*281,-500+i*125,7,q2) for s in(-1,1)]
         rgb(c,INK); rr(c,-276,-546,552,1092,58); c.fill(); c.save(); rr(c,-270,-540,540,1080,54); c.clip(); c.translate(-270,-540); fn(c); c.restore(); rgb(c,INK); rr(c,-70,-528,140,30,15); c.fill()
-def row(c,x,y,wd,n,name,sub=None,val="+$1",q=WHITE,p=1.,h=132,bg=AQUA,vc=GREEN,grey=False,a=1.):
+def row(c,x,y,wd,n,name,sub=None,val="+$1",q=WHITE,p=1.,h=132,bg=AQUA,vc=GREEN,grey=False,a=1.,s=None):
     if p<=0: return
-    if CAP is not None: slab(c,x-6,y-6,wd+12,h+12,lambda c:row(c,6,6,wd,n,name,sub,val,q,1.,h,bg,vc,grey,1.),key=("row",n,name,sub,val,str(q),grey,wd,h),rad=38,sc=.7+.3*p); return
+    if CAP is not None: slab(c,x-6,y-6,wd+12,h+12,lambda c:row(c,6,6,wd,n,name,sub,val,q,1.,h,bg,vc,grey,1.),key=("row",n,name,sub,val,str(q),grey,wd,h),rad=38,sc=s or .7+.3*p); return
     with at(c,x+wd/2,y+h/2,.7+.3*p):
         c.push_group(); X=-wd/2; sd_=sum(map(ord,name)); K.skin(c,X,-h/2,wd,h,K.pick(name) if q not in(GOLD,LIME) else q,34,sd_,ink=5,studs=False,dull=.75 if grey else 0.)
         if n: disc(c,X+h*.52,0,h*.42,"#ffd21c"); ava(c,n,X+h*.52,0,h*.35,"#fff3b0",grey)
@@ -252,7 +252,7 @@ def rollin(c,T,u,items,top=150,h=150,dy=186,x=430,wd=1060,gap=.3):
 @shot
 def wholist(c,T,u,d):
     burst(c,"#ff5a2a","#ff7a3d",T); y=-u*620; N=["maya_bored","kid_angry","boss_suspect","pony_happy","teen_bored","read_happy","gran_suspect","beard_suspect","lap_smug","kid2_happy","kid3_shock"]; NM=["Maya","Kid at the bus stop","Greg","Gym front desk","Door stranger","Best friend","Upstairs neighbor","Guy in line","Jordan","Nephew","Kid who saw the door"]
-    for i in range(16): row(c,430,120+y%2+i*170+y+260,1060,N[i%11],NM[i%11],None,"+$1",(CREAM,WHITE)[i%2],1.,136,CC[i%5])
+    for i in range(16): Y=380+y%2+i*170+y; q=smooth(clamp((890-Y)/170)); q>.02 and row(c,430,Y,1060,N[i%11],NM[i%11],None,"+$1",(CREAM,WHITE)[i%2],1.,136,CC[i%5],s=q)
     blk(c,"WHO",960,600,430*(1+.03*math.sin(T*9)),GOLD,PINK,p=P(T,214))
 @shot
 def dentist(c,T,u,d):
