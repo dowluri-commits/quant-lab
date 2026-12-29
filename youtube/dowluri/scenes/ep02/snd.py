@@ -1,7 +1,7 @@
 """full mix: narrator + characters in front, a music track per chapter, room tone per place, effects tied to the picture -> mix.wav"""
 import os, sys, re, json
 import numpy as np, soundfile as sf
-HERE=os.path.dirname(os.path.abspath(__file__)); B="/tmp/claude-0/s/176501027019/scratchpad/"; EP=B+"ep02/"
+HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); from vline import vo; B="/tmp/claude-0/s/176501027019/scratchpad/"; EP=B+"ep02/"
 src=open(HERE+"/../pilot3d/sound.py").read(); a=src.index("SR = 48000"); b=src.index("# ---- voice")          # reuse the helpers only
 import subprocess
 TL=json.load(open(HERE+"/tl.json")); class_=type("TI",(),dict(T=dict(END=TL["total"]),L={})); TI=class_
@@ -43,7 +43,7 @@ def shape(x,front=True):
 voice=zeros2(); dry=zeros2()
 x,sr=sf.read(EP+"narr.wav",dtype='float32'); x=np.stack([x,x],1)[:n]; v,d=shape(x); voice[:len(v)]+=v; dry[:len(d)]+=d
 for k,(a_,b_) in SL.SAY.items():
-    x,sr=sf.read(B+f"koko/{k}.wav"); x=x if x.ndim==1 else x[:,0]; i=np.where(np.abs(x)>.02*np.abs(x).max())[0]; x=x[max(0,i[0]-200):i[-1]+int(.12*sr)]
+    x,sr=vo(k)
     x=np.interp(np.arange(0,len(x)-1,sr/SR),np.arange(len(x)),x); x=np.stack([x,x],1); v,d=shape(x)
     if k in("mo1","mo2"): v=eq(v,[(1500,2.,3.)],(5000,-9.)); v=hp(v,220)                              # mom is on the phone
     put(voice,verb(v,.08,.25),a_,-.5); put(dry,d,a_)

@@ -71,11 +71,55 @@ def street():
     plate("truck","tsign",1.6,.42,tex("tsign",1200,315,arts.sign("MR. DRIPPY","probably dairy","#1549c3","#ffe14d","Chango","#3dbf38")),(.35,.232,2.33)); 
     G["truck"]+= [grp("_",f"tt{x}",(np.array([(x+.32*math.cos(a),.30+d,.32+.32*math.sin(a)) for d in(-.1,.1) for a in np.arange(26)*T.TAU/26]),[tuple(range(26)),tuple(range(51,25,-1))]+[(i,26+i,26+(i+1)%26,(i+1)%26) for i in range(26)]),w_) for x in(-1.3,1.4)]
     p=T.join([rbox((.08,.08,1.5),(1.15,.9,.75),.01)]); grp("sold","sp",p,m("post","#fff3d6")); plate("sold","sb",1.25,.80,tex("soldb",1000,640,arts.sign("SOLD","to a person hit by a door","#319d2e","#fff6d6","Chango")),(1.15,.85,1.55),0,-.1)
+def hf(x0,x1,y0,y1,nx,ny,top,th=.035,shape=None):
+    """closed cloth: a height map with a soft underside"""
+    V=[]; F_=[]; u=np.linspace(-1,1,nx); v=np.linspace(-1,1,ny); U,Q=np.meshgrid(u,v,indexing="ij"); X=(x0+x1)/2+(x1-x0)/2*U; Y=(y0+y1)/2+(y1-y0)/2*Q
+    if shape: X,Y=shape(U,Q,X,Y)
+    Z=top(X,Y,U,Q); e=np.minimum(1.,np.minimum(1-abs(U),1-abs(Q))*9); B=Z-th*(.25+.75*np.sqrt(np.clip(e,0,1))); Z=Z-th*.25*(1-np.sqrt(np.clip(e,0,1)))
+    n=nx*ny; V=np.concatenate([np.stack([X,Y,Z],-1).reshape(-1,3),np.stack([X,Y,B],-1).reshape(-1,3)]); I=lambda a,b:a*ny+b
+    for a in range(nx-1):
+        for b in range(ny-1): q=(I(a,b),I(a+1,b),I(a+1,b+1),I(a,b+1)); F_.append(q); F_.append(tuple(n+z for z in q[::-1]))
+    R_=[I(a,0) for a in range(nx)]+[I(nx-1,b) for b in range(1,ny)]+[I(a,ny-1) for a in range(nx-2,-1,-1)]+[I(0,b) for b in range(ny-2,0,-1)]
+    for a,b in zip(R_,R_[1:]+R_[:1]): F_.append((a,n+a,n+b,b))
+    return V,F_
+MT=.50                                                   # top of the mattress
+def pillow(head=None):
+    def sh(U,Q,X,Y): return -1.11+.36*U*(1-.07*(1-Q*Q)*abs(U)),1.05+.55*Q*(1-.05*(1-U*U)*abs(Q))
+    def top(X,Y,U,Q):
+        p=((1-abs(U)**3)*(1-abs(Q)**3))**.42; z=MT+.03+(.150 if head else .185)*p+.006*np.sin(11*X+5*Y)*p
+        if head:
+            (hx,hy,hz),(rx,ry,rz)=head; d2=((X-hx)/rx)**2+((Y-hy)/ry)**2; z=z+.012*np.exp(-((np.sqrt(d2)-1.16)/.10)**2)*p; low=hz-rz*np.sqrt(np.clip(1-d2,0,1))-.004; z=np.where(d2<1,np.minimum(z,low),z)
+        return z
+    return hf(-1,1,-1,1,46,60,top,.02,sh)
+def cover(x0,body=None,strip=False,lift=0.):
+    """the quilt. body=(width, height) puts somebody under it"""
+    def top(X,Y,U,Q):
+        dy=abs(Y-1.05); z=MT+.045+.010*np.sin(9*X+4*Y)+.007*np.sin(13*Y-5*X)
+        if body: w,h=body; hx=np.interp(X,[-.7,-.1,.15,.32,.44,.58,.70,.84],[h,h,h*.93,h*.86,h*.94,h*.90,h*.35,0]); wx=np.interp(X,[-.1,.3],[w,w*.80]); z=z+hx*np.clip(1-(abs(Y-1.04)/wx)**2.6,0,1)
+        else: z=z+.030*np.exp(-((X-.25)/.4)**2-((Y-1.0)/.35)**2)
+        k=smooth_(np.clip((dy-.575)/.06,0,1)); z=z*(1-k)+(.33+.01*np.sin(16*X))*k; k=smooth_(np.clip((X-.97)/.05,0,1)); z=z*(1-k)+np.minimum(z,.34)*k; return z+lift
+    smooth_=lambda q:q*q*(3-2*q)
+    return hf(x0,x0+.21 if strip else 1.05,.39,1.71,9 if strip else 84,78,top,.055 if strip else .04)
+def bedset():
+    q,f,p=m("blan","#d9673a"),m("blanf","#ffe14d"),m("pilw","#ffffff")
+    grp("blanket","bl",cover(-.50),q,.007,True); grp("blanket","blf",cover(-.56,None,True,.035),f,.007,True); grp("pillow","pil",pillow(),p,.007,True)
+    grp("inbed","bl2",cover(-.52,(.52,.46)),q,.007,True); grp("inbed","blf2",cover(-.585,(.52,.46),True,.03),f,.007,True); grp("inbed","pil2",pillow(((-.965,1.015,.755),(.39,.325,.30))),p,.007,True)
+    grp("inbedb","bl3",cover(-.34,(.60,.50)),q,.007,True); grp("inbedb","blf3",cover(-.40,(.60,.50),True,.03),f,.007,True); grp("inbedb","pil3",pillow(((-.985,1.015,.76),(.41,.395,.37))),p,.007,True)
+LTOP=None
+def laptop():
+    """the hero's laptop: its keys sit under the typing hands, stickers on the lid"""
+    global LTOP
+    LTOP=empty("ltop"); r=lambda n,VF,mt,ink=.004: grp("lt",n,VF,mt,ink,False,LTOP); r("ltb",rbox((.48,.32,.022),(0,0,.011),.008),m("ltb","#ff7a12",spec=.6,rough=.25)); r("ltd",rbox((.445,.165,.004),(0,-.045,.0225),.002),m("ltd","#0f2f9a"),0)
+    K=[rbox((.031,.029,.008),(-.198+.036*i+.008*(j%2),-.110+.036*j,.027),.003) for j in range(4) for i in range(11 if j%2 else 12)]; r("ltk",T.join(K[::3]+K[1::3]),m("ltk","#ffffff",spec=.4,rough=.3),0); r("ltk2",T.join(K[2::3]),m("ltk2","#ffd21c",spec=.4,rough=.3),0); r("ltp",rbox((.13,.075,.003),(0,.095,.0225),.002),m("ltp","#ffb347"),0)
+    M=Matrix.Translation((0,-.160,.018))@Matrix.Rotation(math.radians(15),4,"X"); o=r("ltl",rbox((.48,.016,.315),(0,0,.158),.007),m("ltb","#ff7a12",spec=.6,rough=.25)); o.matrix_local=M
+    for n,y,rz,t in(("lts",.0095,PI,tex("ltscr",960,600,arts.worksheet,1.0)),("ltart",-.0095,0,tex("ltlid",960,620,arts.lid))):
+        o=quad_obj(n,.445 if rz else .462,.280 if rz else .298,t); o.parent=LTOP; o.matrix_local=M@Matrix.Translation((0,y,.158))@Matrix.Rotation(rz,4,"Z"); G["lt"].append(o)
+def lap(x=0.,y=-.50,z=.83,yaw=0.,tilt=0.): on("lt"); LTOP.matrix_world=Matrix.Translation((x,y,z))@Matrix.Rotation(math.radians(yaw),4,"Z")@Matrix.Rotation(math.radians(tilt),4,"X")
 def bedroom():
     S=T.Static("bed"); room(S,-3.2,3.0,-3.2,2.1,2.9,tex("wpfish",1600,760,arts.paper_bed),m("wpside","#0f3387"),tex("bfl",900,900,arts.planks("#b57a45","#c58b54",2,13)),m("bskirt","#f1e2c4"),m("bceil","#113381"))
     S.box((.10,1.35,1.0),(-1.62,1.05,.62),m("hboard","#9a5a33")); S.box((2.7,1.25,.24),(-.30,1.05,.17),m("bframe","#8a4f2d")); S.box((2.6,1.2,.24),(-.30,1.05,.38),m("mattr","#fff0dc"),.07)
     S.box((.52,.42,.55),(-2.05,.72,.27),m("nstand","#a4683c")); S.box((.38,.02,.16),(-2.05,.50,.30),m("bskirt","#f1e2c4")); S.put(E(.025,(-2.05,.48,.30),10,8),m("hboard","#9a5a33"),True)
-    S.box((1.72,.10,1.32),(1.25,2.06,1.70),m("bskirt","#f1e2c4")); S.quad((.47,2.0,1.12),(1.56,0,0),(0,0,1.16),tex("bwin",1200,890,lambda c,w,h:(arts.sky("#0e2f7c","#a8344f",None,70,"#ffe9a8")(c,w,h),arts.skyline(c,w,h,.9,("#113280","#0f3387","#0f358c")))[0],1.0))
+    S.box((1.72,.10,1.32),(1.25,2.06,1.70),m("bskirt","#f1e2c4")); S.quad((.47,2.0,1.12),(1.56,0,0),(0,0,1.16),tex("bwin",1200,890,lambda c,w,h:(arts.sky("#0e2f7c","#a8344f",None,70,"#ffe9a8",.40)(c,w,h),arts.skyline(c,w,h,.9,("#113280","#0f3387","#0f358c")))[0],1.0))
     S.box((.05,.12,1.2),(1.25,1.99,1.70),m("bskirt","#f1e2c4")); S.box((1.6,.12,.05),(1.25,1.99,1.70),m("bskirt","#f1e2c4"))
     for i in range(8): S.box((.10,.16,.62),(.78+.135*i,1.94,.48),m("rad","#fff0dc"),.04)
     S.put(TU([(2.45,1.4,.02),(2.45,1.4,.35)],.03,8),m("lampp","#193e94")); 
@@ -85,8 +129,7 @@ def bedroom():
     grp("lampon","nl",lathe([(.09,0),(.10,.03),(.03,.06),(.03,.22)],16,c=(-2.18,.78,.545)),m("hboard","#9a5a33")); G["lampon"].append(T.add("nls",T.to_mesh("nls",lathe([(.17,.0),(.09,.20)],20,c=(-2.18,.78,.76))),m("shade","#ffe07a",emit=1.1),None,.006))
     grp("clock","ck",rbox((.36,.14,.19),(-1.93,.60,.645),.03),m("ckb","#ff6a4a",spec=.5,rough=.3),.005)
     for s in("3:05","3:06","3:07","8:30"): plate("ck"+s,"cks"+s,.30,.13,tex("ck"+s,1260,546,arts.clock(s),1.0),(-1.93,.525,.645))
-    grp("blanket","bl",T.clay("bl",[rbox((1.75,1.22,.20),(.12,1.03,.60),.08),E((.80,.38,.24),(-.05,1.02,.62))],.03,6,.6) if 0 else T.join([rbox((1.80,1.26,.20),(.32,1.04,.62),.09),E((.86,.40,.28),(.25,1.02,.62),24,14)]),m("blan","#d9673a"),.008,True)
-    grp("blanket","blf",rbox((.22,1.27,.10),(-.53,1.04,.70),.05),m("blanf","#ffe14d"),.007); grp("pillow","pil",E((.33,.50,.14),(-1.12,1.04,.60),24,12),m("pillow","#d9fbff"),.008,True)
+    bedset(); laptop()
 def office():
     S=T.Static("office"); room(S,-4.2,4.2,-3.4,4.2,2.9,m("owall","#e6d9bd"),m("owalls","#d9c9a8"),tex("ofl",1200,1080,arts.checker("#b9b2a2","#c9c2b1",14)),m("oskirt","#fff0d0"),m("oceil","#ffe6c9"))
     S.box((3.6,.1,1.5),(1.2,4.16,1.75),m("oskirt","#fff0d0")); S.quad((-.5,4.09,1.08),(3.4,0,0),(0,0,1.34),tex("owin",1500,600,lambda c,w,h:(arts.sky("#fd943f","#ffe9c9")(c,w,h),c.scale(1,1.5),arts.city(("#ff8a6b","#f2b45c","#698fe8","#f5a15b","#f1755f"),4)(c,w,h*.72))[0],1.0))
@@ -100,7 +143,7 @@ def office():
     S.quad((-3.7,4.12,1.2),(1.2,0,0),(0,0,1.3),tex("op",700,760,arts.sign("SYNERGY","look it up","#d66102","#a8f02e","Chango","#f7715a")))
     S.box((.42,.42,.9),(3.6,3.4,.45),m("wc","#fff3d6")); S.put(lathe([(.12,.9),(.19,.98),(.19,1.35),(.12,1.42)],20,c=(3.6,3.4,0)),m("wcb","#ffa052",spec=.5,rough=.2),True); S.build()
     grp("desk","dk",T.join([rbox((1.9,.72,.06),(0,-.62,.80),.02)]),dk); grp("desk","dkl",T.join([rbox((.08,.6,.78),(s*.85,-.62,.39),.01) for s in(-1,1)]+[rbox((1.7,.04,.5),(0,-.36,.5),.01)]),lg)
-    grp("desk","kb",rbox((.44,.16,.025),(0,-.60,.845),.008),m("kb","#fff3d6"),.004); grp("desk","mug",lathe([(.05,0),(.055,.12)],18,c=(.62,-.62,.83)),m("mug","#f7715a"),.005); grp("desk","stap",T.join([E((.035,.035,.035),(-.62+.05*i,-.60,.85+.03*(i%2)),10,8) for i in range(4)]),m("ducks","#ff7a1f"),.004,True)
+    laptop(); grp("desk","mug",lathe([(.05,0),(.055,.12)],18,c=(.62,-.62,.83)),m("mug","#f7715a"),.005); grp("desk","stap",T.join([E((.035,.035,.035),(-.62+.05*i,-.60,.85+.03*(i%2)),10,8) for i in range(4)]),m("ducks","#ff7a1f"),.004,True)
     plate("desk","plate",.42,.12,tex("nplate",840,240,arts.sign("Hey You",None,"#d46002","#fff6d6","Fredoka")),(-.55,-.985,.90)); grp("desk","platb",rbox((.44,.05,.14),(-.55,-.955,.90),.01),dk,.005)
     grp("gdesk","gd",rbox((2.0,.8,.08),(0,-.62,.84),.02),m("gdk","#6b3d26")); grp("gdesk","gdf",rbox((1.9,.06,.8),(0,-.95,.42),.01),m("gdk2","#7d4a2e"),.006); grp("gdesk","gph",T.join([rbox((.22,.2,.07),(.62,-.62,.91),.02),TU([(.52,-.62,.99),(.62,-.62,1.02),(.72,-.62,.99)],.03,10)]),m("gphn","#ffcf2e"),.005)
     plate("gdesk","gplate",.5,.14,tex("gplate",1000,280,arts.sign("GREG",None,"#ffb11a","#6e1a2e","Chango","#6e1a2e")),(-.45,-.985,.96)); grp("gdesk","gpb",rbox((.52,.05,.16),(-.45,-.955,.96),.01),m("gphn","#ffcf2e"),.005)
@@ -234,6 +277,9 @@ def arms(a,t=0.,sd=0.):
         elif q=="shrug": R((.40,-.24,1.00),"open",((.75,-.55,.15),(0,-.2,1.))); L((.40,-.24,1.00),"open",((.75,-.55,.15),(0,-.2,1.)))
         elif q=="desk": R((.20,-.34,.92),"flat",((-.25,-1,-.10),(0,0,-1))); L((.20,-.34,.92),"flat",((-.25,-1,-.10),(0,0,-1)))
         elif q=="type": u=.010*math.sin(t*19); R((.12,-.34,.93+u),"flat",((-.12,-1,-.2),(0,0,-1))); L((.12,-.34,.93-u),"flat",((-.12,-1,-.2),(0,0,-1)))
+        elif q in("typed","typel","keys"): z=.835 if q!="typel" else .845; u=.011*math.sin(t*21) if q!="keys" else 0; v=.011*math.sin(t*17+1.) if q!="keys" else 0; R((.105+.012*math.sin(t*5),-.355,z+u),"flat",((-.12,-1,-.16),(0,0,-1))); L((.105-.012*math.sin(t*4.1),-.355,z-v),"flat",((-.12,-1,-.16),(0,0,-1)))
+        elif q=="putdown": L((.36,-.10,.545),"flat",((-.10,-1,-.1),(0,0,-1))); R((.13,-.32,.74),"flat",((-.6,-.8,-.05),(0,.1,-1)))
+        elif q=="film": L((.46,-.34,1.20),"phone",((-.9,-.35,.25),(-.12,.75,.55)))
         elif q=="ice": R((.20,-.33,1.04),"hold",((-.85,-.40,.12),(-.25,.95,0)))
         elif q=="icehigh": R((.52,-.10,1.36),"hold",((-.85,-.40,.12),(-.25,.95,0)))
         elif q=="ear": R((.335,-.07,1.36),"flat",((-.10,-.10,1.),(-1,-.1,0)))
@@ -290,7 +336,7 @@ def clear():
     for n in LIE: CH[n].root.parent=None
     SEEN.clear(); LIE.clear()
 LIE=[]
-def lie(n,x=.50,y=1.04,z=.60):
+def lie(n,x=.58,y=1.04,z=.74):
     """parent matrix that puts a standing pose on its back, head to the left"""
     CH[n].root.parent=BED; BED.matrix_world=Matrix.Translation((x,y,z))@Matrix(((0,0,-1,0),(1,0,0,0),(0,-1,0,0),(0,0,0,1))); LIE.append(n)
 LIGHT=dict(day=((-.55,.62,-.60),5.1,(1,.90,.74),.74,"#e3e9ff",13),gold=((-.80,.45,-.35),6.2,(1,.80,.56),.70,"#ffd9c4",14),indoor=((-.62,.55,-.58),6.2,(1,.82,.56),.76,"#ffe6da",12),night=((.45,.35,-.75),3.6,(.80,.84,1.),.80,"#a3bdf2",15),glow=((.4,.4,-.7),2.0,(.80,.86,1.),.80,"#a9c4f2",20),party=((-.3,.5,-.8),2.8,(1,.72,.52),.88,"#ffd6c4",20),warm=((-.45,-.50,-.72),2.9,(1,.80,.58),.74,"#ffd2b4",12),cold=((.45,.5,-.7),4.2,(.78,.88,1.),.70,"#b9cdf4",12))

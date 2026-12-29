@@ -5,17 +5,29 @@ HERE=os.path.dirname(os.path.abspath(__file__)); S="/tmp/claude-0/s/176501027019
 W=json.load(open(A+"thought_dollar_words_aligned.json")); SR=48000
 r=subprocess.run(["ffmpeg","-v","error","-i",A+"thought_dollar_narrator_v01.mp3","-f","f32le","-ac","1","-ar",str(SR),"-"],capture_output=True).stdout
 X=np.frombuffer(r,np.float32).copy()
-def vo(n):
-    a,sr=sf.read(K+n+".wav"); i=np.where(np.abs(a)>.01)[0]; a=a[max(0,i[0]-200):i[-1]+1200]
-    return a,sr
+from vline import vo
+SLOT={"b1": 1.63, "h1": 0.888, "g1": 0.854, "g2": 0.838, "y2": 0.795, "m2": 0.939, "mo1": 0.952, "y3": 2.668, "mo2": 3.244}      # room kept for each line, so new recordings never move the picture
 def dur(n): a,sr=vo(n); return len(a)/sr
+RMS=lambda t,w=.012: 20*np.log10(np.sqrt((X[max(0,int((t-w)*SR)):int((t+w)*SR)]**2).mean())+1e-7)
+JOIN={924}                                               # spoken in one breath: no pause is added here
+CUT={}
 def cut(i):
-    """quietest point between word i-1 and word i"""
+    """the real pause between word i-1 and word i: the nearest stretch of true silence, not just a dip inside a word"""
     if i==0: return 0.
-    a,b=W[i-1][2]-.12,W[i][1]+.10
-    if b-a<.12: a,b=b-.2,b+.05
-    w=int(.02*SR); n=np.arange(int(a*SR),int(b*SR),w//2)
-    return float((n[np.argmin([np.square(X[k:k+w]).sum() for k in n])]+w//2)/SR)
+    if i in CUT: return CUT[i]
+    t0=(W[i-1][2]+W[i][1])/2; n=np.arange(t0-.44,t0+.46,.005); q=np.array([RMS(t,.006) for t in n]); best=None
+    for th in(-72,-62,-54):
+        on=q<th; k=0
+        while k<len(n):
+            if on[k]:
+                e=k
+                while e+1<len(n) and on[e+1]: e+=1
+                if (e-k)*.005>=.045: m=n[(k+e)//2] if (e-k)*.005<.12 else np.clip(t0,n[k]+.05,n[e]-.05); c=(abs(m-t0)-.25*min(.3,(e-k)*.005),float(m)); best=c if best is None or c<best else best
+                k=e
+            k+=1
+        if best: break
+    if not best: k=int(np.argmin(np.convolve(10**(q/20),np.ones(5)/5,"same"))); best=(0,float(n[k]))
+    CUT[i]=best[1]; return best[1]
 D={}                                                     # dialogue line -> (start,end)
 seg=[]; cur=[0,0.35]                                      # (first token, new time of its first word)
 off=0.35                                                 # new = old + off
@@ -24,7 +36,7 @@ def at(i,t):
     """word i now starts at time t"""
     global off
     seg.append((cur[0],i,off)); cur[0]=i; off=t-W[i][1]
-def say(n,t): D[n]=(round(t,3),round(t+dur(n),3)); return D[n][1]
+def say(n,t): D[n]=(round(t,3),round(t+dur(n),3)); return round(t+SLOT[n],3)
 L={}
 def line(n,i,j): L[n]=(round(new(i),3),round(new(j,1),3)); return L[n][1]
 # ---- cafe, same beats as the sample
@@ -64,7 +76,7 @@ seg.append((cur[0],len(W),off))
 out=np.zeros(int(TOTAL*SR)+SR,np.float32); NW=[]
 for a,b,o in seg:
     c0,c1=cut(a),(cut(b) if b<len(W) else len(X)/SR)
-    x=X[int(c0*SR):int(c1*SR)].copy(); k=int(.006*SR); x[:k]*=np.linspace(0,1,k); x[-k:]*=np.linspace(1,0,k)
+    x=X[int(c0*SR):int(c1*SR)].copy(); k=int(.010*SR); x[:k]*=np.linspace(0,1,k); x[-k:]*=np.linspace(1,0,k)
     p=int((c0+o)*SR)
     if p<0: x=x[-p:]; p=0
     out[p:p+len(x)]+=x

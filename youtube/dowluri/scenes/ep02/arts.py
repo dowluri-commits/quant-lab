@@ -5,11 +5,11 @@ from art import rgb, txt, rr, dot, cat, coin
 TAU=2*math.pi
 def poly(c,p,col):
     rgb(c,col); c.move_to(*p[0]); [c.line_to(*q) for q in p[1:]]; c.close_path(); c.fill()
-def sky(top,bot,clouds="#ffffff",stars=0,moon=None):
+def sky(top,bot,clouds="#ffffff",stars=0,moon=None,mx=.74):
     def f(c,w,h):
         g=cairo.LinearGradient(0,0,0,h); g.add_color_stop_rgb(0,*art.T.hexc(top)); g.add_color_stop_rgb(1,*art.T.hexc(bot)); c.set_source(g); c.paint(); random.seed(5)
         for k in range(stars): x,y,r=random.random()*w,random.random()*h*.7,random.uniform(1.5,4.5); dot(c,x,y,r,random.choice(["#ffffff","#ffe27a","#618cef"]))
-        if moon: dot(c,w*.74,h*.22,h*.085,moon); dot(c,w*.72,h*.20,h*.018,"#ffb84d"); dot(c,w*.755,h*.25,h*.013,"#ffb84d")
+        if moon: dot(c,w*mx,h*.22,h*.085,moon); dot(c,w*(mx-.02),h*.20,h*.018,"#ffb84d"); dot(c,w*(mx+.015),h*.25,h*.013,"#ffb84d")
         if clouds:
             for k in range(7):
                 x,y=w*(k+.5)/7+random.uniform(-60,60),h*random.uniform(.12,.5); z=random.uniform(.5,1.1)*h*.05
@@ -204,3 +204,23 @@ def screen(k):
         elif k%3==1: rgb(c,"#fff3d6"); [(c.rectangle(w*.1,h*(.15+.13*j),w*random.Random(j).uniform(.4,.8),h*.06),c.fill()) for j in range(6)]
         else: txt(c,"Cat videos",w/2,h*.55,h*.2,"Chango",col="#a8f02e",anchor="c"); txt(c,"(work)",w/2,h*.75,h*.13,"Gochi Hand",col="#fff3d6",anchor="c")
     return f
+
+def worksheet(c,w,h):
+    """what is on the hero's work screen"""
+    rgb(c,"#1238a8"); c.paint(); rgb(c,"#ffd21c"); c.rectangle(0,0,w,h*.14); c.fill(); txt(c,"FINAL_final_v9",w*.04,h*.105,h*.085,"Chango",col="#1238a8")
+    for j in range(7):
+        for i in range(5): rgb(c,("#ffffff","#ff7a12","#7fe03a","#ffffff","#ffffff")[(i*2+j)%5]); rr(c,w*(.04+.19*i),h*(.20+.11*j),w*.165,h*.075,8); c.fill()
+def lid(c,w,h):
+    """laptop lid: cobalt with fat diagonal stripes and stickers"""
+    rgb(c,"#e8321c"); c.paint()
+    for i in range(-3,8): poly(c,[(i*w*.18,h),(i*w*.18+w*.07,h),(i*w*.18+w*.07+h*.6,0),(i*w*.18+h*.6,0)],"#c81e14")
+    c.save(); c.translate(w*.28,h*.44); c.rotate(-.12); rgb(c,"#ffffff"); rr(c,-w*.21,-h*.27,w*.42,h*.54,30); c.fill(); rgb(c,"#ffd21c"); rr(c,-w*.195,-h*.245,w*.39,h*.49,24); c.fill()
+    for i,t in enumerate(("DO NOT","PERCEIVE","ME")): txt(c,t,0,h*(-.10+.145*i),h*.135,"Chango",col="#1238a8",anchor="c",fit=w*.35)
+    c.restore(); c.save(); c.translate(w*.70,h*.52); c.rotate(.10)                                     # goose sticker
+    for g,col in((.040,"#ffffff"),(.014,"#1d1420"),(0,"#ffffff")):                 # one clean silhouette: border, ink, body
+        rgb(c,col); c.set_line_cap(1); c.set_line_join(1); c.save(); c.translate(.05*h,.20*h); c.scale(1.35,1); c.arc(0,0,(.155+g)*h,0,TAU); c.restore(); c.fill(); poly(c,[(.16*h,(.13-g)*h),((.33+g)*h,(.03-g)*h),(.24*h,(.27+g)*h)],col)
+        rgb(c,col); c.set_line_width((.115+2*g)*h); c.move_to(-.06*h,.17*h); c.curve_to(-.15*h,.02*h,.02*h,-.08*h,-.03*h,-.24*h); c.stroke(); dot(c,-.04*h,-.245*h,(.088+g)*h,col)
+        if g: poly(c,[(-.09*h,(-.285-g)*h),((-.25-1.6*g)*h,-.215*h),(-.09*h,(-.18+g)*h)],col)
+    poly(c,[(-.10*h,-.285*h),(-.25*h,-.215*h),(-.10*h,-.18*h)],"#ff8a12"); dot(c,-.05*h,-.262*h,.017*h,"#1d1420"); rgb(c,"#1d1420"); c.set_line_width(10); c.move_to(-.095*h,-.315*h); c.line_to(-.012*h,-.285*h); c.stroke(); c.set_line_width(6); c.move_to(.0,.17*h); c.curve_to(.08*h,.30*h,.22*h,.24*h,.23*h,.13*h); c.stroke()
+    c.restore(); dot(c,w*.89,h*.18,h*.095,"#ffffff"); dot(c,w*.89,h*.18,h*.08,"#7fe03a"); [dot(c,w*.89+s*h*.028,h*.165,h*.011,"#1d1420") for s in(-1,1)]; rgb(c,"#1d1420"); c.set_line_width(6); c.arc(w*.89,h*.185,h*.040,.4,2.74); c.stroke()
+    poly(c,[(w*.47,h*.70),(w*.53,h*.70),(w*.505,h*.80),(w*.55,h*.80),(w*.47,h*.97),(w*.49,h*.85),(w*.45,h*.85)],"#2f7bff")

@@ -108,3 +108,8 @@ The reference is a dark 2D-style fantasy fight animation. Notes from the owner's
 - Owner's models for titles and thumbnails: the channels TOI and Miko (one clear scene, a real place behind it, huge emotion, 1-3 words, one word of the title in capitals). Never copy their characters.
 - 3D layer over the scenes: `scenes/ep02/sprites.py` renders bubbles, coins and letters into `assets3d/`. Only captions and small screen text are flat.
 - The smoother version (all frames) is NOT started: ask first.
+
+### Glitch-free version (Dec 29-30, 2026)
+- Owner's notes fixed: laptop on desk and lap, fitted pillow and quilt, clean narration cuts, new voice for Greg, no pop-ups on faces or text, 3D dog/pizza/Ohio/birds/coins.
+- Character lines live in `audio/lines/` (read by `scenes/ep02/vline.py`). Output: `final/thought_dollar_FINAL_v04.mp4`.
+- NO progress messages. Message the owner only with the finished video or when truly stuck. At 80% usage on Dec 29: stop at 85% and ask.

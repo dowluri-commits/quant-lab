@@ -34,7 +34,7 @@ if __name__=="__main__":
             nm,_,fr=q.partition("@"); a,b,pl,nm=next(x for x in SL.SH if x[3]==nm); f=int(a+(b-a)*float(fr or .7)); t0=time.time(); st=cairo.ImageSurface(cairo.FORMAT_RGB24,W,H); c=cairo.Context(st)
             if pl!="2d":
                 p=S+f"st/{pl}_{nm}_{int(float(fr or .7)*100+.5):02d}.png"; p=p if os.path.exists(p) else S+f"st/{pl}_{nm}.png"; i=im(p); c.save(); c.scale(W/i.get_width(),W/i.get_width()); c.set_source_surface(i); c.paint(); c.restore(); j=json.load(open(p[:-3]+"json")); HEADS[nm]=j
-            paint(c,None,f,a,b,pl,nm); sm=cairo.ImageSurface(cairo.FORMAT_RGB24,640,360); k=cairo.Context(sm); k.scale(1/3,1/3); k.set_source_surface(st); k.get_source().set_filter(cairo.FILTER_GOOD); k.paint(); sm.write_to_png(f"{out}/{nm}{fr}.png")
+            paint(c,None,f,a,b,pl,nm); sm=cairo.ImageSurface(cairo.FORMAT_RGB24,800,450); k=cairo.Context(sm); k.scale(1/2.4,1/2.4); k.set_source_surface(st); k.get_source().set_filter(cairo.FILTER_GOOD); k.paint(); sm.write_to_png(f"{out}/{nm}{fr}.png")
         sys.exit()
     f0,f1,out=int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]
     wr=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgra","-s",f"{W}x{H}","-r","30","-i","-","-vf","scale=out_color_matrix=bt709:out_range=tv,format=yuv420p","-c:v","libx264","-preset","fast","-crf","17","-threads","2","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709",out+".tmp.mp4"],stdin=subprocess.PIPE)

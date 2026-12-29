@@ -23,10 +23,11 @@ def screen(name,t,d,pos,w,frame="jumbo",art=None):
     im,o=_S[frame]
     for q in o: q.hide_render=False; q.location=pos
     if frame=="jumbo": k=int(t*5)%2; o[-2].scale=(1,1,1) if k else (.001,)*3; o[-1].scale=(.001,)*3 if k else (1,1,1)
-    c0=cairo.ImageSurface(cairo.FORMAT_RGB24,W_,H_); c=cairo.Context(c0); c.scale(W_/1920,H_/1080); tt=shots_now.NOW[0]; g2d.PLATE=None
+    if MO.MODE=="rec": return                                # the pre-pass only needs the acting
+    c0=cairo.ImageSurface(cairo.FORMAT_RGB24,W_,H_); c=cairo.Context(c0); c.scale(W_/1920,H_/1080); tt=shots_now.NOW[0]; g2d.PLATE=None; g2d.NOWT=tt; g2d.SP=True
     if art: art(c,g2d,tt,t,d)
     else: g2d.WALL=dict(salary=("office","#ff3a1c",.58),falling=("party","#0d3fd0",.62)).get(name); g2d.D[name](c,tt,t,d); g2d.WALL=None
-    c0.flush(); a=np.frombuffer(c0.get_data(),np.uint8).reshape(H_,W_,4)[::-1].astype(np.float32)/255; b=np.empty_like(a); b[...,0],b[...,1],b[...,2],b[...,3]=a[...,2],a[...,1],a[...,0],1.; im.pixels.foreach_set(b.ravel()); im.update()
+    g2d.SP=False; c0.flush(); a=np.frombuffer(c0.get_data(),np.uint8).reshape(H_,W_,4)[::-1].astype(np.float32)/255; b=np.empty_like(a); b[...,0],b[...,1],b[...,2],b[...,3]=a[...,2],a[...,1],a[...,0],1.; im.pixels.foreach_set(b.ravel()); im.update()
 def watchers(l,t,f="calm"):
     for i,(n,x,y,a) in enumerate(l): P(n,x,y,180+(8*x),a,f,t+i*.7,head=(6*wob(t,i+3,.4),-10,0),z=.02*abs(math.sin(t*5+i)) if a=="up" else 0)
 def jumbo(name,l=None,lt="gold",art=None,push=.75):
@@ -99,19 +100,20 @@ def card(key,w,h,fn,col,rad,th=34,res=.8):
         if ck not in _O:
             im=bpy.data.images.new("cd%d"%len(_O),max(8,int(w*res)),max(8,int(h*res)),alpha=False); im.colorspace_settings.name="sRGB"; n="cd%d"%len(_O)
             o=solid(n,w/1000,h/1000,rad/1000,th/1000,mat("m"+n,tex=im,emit=.92),sidemat(tuple(v*.8 for v in col))); b=solid(n+"b",(w+16)/1000,(h+16)/1000,(rad+8)/1000,th/1000,mat("cinkm",(.03,.02,.02),emit=1.),mat("cinkm")); b.parent=o; b.location=(0,.010,0); _hide(o); _hide(b); _O[ck]=(o,b,im); canvas(im,fn,w,h,1)
-        else: canvas(_O[ck][2],fn,w,h,1)
+        elif MO.MODE!="rec": canvas(_O[ck][2],fn,w,h,1)
     return _O[ck]
 def hand(par,x,z0,side):
     """fingers wrapped round one edge, thumb on the other, so the phone is really held"""
-    sk=mat("hsk",hexc("#f0a880"),rough=.6,emit=.92); f=T.join([TU([(side*(x+.05),.09,z0-.085*i),(side*(x+.062),.02,z0-.004-.085*i),(side*(x+.03),-.030,z0-.008-.085*i),(side*(x-.045),-.036,z0-.010-.085*i)],[.040,.043,.041,.034],14) for i in range(4)]); th=TU([(-side*(x+.10),.10,z0-.36),(-side*(x+.075),.0,z0-.25),(-side*(x+.01),-.045,z0-.14),(-side*(x-.06),-.052,z0-.04)],[.075,.062,.052,.040],16)
+    sk=mat("hsk",hexc("#f0a880"),rough=.46,spec=.30); f=T.join([TU([(side*(x+.05),.09,z0-.085*i),(side*(x+.062),.02,z0-.004-.085*i),(side*(x+.03),-.030,z0-.008-.085*i),(side*(x-.045),-.036,z0-.010-.085*i)],[.040,.043,.041,.034],14) for i in range(4)]); th=TU([(-side*(x-.16),.17,z0-.62),(-side*(x+.035),.13,z0-.47),(-side*(x+.085),.055,z0-.33),(-side*(x+.045),-.030,z0-.20),(-side*(x-.030),-.058,z0-.09),(-side*(x-.075),-.060,z0-.01)],[.085,.082,.072,.060,.050,.043],20)
     r=[]
-    for n,v in(("fg",f),("tb",th)): o=T.add(n+par.name,T.to_mesh(n+par.name,v,True),sk,par,.007); o.visible_shadow=False; _hide(o); r.append(o)
+    nl=T.join([E((.022,.010,.027),(side*(x-.030),-.066,z0-.010-.085*i),16,10) for i in range(4)]+[E((.025,.011,.036),(-side*(x-.070),-.094,z0-.012),16,10)]); pm=T.join([E((.25,.085,.30),(0,.19,z0-.36),30,20),TU([(0,.20,z0-.50),(.02*side,.21,z0-.80),(.05*side,.22,z0-1.15)],[.125,.115,.120],20)]); sl=T.join([TU([(.035*side,.215,z0-.90),(.06*side,.23,z0-1.3),(.10*side,.25,z0-2.1)],[.165,.180,.195],24),TU([(.035*side+.165*math.cos(a),.215+.165*math.sin(a)*.95,z0-.90) for a in np.linspace(0,2*PI,30)],.032,10)])
+    for n,v,q_ in(("fg",f,sk),("tb",th,sk),("nl",nl,mat("hnl",hexc("#ffd2bb"),rough=.25,spec=.6)),("pm",pm,sk),("sl",sl,mat("hsl",hexc("#ffb400"),rough=.5,spec=.3))): o=T.add(n+par.name,T.to_mesh(n+par.name,v,True),q_,par,.007 if n!="nl" else 0); o.visible_shadow=False; _hide(o); r.append(o)
     return r
 def phone3(X,Y,H_,roll,q,fn,t,cam_,d=2.5):
     if "ph" not in _O:
         im=bpy.data.images.new("ph3im",540,1080,alpha=False); im.colorspace_settings.name="sRGB"; o=solid("ph3",.552,1.092,.058,.004,mat("ph3m",tex=im,emit=1.),mat("cinkm",(.03,.02,.02),emit=1.)); body=solid("ph3b",.604,1.184,.092,.070,mat("ph3bz",(.05,.045,.045),rough=.3,spec=.6),mat("ph3c",hexc("#d9573f"),rough=.35,spec=.5)); body.parent=o; body.location=(0,.004,0)
         nk=solid("ph3n",.140,.030,.015,.002,mat("cinkm"),mat("cinkm")); nk.parent=o; nk.location=(0,-.004,.513); [_hide(z) for z in(o,body,nk)]; _O["ph"]=(o,im,[body,nk]+hand(o,.302,-.20,1))
-    o,im,L=_O["ph"]; canvas(im,fn,540,1080,1); put(o,X,Y,H_/1.184*d/FPX,d,roll,.10*math.sin(t*1.3)+.05,cam_); [setattr(z,"hide_render",False) for z in L]
+    o,im,L=_O["ph"]; MO.MODE!="rec" and canvas(im,fn,540,1080,1); put(o,X,Y,H_/1.184*d/FPX,d,roll,.10*math.sin(t*1.3)+.05,cam_); [setattr(z,"hide_render",False) for z in L]
 def text3(s_,X,Y,z,col,roll,k,anchor,t,cam_,d=2.2):
     ck=("t",s_,anchor)
     if ck not in _O:
@@ -128,9 +130,9 @@ def text3(s_,X,Y,z,col,roll,k,anchor,t,cam_,d=2.2):
 def coin3(X,Y,R_,yaw,cam_,d,on=True,i=0,big=False):
     ck=("coin",i)
     if ck not in _O:
-        q=lathe([(0,-.09),(.86,-.09),(.86,-.13),(.97,-.13),(1.,-.08),(1.,.08),(.97,.13),(.86,.13),(.86,.09),(0,.09)],40); o=T.add("coin%s"%i,T.to_mesh("coin%s"%i,([(x,z,y) for x,y,z in q[0]],[f[::-1] for f in q[1]]),False),mat("c3on",hexc("#ffd21c"),emit=1.),None,0); o.data.materials.append(mat("c3rim",hexc("#ff9410"),emit=1.)); n_=len(o.data.materials)-1; [setattr(p,"material_index",n_) for p in o.data.polygons if math.hypot(p.center.x,p.center.z)>.80 or abs(p.normal.y)<.5]; o.visible_shadow=False; _hide(o); sg=None
+        q=lathe([(0,-.09),(.86,-.09),(.86,-.13),(.97,-.13),(1.,-.08),(1.,.08),(.97,.13),(.86,.13),(.86,.09),(0,.09)],40); o=T.add("coin%s"%i,T.to_mesh("coin%s"%i,([(x,z,y) for x,y,z in q[0]],[f[::-1] for f in q[1]]),False),mat("c3on",hexc("#ffe23c"),rough=.28,spec=.4),None,.045); o.data.materials.append(mat("c3rim",hexc("#ffb41c"),rough=.25,spec=.6)); n_=len(o.data.materials)-1; [setattr(p,"material_index",n_) for p in o.data.polygons if math.hypot(p.center.x,p.center.z)>.80 or abs(p.normal.y)<.5]; o.visible_shadow=False; _hide(o); sg=None
         cu=bpy.data.curves.new("ds","FONT"); cu.body="$"; _O.setdefault("font",bpy.data.fonts.load(os.path.expanduser("~/.fonts/Sansita-Black.ttf"))); cu.font=_O["font"]; cu.size=1.5; cu.extrude=.13; cu.bevel_depth=.02; cu.align_x="CENTER"; cu.resolution_u=4 if big else 2; z=bpy.data.objects.new("dso",cu); bpy.context.scene.collection.objects.link(z); bpy.context.view_layer.update(); me=bpy.data.meshes.new_from_object(z.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(z); me.transform(Matrix.Rotation(PI/2,4,"X")@Matrix.Translation((0,-.52,0))); me.materials.clear(); me.materials.append(mat("c3s",hexc("#ff5a1f"),emit=1.)); sg=bpy.data.objects.new("coins%s"%i,me); bpy.context.scene.collection.objects.link(sg); sg.parent=o; sg.visible_shadow=False; _hide(sg); _O[ck]=(o,sg)
-    o,sg=_O[ck]; put(o,X,Y,R_*d/FPX,d,0,yaw,cam_); sg.hide_render=not on; o.material_slots[0].link="OBJECT"; o.material_slots[0].material=mat("c3on") if on else mat("c3off",hexc("#fff0c9"),emit=.9)
+    o,sg=_O[ck]; put(o,X,Y,R_*d/FPX,d,0,yaw,cam_); sg.hide_render=not on; o.material_slots[0].link="OBJECT"; o.material_slots[0].material=mat("c3on") if on else mat("c3off",hexc("#8a4a1c"),rough=.5)
 _CS=None
 def record(name,T_,t,d,minh=400):
     import g2d; global _CS
@@ -168,7 +170,7 @@ def castshot(name):
         if pl=="mom": on("deco")
         cy=CY.get(pl,-3.4); build_from(record(name,shots_now.NOW[0],t,d),t,cy); camfix(t,cy)
     return f
-PAGE=dict(muted=("muted","#1547d8",.50,"worry","#ff4a1c"),bottom=("muted","#1547d8",.50,"shock","#ff4a1c"),birds=("birds","#ff8a3c",.10,"tender","#1f6bff"),messages=("mom","#ff6a1f",.34,"tender","#1f6bff"),knees=("mom","#ff6a1f",.34,"sad","#1f6bff"),lastmsg=(None,None,0,"tender","#1f6bff"),hey=("hey","#1f6bff",.22,"happy","#ff4a1c"))
+PAGE=dict(muted=("muted","#1547d8",.62,"worry","#ff4a1c"),bottom=("muted","#1547d8",.50,"shock","#ff4a1c"),birds=("birds","#ff7a1f",.30,"tender","#1f6bff"),messages=("mom","#d9470a",.66,"tender","#1f6bff"),knees=("mom","#d9470a",.66,"sad","#1f6bff"),lastmsg=(None,None,0,"tender","#1f6bff"),hey=("hey","#1f6bff",.22,"happy","#ff4a1c"))
 def bigphone(name,lt):
     """your phone up close in your hand, with you reacting beside it in the real room"""
     def f(t,d):
@@ -178,8 +180,8 @@ def bigphone(name,lt):
         if "bp" not in _O:
             im=bpy.data.images.new("bpim",1400,1300,alpha=False); im.colorspace_settings.name="sRGB"; o=solid("bp",1.50,1.393,.02,.004,mat("bpm",tex=im,emit=1.),mat("cinkm",(.03,.02,.02),emit=1.)); b=solid("bpb",1.60,2.6,.16,.10,mat("ph3bz",(.05,.045,.045),rough=.3,spec=.6),mat("ph3c",hexc("#ff4a1c"),rough=.35,spec=.5)); b.parent=o; b.location=(0,.005,0); c_=solid("bpc",1.69,2.7,.2,.09,mat("ph3c"),mat("ph3c")); c_.parent=o; c_.location=(0,.025,0); [_hide(z) for z in(o,b,c_)]; _O["bp"]=(o,im,[b,c_]+hand(o,.845,-.40,1))
         o,im,L=_O["bp"]; tt=shots_now.NOW[0]; u=t/max(d,.1)
-        def pg(c): k=1920/1500.; c.scale(1/k,1/k); c.translate(0,(1393*k-1080)/2); g2d.WALL=(wl,q,al) if wl else None; g2d.D[name](c,tt,t,d); g2d.WALL=None
-        canvas(im,pg,1500,1393,1); dd=1.6; k=(.835+.035*u)*1000*dd/FPX; put(o,684+7*math.sin(t*.9),545+6*math.sin(t*1.3),k,dd,.012*math.sin(t*.8)-.012,.07+.05*math.sin(t*.7),(0,cy,cz)); [setattr(z,"hide_render",False) for z in L]
+        def pg(c): g2d.NOWT=tt; k=1920/1500.; c.scale(1/k,1/k); c.translate(0,(1393*k-1080)/2); g2d.WALL=(wl,q,al) if wl else None; g2d.D[name](c,tt,t,d); g2d.WALL=None
+        MO.MODE!="rec" and canvas(im,pg,1500,1393,1); dd=1.6; k=(.835+.035*u)*1000*dd/FPX; put(o,684+7*math.sin(t*.9),545+6*math.sin(t*1.3),k,dd,.012*math.sin(t*.8)-.012,.07+.05*math.sin(t*.7),(0,cy,cz)); [setattr(z,"hide_render",False) for z in L]
         H_=760; Y=1100; dh=FPX*1.17/H_; X=1690; P(H,(X-960)/FPX*dh,cy+dh,-20,"rest",face,t,z=cz-(Y-H_/2-540)/FPX*dh-(HD[H] if H in HD else HD.setdefault(H,_hz()))+.03,head=(-9+3*math.sin(t*1.1),3+2*math.sin(t*1.7),3*math.sin(t*.9)),look=(-.55,.12)); camfix(t,cy,cz)
     return f
 def _hz():
@@ -193,14 +195,14 @@ def rules3(t,d):
     if a[1]>0: P("teen",.0,.35,0,"rest","stare",t,z=-1.6*(1-back(min(1,a[1]/.25))),look=(0,.7),head=(0,-8,0))
     if a[2]>0: coin3(1460,560,150*back(min(1,a[2]/.25)),6.5*max(0,1.6-a[2])+.35*math.sin(t*2),cm,2.6,True,"big",True)
     for q,X,s_ in((a[0],462,"1 PERSON"),(a[1],960,"1 THOUGHT"),(a[2],1460,"$1")):
-        if q>0: text3(s_,X,880,80,rgbm("#fff8ec"),0,.6+.4*back(min(1,q/.2)),"c",t,cm)
+        if q>0: text3(s_,X,205,96,rgbm("#fff8ec"),0,.6+.4*back(min(1,q/.2)),"c",t,cm)
     camfix(t,cy,cz)
 def gapreal3(t,d):
     import shots_now; import shotlist as SL; T_=shots_now.NOW[0]; light("gold"); on("day"); cm=(0.,-6.4,1.60); u0=SL.w(1245)-.2
     if T_<u0+.25: k=1-smooth((T_-u0)/.25) if T_>u0 else 1; text3("THE THOUGHT GAP",960,400,150,rgbm("#ffe92e"),0,(.6+.4*back(min(1,t/.2)))*max(k,.01),"c",t,cm); T_>SL.w(1242) and text3("IS REAL",960,560,140,rgbm("#fff8ec"),0,(.6+.4*back(min(1,(T_-SL.w(1242))/.2)))*max(k,.01),"c",t,cm)
     for i,(kw,s_,a,b,f1,f2) in enumerate(((1246,"friends","pony","read","happy","happy"),(1248,"couples","maya","teen","tender","happy"),(1251,"total strangers","gran","beard","tender","suspect"))):
         q=T_-SL.w(kw)+.08
-        if q>0: z=-1.6*(1-back(min(1,q/.3))); x=-1.95+1.95*i; P(a,x-.36,.1,24,"rest" if i else "wave",f1,t+i,z=z,look=(.6,0),head=(10,0,0)); P(b,x+.36,.1,-24,"rest",f2,t+i+2,z=z,look=(-.6,0),head=(-10,0,0)); text3(s_,960+(i-1)*640,120,88,rgbm("#fff8ec"),0,.6+.4*back(min(1,q/.2)),"c",t,cm)
+        if q>0: z=-1.6*(1-back(min(1,q/.3))); x=-1.95+1.95*i; P(a,x-.36,.1,24,"rest" if i else "wave",f1,t+i,z=z,look=(.6,0),head=(10,0,0)); P(b,x+.36,.1,-24,"rest",f2,t+i+2,z=z,look=(-.6,0),head=(-10,0,0)); text3(s_,960+(i-1)*640,130,100,rgbm("#fff8ec"),0,.6+.4*back(min(1,q/.2)),"c",t,cm)
     camfix(t,-6.4,1.60)
 def earth3(t,d):
     import shots_now; import shotlist as SL; T_=shots_now.NOW[0]; light("indoor"); cm=(0.,-4.2,1.75)

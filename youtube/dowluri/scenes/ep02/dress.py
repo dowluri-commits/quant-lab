@@ -62,6 +62,18 @@ def pattern(kind,w=1024):
                     arts.poly(c,[((r*.30 if k%2==0 else r*.13)*math.sin(k*PI/8),-(r*.30 if k%2==0 else r*.13)*math.cos(k*PI/8)) for k in range(16)],"#ffffff")
                     for k in range(12): art.dot(c,r*.77*math.cos(k*TAU/12),r*.77*math.sin(k*TAU/12),r*.028,"#ffe92e")
                     c.restore()
+        elif kind=="zig":          # turned-back edge of the quilt: zigzags
+            art.rgb(c,"#ffd21c"); c.paint(); s=W/12
+            for j in range(7):
+                art.rgb(c,("#ff7a12","#ffffff","#e8321c")[j%3]); c.set_line_width(H*.028); c.set_line_join(1); c.move_to(-s,(j+.5)*H/6)
+                for i in range(27): c.line_to((i-1)*s*.5,(j+.5)*H/6+(H*.030 if i%2 else -H*.030))
+                c.stroke()
+        elif kind=="pstripe":      # pillow: candy stripes with little stars
+            art.rgb(c,"#fff7e2"); c.paint(); s=W/8
+            for i in range(8):
+                art.rgb(c,"#1f55e0" if i%2 else "#fff7e2"); c.rectangle(i*s,0,s,H); c.fill()
+                art.rgb(c,"#ff5a2a"); c.rectangle(i*s-7,0,14,H); c.fill()
+                for j in range(8): arts.poly(c,[((i+.5)*s+(s*.24 if k%2==0 else s*.10)*math.sin(k*PI/5),(j+.5*(i%2)+.25)*s-(s*.24 if k%2==0 else s*.10)*math.cos(k*PI/5)) for k in range(10)],"#ffd21c" if i%2 else "#2f9bff")
         elif kind=="ducks":        # shower curtain: rubber ducks on waves
             art.rgb(c,"#e8321c"); c.paint(); s=W/4
             for j in range(8):
@@ -89,8 +101,8 @@ def pattern(kind,w=1024):
             g.set_extend(cairo.EXTEND_REFLECT); c.set_source(g); c.paint()
             for i in range(-6,8): c.set_source_rgba(1,1,1,.55 if i%2 else .30); c.set_line_width(W*(.05 if i%2 else .018)); c.move_to(i*W*.25,H); c.line_to(i*W*.25+H*.6,0); c.stroke()
     n="pt_"+kind; im=art.img(n,w,w,f); return im
-PATT=dict(blan=("quilt",1.15),sofa=("tuft",1.0),mwall=("damask",.62),mwalls=("damask",.62),tabt=("inlay",.714),curt=("ducks",1.25),tbody=("sprinkle",.55),cwin=("glass",.8))
-KIND=dict(wood=("bench","trunk","step","hboard","bframe","odesk","cab","mtab","mtabl","shelfw","post","dframe","bskirt","crate","pianow","gdk","gdk2"),cloth=("sofa","blan","blanf","pillow","mattr","curt","carpet","rug","part","towel","velv","cush"),stone=("road","kerb","col","stair","rock","ped","planter","mfl"))
+PATT=dict(pilw=("pstripe",1.6),blanf=("zig",2.2),blan=("quilt",1.15),sofa=("tuft",1.0),mwall=("damask",.62),mwalls=("damask",.62),tabt=("inlay",.714),curt=("ducks",1.25),tbody=("sprinkle",.55),cwin=("glass",.8))
+KIND=dict(wood=("bench","trunk","step","hboard","bframe","odesk","cab","mtab","mtabl","shelfw","post","dframe","bskirt","crate","pianow","gdk","gdk2"),cloth=("sofa","blan","blanf","pilw","mattr","curt","carpet","rug","part","towel","velv","cush"),stone=("road","kerb","col","stair","rock","ped","planter","mfl"))
 def surface(o):
     for sl in o.material_slots:
         mt=sl.material
