@@ -101,3 +101,10 @@ The reference is a dark 2D-style fantasy fight animation. Notes from the owner's
 
 - COLOUR RULE (Dec 29): the owner never wants teal, magenta, purple or beige/mustard "default" palettes again. Use vivid cobalt, tomato, tangerine, sky blue, leaf green, crimson, lemon. The approved cafe opening keeps its own colours.
 - Use drawn 2D only for captions, counter and small pop-ups; everything else is real 3D. Send the owner only 1-2 messages per job.
+
+### Status (Dec 29, 2026, 1:20 PM India)
+- FINISHED: `final/thought_dollar_FINAL_v02.mp4` (8:43, 1080p, every second frame rendered). Sent to the owner. Publish kit: `final/publish_thought_dollar.md`.
+- The owner wants thumbnails made separately, maybe in another AI. Ours: `final/thought_dollar_thumb_A_v3.jpg`, `_B_v3.jpg` (built by `scenes/ep02/thumb3d.py`).
+- Owner's models for titles and thumbnails: the channels TOI and Miko (one clear scene, a real place behind it, huge emotion, 1-3 words, one word of the title in capitals). Never copy their characters.
+- 3D layer over the scenes: `scenes/ep02/sprites.py` renders bubbles, coins and letters into `assets3d/`. Only captions and small screen text are flat.
+- The smoother version (all frames) is NOT started: ask first.
