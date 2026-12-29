@@ -3,12 +3,12 @@ import sys, os, json, subprocess, bisect, time
 from g2d import *
 import shotlist as SL, importlib.util as _iu
 _sp=_iu.spec_from_file_location("finish_cafe",HERE+"/../pilot3d/finish.py"); FO=_iu.module_from_spec(_sp); _a=sys.argv; sys.argv=[_a[0],"x","y"]; _sp.loader.exec_module(FO); sys.argv=_a   # the approved opening keeps its own look
-FE,FC=S+"f_ep",S+"f_cafe"; CE=int(round(SL.TL["cafe_end"]*30))
+FE,FC=S+"f_sm",S+"f_cafe_sm"; CE=int(round(SL.TL["cafe_end"]*30))
 VF=("scale=1920:1080:flags=lanczos,split[a][b];[b]scale=480:270,curves=all='0/0 0.62/0 0.95/0.75 1/1',gblur=sigma=9,scale=1920:1080,format=gbrp[g];[a]format=gbrp[a2];[a2][g]blend=all_mode=screen:all_opacity=0.22,vibrance=intensity=0.06,eq=contrast=1.04:brightness=-0.006:saturation=1.0,vignette=PI/7,format=bgra")
 WIPE=[SL.w(k) for k in(71,152,190,273,385,518,591,714,826,892,949,1197,1225)]
 def src(f,n,smooth_=False):
-    d=FC if f<CE else FE; o=f if os.path.exists(f"{d}/f_{f:05d}.png") else f-f%2 if os.path.exists(f"{d}/f_{f-f%2:05d}.png") else f-1
-    return f"{d}/f_{o:05d}.png"
+    d=FC if f<CE else FE; o=next((q for q in(f,f-1,f+1,f-2) if os.path.exists(f"{d}/f_{q:05d}.jpg")),f)
+    return f"{d}/f_{o:05d}.jpg"
 def shots(): return [(0,CE,"cafe","cafe")]+SL.SH
 def near(p,a,b,still):
     if os.path.exists(p): return p

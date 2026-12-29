@@ -833,6 +833,17 @@ if __name__ == "__main__":
     jobs = [j for j in jobs if not os.path.exists(j[1])]
     sc = build(W, S)
     print("build", round(time.time() - t0, 1), flush=True)
+    if os.environ.get("MOTION"):      # eased heads and eyes, every frame, saved as jpg
+        sys.path.insert(0, os.path.join(HERE, "../ep02")); import motion as MO; MO.install(lambda n: "x"); MO.bake(0, 1004, lambda i: frame(i / FPS), only_head=True); print("bake cafe", flush=True)
+        sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 97
+        for f in [f for f in range(1004) if not os.environ.get("SPARSE") or f % 30 == 0]:
+            p = f"{out}/f_{f:05d}"
+            if os.path.exists(p + ".jpg"): continue
+            _room()
+            try: os.close(os.open(p + ".lock", os.O_CREAT | os.O_EXCL))
+            except FileExistsError: continue
+            print("claim", p, flush=True); MO.seek(f); frame(f / FPS); sc.render.filepath = p + ".tmp.jpg"; bpy.ops.render.render(write_still=True); os.replace(p + ".tmp.jpg", p + ".jpg"); print("done cafe", f, flush=True)
+        sys.exit()
     for t, p in jobs:
         t1 = time.time()
         if a[1] == "work":

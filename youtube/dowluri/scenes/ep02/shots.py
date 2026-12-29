@@ -57,7 +57,7 @@ def strut(t,d):
     crowd([("pony",-1.0,.75,0,"rest"),("teen",.5,.9,0,"rest"),("gran",1.9,.7,0,"rest")],t,"stare",(x,-.55,1.5)); cam((x+1.5,-3.5,1.28),(x+.12,-.4,1.22),28,t=t)
 def soldhouse(t,d): day(); on("sold"); P(H,.05,.15,0,"up","grin",t,z=.12*abs(math.sin(t*9)),blinks=False); cam((-.5,-3.0,1.05),(.4,.5,1.50),27,t/d,(-.4,-2.7,1.10),t=t)
 def truck(t,d):
-    day(); on("truck"); q=[("kid",1.05,-.62,30),("kid2",1.55,-.75,30),("kid3",2.05,-.62,30)]; x=lerp(-1.7,.42,s(t,.3,1.2)); P(H,x,-.55,20,"selfie","evil",t,look=(-.5,-.1),head=(-12,-3,8),lean=(0,-4),ph="ph"); crowd([(n,a,b,c,"rest" if i else "cheeks") for i,(n,a,b,c) in enumerate(q)],t,("angry","sad","shock"),(x,-.55,1.5)); P("beard",.35,.75,0,"desk","shock" if t>1 else "calm",t,look=(-.2,.4),z=.10)
+    day(); on("truck"); q=[("kid",1.05,-.62,30),("kid2",1.55,-.75,30),("kid3",2.05,-.62,30)]; x=lerp(-1.7,.42,s(t,.1,1.7)); P(H,x,-.55,20,"selfie","evil",t,look=(-.5,-.1),head=(-12,-3,8),lean=(0,-4),ph="ph"); crowd([(n,a,b,c,"rest" if i else "cheeks") for i,(n,a,b,c) in enumerate(q)],t,("angry","sad","shock"),(x,-.55,1.5)); P("beard",.35,.75,0,"desk","shock" if t>1 else "calm",t,look=(-.2,.4),z=.10)
     cam((-.15,-4.0,1.50),(.35,-.3,1.38),27,t/d,(.05,-3.5,1.45),t=t)
 def walkers(t,d):
     light("gold"); on("day","deco"); u=t/d
@@ -99,7 +99,7 @@ def quit(t,d):
     if t>T0-.38: on("trumpet")
     crowd([("lap",-1.7,1.9,0,"rest"),("pony",1.5,1.8,0,"rest")],t,"shock" if t>1 else "calm",(0,-.6,2.3)); cam((-.9,-3.9,1.75),(0,-.3,1.72),27,t/d,(-.6,-3.3,1.85),t=t,shake=.012*blow)
 def whowas(t,d): light("indoor"); on("gdesk"); P("boss",0,.05,0,"desk","suspect",t,look=(.7,-.1) if t<.7 else (0,0),head=(14*(t<.7),0,0),mo=say("g2"),z=.0); cam((.15,-2.1,1.55),(0,0,1.52),33,t/d,(.1,-1.9,1.55),t=t)
-def gregmad(t,d): light("party" if False else "indoor"); on("gdesk"); P("boss",0,.05,0,"desk","worry",t,a2="cheeks",p=s(t,.8,1.2),look=(.7*math.sin(t*5),.1),head=(8*math.sin(t*4),0,6*math.sin(t*3)),lean=(0,4*math.sin(t*4)),blinks=False); cam((0,-2.2,1.55),(0,0,1.55),31,t/d,(0,-1.7,1.58),t=t)
+def gregmad(t,d): light("party" if False else "indoor"); on("gdesk"); P("boss",0,.05,0,"desk","worry",t,a2="cheeks",p=s(t,.8,1.2),look=(.7*math.sin(t*3+.2),.1),head=(8*math.sin(t*4),0,6*math.sin(t*3)),lean=(0,4*math.sin(t*4)),blinks=False); cam((0,-2.2,1.55),(0,0,1.55),31,t/d,(0,-1.7,1.58),t=t)
 # ---- park
 CR=[("kid",-1.7,2.0,0,"rest"),("teen",-.9,2.4,0,"phoneR"),("pony",2.2,1.9,0,"rest"),("gran",2.9,1.5,0,"rest")]
 def goosereveal(t,d): light("gold"); on("day"); gooseP("goose",0,0,lerp(-78,-32,bk(t,.75,.3)),False,t); cam((.12,-2.0,.85),(0,-.1,1.02),lerp(32,44,s(t,.9,1.5)),s(t,.9,1.5),a1=(0,-.1,1.13),t=t)
@@ -126,7 +126,7 @@ def tell(t,d): light("gold"); on("day"); P(H,0,.0,0,"rest","happy" if t>2.4 else
 def party(t,d): light("party",t); on("party","cup"); P("beard",.45,.1,-22,"mug",mixf("calm","worry",s(t,2.4,2.8)),t,look=(-.6,0),head=(-14,0,0)); P(H,-.45,.0,28,"rest",mixf("happy","shock",s(t,.6,.8)),t,a2="point",p=bk(t,.7,.25),look=(.6,-.1),head=(16,0,0),mo=.35*abs(math.sin(t*9))*(1.1<t<2.9)); crowd([("pony",-1.7,1.5,20,"up"),("teen",1.7,1.4,-20,"up"),("read",.0,1.55,0,"up")],t*1.5,"grin",(0,0,1.5),.3); cam((-.1,-2.9,1.5),(0,.2,1.42),30,t/d,(0,-2.5,1.5),t=t)
 def leave(t,d): light("party",t+2); on("party","cup"); P("beard",0,.2,0,"mug","stare",t,look=(.8,0),head=(16,0,0),blinks=False); P(H,lerp(.8,2.3,t/d),-.2,90,"rest","smug",t,z=.03*abs(math.sin(t*9))); cam((.2,-2.5,1.5),(.25,.2,1.45),30,t=t)
 def eleven(t,d): light("day"); P(H,0,1.0,0,"up" if t>1. else "rest","grin",t); cam((0,-3.9,1.3),(0,2.0,2.15),21,t/d,(0,-3.0,1.4),t=t)
-def needthem(t,d): light("indoor"); P(H,0,.0,0,"cheeks","worry",t,look=(.6*math.sin(t*6),0),head=(10*math.sin(t*3),0,0),blinks=False); cam((0,-1.9,1.5),(0,0,1.47),31,t/d,(0,-1.5,1.5),t=t)
+def needthem(t,d): light("indoor"); P(H,0,.0,0,"cheeks","worry",t,look=(.6*math.sin(t*3+.25),0),head=(10*math.sin(t*3),0,0),blinks=False); cam((0,-1.9,1.5),(0,0,1.47),31,t/d,(0,-1.5,1.5),t=t)
 def sofa(a,f,t,**k): on("sofa"); P(H,0,-.05,0,a,f,t,z=.03,leg="sit",**k)
 def meanpost(t,d): light("night"); sofa("scroll",mixf("tired","evil",s(t,2.2,2.8)),t,look=(0,.7),head=(0,12,0),ph="ph"); cam((.9,-2.6,1.5),(0,0,1.12),30,t/d,(.55,-2.0,1.45),t=t)
 def evil(t,d): light("party",t); P(H,0,.0,0,"selfie","evil",t,look=(-.45,-.1),head=(-12,-4,8),lean=(0,-3),ph="ph"); cam((-.1,-2.0,1.35),(.02,0,1.42),31,t/d,(-.05,-1.7,1.35),t=t,roll=-5)
@@ -172,7 +172,12 @@ def nameorder(t,d): cafebase(t); P("maya",.02,-1.60,180,"desk","bored",t,look=(0
 def noname(t,d): cafebase(t); crowd2(t,"bored"); P(H,.0,.0,0,"rest",mixf("stare","sad",s(t,.1,.7)),t,look=(0,.0)); cam((0,-1.6,1.52),(0,0,1.47),34,t=t)
 def givekeys(t,d): cafebase(t); P("maya",.42,-.25,-28,"rest",mixf("oh","happy",s(t,.9,1.3)),t,a2="cheeks",p=s(t,.8,1.2),look=(-.6,.1),head=(-14,0,0)); P(H,-.42,-.25,28,"key","tender",t,look=(.6,.1),head=(14,0,4)); on("key"); crowd2(t,"happy"); cam((-.05,-2.7,1.5),(0,.0,1.32),30,t/d,(0,-2.35,1.5),t=t) if False else cam((.1,-2.55,1.95),(0,0,1.30),29,t/d,(.08,-2.3,1.9),t=t)
 ALIAS=dict(desk="odesk",back="cback")
+MO.install(lambda n:(LEG.get(n) or {}).get("now") or "stand"); _BK=[None]
 def frame(f):
+    a,b=next((x[0],x[1]) for x in SL.SH if x[0]<=f<x[1])
+    if _BK[0]!=a: t0=time.time(); MO.bake(a,b,frame_); _BK[0]=a; print("bake",a,b-a,round(time.time()-t0,1),flush=True)
+    MO.seek(f); return frame_(f)
+def frame_(f):
     a,b,place,name=next(x for x in SL.SH if x[0]<=f<x[1]); clear(); TABLEPH.hide_render=True; [setattr(c,"hide_render",True) for c in TABLEPH.children]; NOW[0]=f/30; (HO.HOSTS.get(name) or globals()[ALIAS.get(name,name)])((f-a)/30,(b-a)/30); return name
 def plate(k,t): clear(); TABLEPH.hide_render=True; [setattr(c,'hide_render',True) for c in TABLEPH.children]; NOW[0]=t; HO.PLATES[sys.argv[2]][k](t); return k
 def heads(sc):
@@ -198,8 +203,8 @@ if __name__=="__main__":
         want=[(q+"@.62").split("@")[:2] for q in sys.argv[6].split(",")] if len(sys.argv)>6 else [(n,".62") for a,b,p,n in SL.SH if p==place]; SP={n:(a,b) for a,b,p,n in SL.SH if p==place}
         jobs=[(SP[n][0]+int((SP[n][1]-SP[n][0])*float(u)),f"{out}/{place}_{n}"+("" if u==".62" else f"_{int(float(u)*100):02d}")) for n,u in want if n in SP]
     elif mode=='plate': jobs=[((k,i/5),f'{out}/{k}_{i:03d}') for k in HO.PLATES.get(place,{}) for i in range(41)]; jobs=jobs[::int(sys.argv[6])] if len(sys.argv)>6 else jobs
-    else: par=int(sys.argv[6]); jobs=[(f,f"{out}/f_{f:05d}") for a,b,p,n in SL.SH if p==place for f in range(a,b) if f%2==par]
-    jobs=[j for j in jobs if mode=="still" or not os.path.exists(j[1]+".png")]
+    else: par=int(sys.argv[6]); jobs=[(f,f"{out}/f_{f:05d}") for a,b,p,n in SL.SH if p==place and (len(sys.argv)<8 or n in sys.argv[7].split(",")) for f in range(a,b) if par==2 or f%2==par]
+    X_=os.environ.get("EXT","png"); jobs=[j for j in jobs if mode=="still" or not os.path.exists(j[1]+"."+X_)]
     if mode=='work' and os.environ.get('SPARSE'): jobs=[j for j in jobs if j[0]%30==0]      # quick first look at every shot
     if not jobs and place!="port": sys.exit()
     sc=build("park" if place=="port" else place,Wd,Sm); TABLEPH=tableph(); print("build",round(time.time()-t0,1),flush=True)
@@ -219,11 +224,12 @@ if __name__=="__main__":
                 w=(1.17 if k!="goose" else .72) if not b else 2.15
                 sc.camera.data.lens=60; T.camera(sc.camera,(.0,-(w*60/36)-.0,z),(0,0,z),60,0); sc.render.filepath=f"{out}/{n}_{f}.png"; bpy.ops.render.render(write_still=True); print("done",n,f,flush=True)
         sys.exit()
+    if X_=="jpg": sc.render.image_settings.file_format="JPEG"; sc.render.image_settings.quality=97
     for f,p in jobs:
         if mode in("work","plate"):
-            if os.path.exists(p+".png"): continue
+            if os.path.exists(p+"."+X_): continue
             _room()
             try: os.close(os.open(p+".lock",os.O_CREAT|os.O_EXCL))
             except FileExistsError: continue
             print("claim",p,flush=True)
-        t1=time.time(); n=frame(f) if mode!='plate' else plate(*f); mode!='plate' and json.dump(heads(sc),open(p+".json","w")); sc.render.filepath=p+".tmp.png"; bpy.ops.render.render(write_still=True); os.replace(p+".tmp.png",p+".png"); print("done",n,f,round(time.time()-t1,1),flush=True)
+        t1=time.time(); n=frame(f) if mode!='plate' else plate(*f); mode!='plate' and json.dump(heads(sc),open(p+".json","w")); sc.render.filepath=p+".tmp."+X_; bpy.ops.render.render(write_still=True); os.replace(p+".tmp."+X_,p+"."+X_); old=f"{os.environ.get('OLD','/nope')}/f_{f if isinstance(f,int) else 0:05d}.png"; os.path.exists(old) and os.remove(old); print("done",n,f,round(time.time()-t1,1),flush=True)

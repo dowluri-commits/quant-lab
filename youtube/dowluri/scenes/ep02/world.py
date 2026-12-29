@@ -3,7 +3,7 @@ import os, sys, math, random
 HERE=os.path.dirname(os.path.abspath(__file__)); os.environ.setdefault("TMDIR",HERE); sys.path[:0]=[HERE,HERE+"/../pilot3d",HERE+"/../../engine3d"]
 import bpy, numpy as np
 from mathutils import Matrix, Vector
-import cafe, art, arts, toon3d as T
+import cafe, art, arts, toon3d as T, motion as MO
 from toon3d import key, lerp, smooth, back, wob, clamp, ellipsoid as E, tube as TU, rbox, lathe, mat, hexc
 from cafe import CH, m, blink, quad_obj
 T.LID=-1.
@@ -271,7 +271,8 @@ def P(n,x=0.,y=0.,yaw=0.,a="rest",f="flat",t=0.,look=(0.,0.),head=(0.,0.,0.),lea
     if blinks: q["open"]=cafe.eyes({**T.FACE0,**q}["open"],blink(t,sd+1.1,3.1))
     c.face(**q)
     if ph: on(ph)
-def gooseP(n,x,y,yaw,hiss=False,t=0.,z=0.,roll=0.):
+def gooseP(n,x,y,yaw,hiss=False,t=0.,z=0.,roll=0.): MO.goose(gooseP_,n,x=x,y=y,yaw=yaw,hiss=hiss,t=t,z=z,roll=roll)
+def gooseP_(n,x,y,yaw,hiss=False,t=0.,z=0.,roll=0.):
     r=G[n+"_r"]; r.matrix_world=Matrix.Translation((x,y,z+.012*abs(math.sin(t*7))))@Matrix.Rotation(math.radians(yaw),4,"Z")@Matrix.Rotation(math.radians(roll+2.5*math.sin(t*7)),4,"Y"); on(n); on(n+("h" if hiss else "c"))
 def on(*g):
     for k in g:
@@ -293,7 +294,7 @@ def light(name,t=0.):
     if DR: DR.sun(name)
     if AM: AM.show(name)
     d,e,c,w,wc,f=LIGHT[name]; so=cafe.SUN["sun"]; so.data.angle=0.; so.data.shadow_filter_radius=.3; so.data.energy,so.data.color=e,c; so.matrix_world=Vector(d).to_track_quat("-Z","Y").to_matrix().to_4x4()
-    if name=="party": h=[(1,.36,.18),(.35,.55,1),(1,.75,.15)][int(t*2.1)%3]; cafe.SUN["fill"].data.color=h
+    if name=="party": k_=t*2.1; H3=[(1,.36,.18),(.35,.55,1),(1,.75,.15)]; h=lerp(H3[int(k_)%3],H3[(int(k_)+1)%3],smooth(clamp((k_%1-.55)/.45))); cafe.SUN["fill"].data.color=h
     elif name=="glow": cafe.SUN["fill"].data.color=(1.,.84,.66)
     else: cafe.SUN["fill"].data.color=(1,.93,.86)
     if name=="night" and AM and AM.PL[0]=="bedroom": so.data.energy,so.data.color,wc,w,f=3.9,(1,.84,.66),"#ffc9a0",.92,18      # lamp glow keeps the orange room rich after dark

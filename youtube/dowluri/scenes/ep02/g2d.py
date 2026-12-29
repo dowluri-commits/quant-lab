@@ -2,8 +2,9 @@
 import sys, os, math, random, json
 HERE=os.path.dirname(os.path.abspath(__file__)); os.environ.setdefault("TMDIR",HERE); sys.path[:0]=[HERE,HERE+"/../pilot3d",HERE+"/../../engine3d"]
 _a=sys.argv; sys.argv=[_a[0],"x","y"]; import finish as F; sys.argv=_a
-import cairo, shotlist as SL
+import cairo, shotlist as SL, cards as K
 from finish import extrude, coin as _coin2, badge, back, clamp, smooth, lerp, rr, text, font, INK, WHITE, GOLD, GREEN, RED, PINK, COBALT, ORANGE, AQUA
+K.HEAD,K.FONT=F.HEAD,F.font
 S="/tmp/claude-0/s/176501027019/scratchpad/ep02/"; W,H,PI=1920,1080,math.pi
 hx=lambda s:tuple(int(s[i:i+2],16)/255 for i in(1,3,5)) if isinstance(s,str) else s
 GOLD=hx("#ffe92e"); w=lambda i:SL.W[i][1]
@@ -142,21 +143,21 @@ def row(c,x,y,wd,n,name,sub=None,val="+$1",q=WHITE,p=1.,h=132,bg=AQUA,vc=GREEN,g
     if p<=0: return
     if CAP is not None: slab(c,x-6,y-6,wd+12,h+12,lambda c:row(c,6,6,wd,n,name,sub,val,q,1.,h,bg,vc,grey,1.),key=("row",n,name,sub,val,str(q),grey,wd,h),rad=38,sc=.7+.3*p); return
     with at(c,x+wd/2,y+h/2,.7+.3*p):
-        c.push_group(); X=-wd/2; box(c,X,-h/2,wd,h,34,q if not grey else "#d9d3e4",7,9)
-        if n: ava(c,n,X+h*.52,0,h*.37,bg,grey)
-        else: disc(c,X+h*.52,0,h*.37,bg); extrude(c,"?",X+h*.52,h*.17,h*.5,WHITE,PINK,4,10,anchor="c")
-        lab(c,name,X+h*1.05,h*.02 if sub else h*.13,h*.34,anchor="l",fit=wd-h*1.2-(h*1.15 if val else 0))
-        if sub: lab(c,sub,X+h*1.05,h*.33,h*.21,"#2656c6",anchor="l",fit=wd-h*1.2-(h*1.1 if val else 0))
-        if val: extrude(c,val,wd/2-h*.18,h*.17,h*.44,vc,(.02,.42,.25) if vc==GREEN else (.4,0,.1),4,13,anchor="r")
+        c.push_group(); X=-wd/2; sd_=sum(map(ord,name)); K.skin(c,X,-h/2,wd,h,K.pick(name) if q not in(GOLD,LIME) else q,34,sd_,ink=5,studs=False,dull=.75 if grey else 0.)
+        if n: disc(c,X+h*.52,0,h*.42,"#ffd21c"); ava(c,n,X+h*.52,0,h*.35,"#fff3b0",grey)
+        else: disc(c,X+h*.52,0,h*.42,"#ffd21c"); disc(c,X+h*.52,0,h*.37,INK); K.wl(c,"?",X+h*.52,h*.18,h*.56,"#ffe92e","c")
+        pw=K.pill(c,val,wd/2-h*.17,0,h*.50)+h*.2 if val else 0
+        K.wl(c,name,X+h*1.10,h*.02 if sub else h*.13,h*.37,fit=wd-h*1.32-pw)
+        if sub: K.wl(c,sub,X+h*1.10,h*.34,h*.22,"#fff27a",fit=wd-h*1.32-pw,f="Averia Sans Libre")
         c.pop_group_to_source(); c.paint_with_alpha(min(1,p*2)*a)
 def note(c,x,y,wd,n,name,sub,p,q=CREAM,bg=GRAPE,h=172):
     """phone notification: name gets the full width, money sits under it"""
     if p<=0: return
     with at(c,x+wd/2,y+h/2,.7+.3*p):
-        X=-wd/2; box(c,X,-h/2,wd,h,36,q,7,9)
-        if n: ava(c,n,X+h*.42,0,h*.30,bg)
-        else: disc(c,X+h*.42,0,h*.30,bg); extrude(c,"?",X+h*.42,h*.14,h*.42,WHITE,PINK,4,10,anchor="c")
-        lab(c,name,X+h*.82,-h*.10,h*.30,anchor="l",fit=wd-h*.95); sub and lab(c,sub,X+h*.82,h*.26,h*.18,"#2656c6",anchor="l",fit=wd-h*1.75); extrude(c,"+$1",wd/2-h*.14,h*.36,h*.36,GREEN,(.02,.42,.25),4,12,anchor="r")
+        X=-wd/2; K.skin(c,X,-h/2,wd,h,K.pick(name),36,sum(map(ord,name)),ink=5,studs=False)
+        if n: disc(c,X+h*.44,0,h*.35,"#ffd21c"); ava(c,n,X+h*.44,0,h*.29,"#fff3b0")
+        else: disc(c,X+h*.44,0,h*.35,"#ffd21c"); disc(c,X+h*.44,0,h*.31,INK); K.wl(c,"?",X+h*.44,h*.16,h*.46,"#ffe92e","c")
+        K.wl(c,name,X+h*.88,-h*.08,h*.31,fit=wd-h*1.02); sub and K.wl(c,sub,X+h*.88,h*.24,h*.19,"#fff27a",fit=wd-h*1.95,f="Averia Sans Libre"); K.pill(c,"+$1",wd/2-h*.12,h*.24,h*.36)
 def split(c,a,b):
     if CAP is not None: return
     k=.62 if PLATE else 1.
@@ -165,7 +166,7 @@ def split(c,a,b):
 def stamp(c,s,x,y,z,p,q=RED,r=-.12):
     if p<=0: return
     if CAP is not None:
-        font(c,F.HEAD,z); wd=c.text_extents(s).x_advance; slab(c,x-wd/2-z*.34,y-z*.70,wd+z*.68,z*1.3,lambda c:(rgb(c,q),c.paint(),lab(c,s,wd/2+z*.34,z*1.04,z,WHITE,F.HEAD,b=False)),r=r,key=("stamp",s,str(q),z),rad=z*.2,sc=2.2-1.2*clamp(p)); return
+        font(c,F.HEAD,z); wd=c.text_extents(s).x_advance; slab(c,x-wd/2-z*.34,y-z*.70,wd+z*.68,z*1.3,lambda c:(K.skin(c,0,0,wd+z*.68,z*1.3,q,z*.2,2,studs=z>200,fr=z*.055),K.wl(c,s,wd/2+z*.34,z*1.02,z*.96,"#ffffff","c")),r=r,key=("stamp",s,str(q),z),rad=z*.2,sc=2.2-1.2*clamp(p)); return
     with at(c,x,y,2.2-1.2*clamp(p),r):
         font(c,F.HEAD,z); wd=c.text_extents(s).x_advance; c.set_line_width(z*.11); rgb(c,INK,.95); rr(c,-wd/2-z*.34,-z*.70,wd+z*.68,z*1.3,z*.2); c.stroke_preserve(); c.fill(); rgb(c,q); rr(c,-wd/2-z*.28,-z*.64,wd+z*.56,z*1.18,z*.16); c.fill(); lab(c,s,0,z*.34,z,WHITE,F.HEAD,b=False)
 def led(c,s,x,y,h,q="#ff3b5c",body=LIME,on=1.):
@@ -176,8 +177,8 @@ def bub(c,s,x,y,wd,p,z=46,q=WHITE,me=False,fg=INK,lines=None):
     if p<=0: return h
     X=x-wd if me else x
     with at(c,x,y+h,.6+.4*p):
-        X=-wd if me else 0; rgb(c,INK); rr(c,X-6+5,-h-6+8,wd+12,h+12,40); c.fill(); rr(c,X-6,-h-6,wd+12,h+12,40); c.fill(); rgb(c,q); rr(c,X,-h,wd,h,34); c.fill()
-        for i,l in enumerate(L): lab(c,l,X+z*.6,-h+z*1.12+i*z*1.18,z,fg,anchor="l",fit=wd-z*1.1)
+        X=-wd if me else 0; K.skin(c,X,-h,wd,h,{str(WHITE):"blue",str(SUN):"orange",str(LIME):"green","#ffd152":"orange","#a8f02e":"green","#f7715a":"red","#ffffff":"blue","#ffcf1a":"crimson"}.get(str(q),q),34,len(L[0]),ink=6,studs=False,fr=z*.10)
+        for i,l in enumerate(L): K.wl(c,l,X+z*.6,-h+z*1.12+i*z*1.18,z*.92,fit=wd-z*1.2)
     return h
 import arts
 def birdpic(c,x,y,s,p,blur=0,r=0.):
@@ -255,8 +256,9 @@ def wholist(c,T,u,d):
     blk(c,"WHO",960,600,430*(1+.03*math.sin(T*9)),GOLD,PINK,p=P(T,214))
 @shot
 def dentist(c,T,u,d):
+    def dface(c): c.translate(430,170); K.skin(c,-430,-170,860,340,"green",50,1); K.tooth(c,-310,0,82); K.wl(c,"Your Dentist",-185,-10,104,fit=570); K.wl(c,"“They do not floss.”",-185,85,58,"#fff27a",fit=570,f="Averia Sans Libre")
     burst(c,AQUA,"#f16c55",T); bust(c,"beard_suspect",560,1090,820); 
-    with at(c,1300,430,back(u/.2),.04): box(c,-400,-150,800,300,50,WHITE); lab(c,"Your Dentist",0,-20,110,fit=700); lab(c,"“They do not floss.”",0,80,62,"#154ac4",fit=700)
+    with at(c,1300,430,back(u/.2),.04): (slab(c,-430,-170,860,340,dface,key="dentc",rad=50) if CAP is not None else (c.translate(-430,-170),dface(c)))
     for k in range(2): blk(c,"+$1",1090+k*420,800,170,GREEN,(.02,.42,.25),p=back((T-w(218 if k==0 else 219))/.2),r=.06)
 @shot
 def alvarez(c,T,u,d):
@@ -286,7 +288,7 @@ def gap1(c,T,u,d):
     if p<=0:
         blk(c,"REAL SCIENCE",960,330,190,WHITE,PINK,p=back(u/.2),r=-.02); q=back((u-.25)/.25)
         if CAP is not None and q>0:
-            with at(c,960,450,q): slab(c,-590,-34,1180,68,lambda c:(rgb(c,CREAM),c.paint(),lab(c,"Cooney, Boothby & Lee, Journal of Experimental Psychology: General",590,46,34)),key="cite",rad=20)
+            with at(c,960,450,q): slab(c,-590,-34,1180,68,lambda c:(K.skin(c,0,0,1180,68,"blue",20,2,studs=False),K.wl(c,"Cooney, Boothby & Lee, Journal of Experimental Psychology: General",590,46,34,anchor="c",fit=1110,f="Averia Sans Libre")),key="cite",rad=20)
     else: blk(c,"THE",960,210,100,WHITE,COBALT,p=p); blk(c,"THOUGHT GAP",960,390,180,GOLD,PINK,p=p); blk(c,"(it has a name)",960,505,84,WHITE,COBALT,p=P(T,281,off=.35))
 @shot
 def gap2(c,T,u,d):
@@ -303,8 +305,7 @@ def clockdig(c,s,x,y,h):
 def lock(c,T,u,rows,tm="3:07",big=1000,x=960,r=0.,sh=0.):
     night(c,T)
     def sc(c):
-        g=cairo.LinearGradient(0,0,0,1080); g.add_color_stop_rgb(0,*hx("#f7715a")); g.add_color_stop_rgb(.55,*hx("#ffb02e")); g.add_color_stop_rgb(1,*hx("#ff5a2a")); c.set_source(g); c.paint(); [disc(c,270,1180,680-90*k,CC[k%5],.55) for k in range(5)]
-        clockdig(c,tm,270,95,165); lab(c,"MORNING-ish",270,310,44,WHITE)
+        K.wall_(c); clockdig(c,tm,270,95,165); lab(c,"MORNING-ish",270,310,44,WHITE)
         for (n,a,s,v,p) in rows: note(c,22,400,496,n,a,s,p,h=186)
     phone(c,x+sh*8*math.sin(T*90),540+40*(1-smooth(u/.25)),big,sc,r+.004*math.sin(T*60)*sh)
 @shot
@@ -315,10 +316,10 @@ def night2(c,T,u,d): night(c,T,"#216c1e","#154ac4"); p=P(T,370); led(c,"3:07" if
 def cabo(c,T,u,d):
     burst(c,"#c0280e","#de3011",T); y=0
     def sc(c):
-        rgb(c,"#ffe9c9"); c.paint(); M=[("WHO HAS MY SANDAL","#ffd152"),("lol","#a8f02e"),("which sandal","#f7715a"),("THE LEFT ONE","#ffd152"),("Brad liked a photo","#ffffff"),("CABO 2027???","#ffcf1a"),("i have a baby now","#f7715a"),("bring the baby","#ffcf1a"),("found the sandal","#a8f02e"),("nvm it's a fish","#a8f02e")]
+        K.skin(c,-20,-20,580,1120,"sky",4,1,fr=0,studs=False); M=[("WHO HAS MY SANDAL","#ffd152"),("lol","#a8f02e"),("which sandal","#f7715a"),("THE LEFT ONE","#ffd152"),("Brad liked a photo","#ffffff"),("CABO 2027???","#ffcf1a"),("i have a baby now","#f7715a"),("bring the baby","#ffcf1a"),("found the sandal","#a8f02e"),("nvm it's a fish","#a8f02e")]
         o=max(0,(u-1.0)*230)
         for i,(s,q) in enumerate(M): bub(c,s,30 if i%3 else 60,210+i*126-o,420 if len(s)>9 else 250,back((u-.18*i)/.18),38,q)
-        rgb(c,PINK); c.rectangle(0,0,540,180); c.fill(); lab(c,"Cabo 2019",270,115,74,WHITE,"Shrikhand",b=False); lab(c,"14 people, somehow",270,160,30,CREAM)
+        K.skin(c,-20,-30,580,215,"red",20,0,studs=False); K.wl(c,"Cabo 2019",270,112,74,"#ffe92e","c",f="Shrikhand"); K.wl(c,"14 people, somehow",270,158,30,"#ffffff","c",f="Averia Sans Libre")
     phone(c,960,560,1040,sc,-.04,SUN,PINK); p=P(T,352); 
     if T>w(352): blk(c,"STILL",420,470,170,GOLD,PINK,p=p,r=-.08); blk(c,"GOING!",420,620,150,WHITE,PINK,p=P(T,355),r=-.05)
     blk(c,f"{4812+int(u*37):,}",1560,230,150,WHITE,GRAPE,p=back((u-.4)/.2),r=.05); lab(c,"unread",1560,310,70,CREAM); bust(c,"hero_worry",1610,1090,720)
@@ -332,12 +333,12 @@ def paycheck(c,T,u,d):
     box(c,420,y-560*b,330,560*b+4,24,GOLD); box(c,1000,y-190*clamp(a),330,190*clamp(a)+4,24,PINK) if a>0 else 0
     blk(c,"AFTER YOU QUIT",585,y-560*b-40,86,WHITE,COBALT,p=b); a>0 and blk(c,"BEFORE",1165,y-190*a-40,86,WHITE,COBALT,p=a); bust(c,"boss_worry",1640,1090,640); blk(c,"GREG PAYS YOU",960,150,110,GOLD,PINK,p=back(u/.2))
 def wifipanel(c,T,u,rowsn,typed,sub,col="#1e57de"):
-    if CAP is not None: slab(c,470,120,980,700,lambda c:(rgb(c,CREAM),c.paint(),c.translate(-470,-120),wifipanel(c,T,u,rowsn,typed,sub,col)),rad=60); return
-    box(c,470,120,980,700,70,CREAM); rgb(c,PINK); rr(c,470,120,980,170,70); c.fill(); c.rectangle(470,220,980,70); c.fill(); lab(c,"Wi-Fi",560,240,110,WHITE,"Shrikhand",anchor="l",b=False)
-    for k in range(3): rgb(c,WHITE); c.set_line_width(17); c.set_line_cap(1); c.new_path(); c.arc(1320,262,34+34*k,-2.3,-.84); c.stroke()
-    disc(c,1320,256,13,WHITE)
+    if CAP is not None: slab(c,470,120,980,700,lambda c:(c.translate(-470,-120),wifipanel(c,T,u,rowsn,typed,sub,col)),rad=60); return
+    K.skin(c,470,120,980,700,"blue",60,4,ink=9); K.skin(c,520,165,880,140,"red",44,2,studs=False); K.wl(c,"Wi-Fi",570,270,104,f="Shrikhand")
+    for k in range(3): rgb(c,WHITE); c.set_line_width(17); c.set_line_cap(1); c.new_path(); c.arc(1290,270,30+27*k,-2.3,-.84); c.stroke()
+    disc(c,1290,266,12,WHITE)
     for i,(s,p,q) in enumerate(rowsn): 
-        if p>0: box(c,530,330+i*160,860,120,34,q,6,8,clamp(p)); lab(c,s,580,410+i*160,64 if i or 1 else 50,anchor="l",fit=760,a=clamp(p))
+        if p>0: c.push_group(); K.skin(c,530,335+i*152,860,122,("orange","green","sky")[i] if q!="#cfd3e6" else "night",34,i+1,ink=5,studs=False); K.wl(c,s,585,418+i*152,66,"#ffffff" if q!="#cfd3e6" else "#9fc4ff",fit=640); [(rgb(c,WHITE,.95),c.set_line_width(9),c.set_line_cap(1),c.new_path(),c.arc(1325,420+i*152,14+17*k_,-2.3,-.84),c.stroke()) for k_ in range(3)]; c.pop_group_to_source(); c.paint_with_alpha(clamp(p))
 @shot
 def wifi(c,T,u,d):
     stripes(c,"#154ac4","#174fd3",T); s="I Saw What You Did"; n=int(len(s)*clamp((T-w(439)+.05)/(w(443)-w(439)+.2))); cur="|" if int(T*5)%2 else ""; wifipanel(c,T,u,[((s[:n] if T>w(439)-.05 else "HomeNetwork_5G")+cur,1,GOLD),("Linda's iPhone",1,WHITE),("FBI Van (real)",1,WHITE)],"",""); bust(c,"hero_evil",225,1090,500); T>w(443) and bust(c,"gran_suspect",1700,1090,620,flip=True)
@@ -393,14 +394,15 @@ def who(c,T,u,d):
     if CAP is not None and u<8: bust(c,'hero_worry',1500,1090,640)
 @shot
 def why(c,T,u,d):
-    who(c,T,9,d); p=P(T,754); blk(c,"WHY",1480,170,130,GOLD,PINK,p=back(u/.2)); [slab(c,1220,230+i*165,460,136,lambda c:(rgb(c,"#143176"),c.paint(),lab(c,"? ? ?",230,96,84,WHITE,F.HEAD,b=False)),key="qqq",rad=34) for i in range(4)] if CAP is not None else None; stamp(c,"WHY?",960,520,300,p,GRAPE)
+    who(c,T,9,d); p=P(T,754); blk(c,"WHY",1480,170,130,GOLD,PINK,p=back(u/.2)); [slab(c,1220,230+i*165,460,136,lambda c:(K.skin(c,0,0,460,136,"night",34,3,studs=False),K.wl(c,"? ? ?",230,98,88,"#ffe92e","c")),key="qqq",rad=34) for i in range(4)] if CAP is not None else None; stamp(c,"WHY?",960,520,300,p,GRAPE)
 @shot
 def lovehate(c,T,u,d):
     x=960; h=T>w(764)-.1; split(c,"#f7715a","#7a1020"); half(c,CREAM,T,4,True,False); bust(c,"pony_happy",480,1090,700); bust(c,"beard_angry",1440,1090,740); blk(c,"LOVE",480,170,150,WHITE,PINK,p=back(u/.2)); blk(c,"HATE",1440,170,150,WHITE,INK,p=P(T,759))
     blk(c,"+$1",480,330,130,GREEN,(.02,.42,.25),p=P(T,757)); blk(c,"+$1",1440,330,130,GREEN,(.02,.42,.25),p=P(T,761)); n=int((T-w(766)+.2)*16) if T>w(766)-.2 else 0; rd=random.Random(3); [cloud(c,(rd.uniform(1010,1150) if k%2 else rd.uniform(1730,1850)),rd.uniform(420,860),.8,T,CC[k%5],sd=k) for k in range(min(n,14))]
 def post(c,T,u,s,draw,bg):
     burst(c,*bg,T); 
-    with at(c,960,470,back(u/.18),-.02): box(c,-620,-330,1240,660,60,CREAM); ava(c,"hero_evil",-520,-230,66,AQUA); lab(c,"YOU",-430,-205,72,anchor="l"); lab(c,s,-560,-70,96,anchor="l",fit=640); draw(c)
+    def pface(c): c.translate(620,330); K.skin(c,-620,-330,1240,660,"blue" if "Pizza" in s else "red",60,0 if "Pizza" in s else 3); disc(c,-510,-215,84,"#ffd21c"); ava(c,"hero_evil",-510,-215,72,"#fff3b0"); K.wl(c,"YOU",-405,-185,84,"#ffe92e"); L_=s.rsplit(" ",2 if "Pizza" in s else 1); K.wl(c,L_[0],-560,-30,104,fit=600); K.wl(c," ".join(L_[1:]),-560,90,104,fit=600); draw(c)
+    with at(c,960,470,back(u/.18),-.02): slab(c,-620,-330,1240,660,pface,key=("post",s),rad=60) if CAP is not None else (c.translate(-620,-330),pface(c))
 @shot
 def pizza_(c,T,u,d): post(c,T,u,"Pizza is just hot bread.",lambda c:pizza(c,350,30,240),(TANG,"#ff9142")); blk(c,"OVERRATED",560,700,110,PINK,COBALT,p=back((u-.3)/.2))
 D["pizza"]=pizza_
@@ -416,7 +418,9 @@ def missing(c,T,u,d):
     burst(c,"#ff9a1f","#ffab42",T,sp=.03); blk(c,"BEST FRIEND",960,170,120,WHITE,PINK,p=back(u/.2))
     for i,m in enumerate(("Mon","Tue","Wed","Thu","Fri","Sat","Sun")):
         x=300+i*220; g=T>w(842)+.10*i; tw=clamp((T-w(842)-.10*i)/.22)
-        def face(c,g=g,m=m): rgb(c,CREAM if not g else "#ffdf1f"); c.paint(); lab(c,m,95,60,50); (bust(c,"read_happy",95,285,200) if not g else lab(c,"—",95,210,100,"#e8260f"))
+        def face(c,g=g,m=m,i=i):
+            K.skin(c,0,0,190,300,K.ROWS[i%6] if not g else "night",26,i,fr=9,studs=False); disc(c,95,178,70,INK); disc(c,95,178,64,"#ffd21c" if not g else "#5c6f9b"); c.save(); c.new_path(); c.arc(95,178,64,0,2*PI); c.clip(); bust(c,"read_happy",95,256,162,grey=g); c.restore(); K.wl(c,m,95,72,60,anchor="c"); K.wl(c,"+$1" if not g else "$0",95,280,50,"#7dff4a" if not g else "#ff5a3a","c")
+            if g: [(c.set_line_cap(1),c.set_line_width(lw),rgb(c,q_),c.new_path(),c.move_to(48,132),c.line_to(142,226),c.move_to(142,132),c.line_to(48,226),c.stroke()) for lw,q_ in((30,INK),(18,"#ff3a1c"))]
         slab(c,x-95,250,190,300,face,r=.03*math.sin(T*1.5+i)+(.10*math.sin(PI*tw)),key=("day",m,g),rad=26) if CAP is not None else (c.save(),c.translate(x-95,250),c.rectangle(0,0,190,300),c.clip(),face(c),c.restore())
     bust(c,"hero_worry" if T<w(843) else "hero_sad",960,1090,520)
 @shot
@@ -442,15 +446,15 @@ def stopped(c,T,u,d):
     burst(c,"#5582eb","#638cee",T,sp=.03); 
     with at(c,960,440,back(u/.2),-.01):
         def face(c):
-            box(c,-660,-300,1320,600,60,WHITE); ava(c,"gran_tender",-540,-190,72,SUN); lab(c,"Dolores, 71",-440,-165,74,anchor="l"); s="What if we all just stopped?"; n=int(len(s)*clamp((T-w(912)+.05)/(w(917)-w(912)+.3))); lab(c,s[:n],-590,30,104,anchor="l",fit=1180 if n==len(s) else 1180)
-            v=int(4e6*smooth((T-w(917))/.9)); rgb(c,PINK); [disc(c,-560+k*34,172,24,PINK) for k in(0,1)]; c.move_to(-585,184); c.line_to(-543,234); c.line_to(-501,184); c.close_path(); c.fill(); lab(c,f"{v:,}",-470,215,84,"#edb007",anchor="l")
-        if CAP is not None: slab(c,-660,-300,1320,600,lambda c:(rgb(c,WHITE),c.paint(),c.translate(660,300),face(c)),rad=56)
+            K.skin(c,-660,-300,1320,600,"red",56,0); disc(c,-535,-180,88,"#ffd21c"); ava(c,"gran_tender",-535,-180,76,"#fff3b0"); K.wl(c,"Dolores, 71",-425,-150,84,"#ffe92e"); s="What if we all just stopped?"; n=int(len(s)*clamp((T-w(912)+.05)/(w(917)-w(912)+.3))); K.wl(c,s[:min(n,11)],-590,20,118); n>11 and K.wl(c,s[11:n],-590,140,118)
+            v=int(4e6*smooth((T-w(917))/.9)); K.heart(c,-545,222,38); K.wl(c,f"{v:,}",-480,250,80,"#fff27a")
+        if CAP is not None: slab(c,-660,-300,1320,600,lambda c:(c.translate(660,300),face(c)),rad=56)
         else: face(c)
 @shot
 def blocked(c,T,u,d):
     burst(c,"#75151b","#0d2f7c",T,sp=.03); N=["pony_angry","teen_bored","gran_suspect","beard_worry","kid_angry","lap_tired","read_tired","boss_suspect","kid2_sad","kid3_angry"]; ks=[(921,"BLOCKED",RED),(924,"MUTED",TANG),(927,"FORGOT",TEAL)]
     for i in range(10):
-        x,y=300+(i%5)*330,310+(i//5)*370; m=i%3; g=T>w(ks[m][0])+.05*i; (slab(c,x-125,y-140,250,280,lambda c,i=i,g=g:(rgb(c,CC[i%5] if not g else '#a9a39b'),c.paint(),bust(c,N[i],125,282,250,grey=g)),r=.05*math.sin(T*1.7+i),key=('por',i,g),rad=125) if CAP is not None else ava(c,N[i],x,y,128,CC[i%5],g)); g and stamp(c,ks[m][1],x,y+90,52,clamp((T-w(ks[m][0])-.05*i)/.12),ks[m][2],-.12+.05*(i%4))
+        x,y=300+(i%5)*330,310+(i//5)*370; m=i%3; g=T>w(ks[m][0])+.05*i; (slab(c,x-125,y-140,250,280,lambda c,i=i,g=g:(K.skin(c,0,0,250,280,K.ROWS[i%6] if not g else 'night',125,i,fr=11,studs=False,edge='#ffd21c' if not g else '#7f93c4'),bust(c,N[i],125,276,240,grey=g)),r=.05*math.sin(T*1.7+i),key=('por',i,g),rad=125) if CAP is not None else ava(c,N[i],x,y,128,CC[i%5],g)); g and stamp(c,ks[m][1],x,y+90,52,clamp((T-w(ks[m][0])-.05*i)/.12),ks[m][2],-.12+.05*(i%4))
 @shot
 def calendar(c,T,u,d):
     burst(c,"#c0280e","#d52d10",T,sp=.03)
@@ -458,7 +462,11 @@ def calendar(c,T,u,d):
         p=P(T,k)
         if p>0:
             on=T>w(k+1)-.05
-            def face(c,m=m,v=v,i=i,on=on): rgb(c,CREAM); c.paint(); rgb(c,"#a8433a"); c.rectangle(0,0,480,165); c.fill(); lab(c,m,240,128,120,WHITE,F.HEAD,b=False); on and lab(c,v,240,410,(120,130,150)[i],"#2b2320",F.HEAD,b=False,fit=430); [disc(c,120+80*z,14,13,INK) for z in range(4)]
+            def face(c,m=m,v=v,i=i,on=on):
+                K.skin(c,0,0,480,560,("green","orange","crimson")[i],34,(1,0,3)[i],studs=False); K.skin(c,34,34,412,128,"night",28,2,studs=False,fr=6); K.wl(c,m,240,134,108,"#ffe92e","c")
+                if on:
+                    rd=random.Random(4); [K.bill(c,(110+130*(k%3))+rd.uniform(-14,14),330-52*(k//3)+rd.uniform(-6,6),150,rd.uniform(-.16,.16)) for k in range(9)] if i==0 else [K.bill(c,240+dx,300+dy,200,r_) for dx,dy,r_ in((-40,10,-.12),(36,-24,.10))] if i==1 else [K.coin_(c,240+dx,290+dy,46) for dx,dy in((-62,20),(58,24),(0,-38))]
+                    K.wl(c,v,240,498,(112,130,150)[i],"#ffffff","c",420)
             with at(c,400+i*560,470,p,(-.03,.02,-.02)[i]): slab(c,-240,-280,480,560,face,r=.02*math.sin(T*2+i),key=("cal",m,on),rad=30) if CAP is not None else (c.translate(-240,-280),face(c))
 @shot
 def wifi2(c,T,u,d): stripes(c,"#2f62d9","#63c860",T,sp=8); wifipanel(c,T,u,[("I Can See You",1,GOLD),("Nobody in range",clamp((T-w(963))/.3),"#cfd3e6")],"",""); bust(c,"hero_sad",225,1090,500)
@@ -468,6 +476,7 @@ def c305(c,T,u,d): night(c,T,"#771219","#82151d",False); led(c,"3:05",960,470,48
 def c306(c,T,u,d): night(c,T,"#771219","#82151d",False); led(c,"3:06",960,470,520,"#a8f02e",PINK)
 @shot
 def c307(c,T,u,d): p=T>w(1041)-.1; night(c,T,"#771219","#82151d" if not p else "#c22a10",False); led(c,"3:07" if p else "3:06",960,470,560+(30*max(0,1-(T-w(1041))/.3) if p else 0),"#a8f02e",PINK)
+K.ORD.update({n:i for L_ in(["Maya","Kid at the bus stop","Greg_","Gym front desk","Door stranger","Best friend","Upstairs neighbor","Guy in line","Jordan_","Nephew","Kid who saw the door"],["Singer superfan","Another superfan","Upstairs neighbor","A guy in Denver"],["The Barista","Guy In Line","Laptop Lady","Small Child"],["The Gym","Jordan","Cabo 2019","Greg","Condo Board","Dentist Reminders","Fantasy League","Brad (Cabo)","Other Brad","Coupon Pizza","Landlord","Book Club","That One Uncle","Ski Trip 2021"]) for i,n in enumerate(L_)}); K.ORD.update({"Upstairs neighbor":0,"Another superfan":1,"Singer superfan":2,"A guy in Denver":3,"Greg":3,"Jordan":1,"Kid who saw the door":3})
 NAMES=["The Gym","Jordan","Cabo 2019","Greg","Condo Board","Dentist Reminders","Fantasy League","Brad (Cabo)","Other Brad","Coupon Pizza","Landlord","Book Club","That One Uncle","Ski Trip 2021"]
 def mlist(c,T,scroll,marks,q1=CREAM):
     for i in range(46):
@@ -478,7 +487,7 @@ def mlist(c,T,scroll,marks,q1=CREAM):
 @shot
 def muted(c,T,u,d):
     burst(c,"#1f55e6","#2f66f2",T,sp=.03); n1=w(1063); s=0 if T<w(1059) else 60*smooth((T-w(1059))/.6); s+=170*smooth((T-w(1064)+.4)/.4)+170*smooth((T-w(1067)+.4)/.4)
-    mlist(c,T,s,{0:(w(1063),"NO",RED),1:(w(1065) if SL.W[1065][0].lower().startswith("no") else w(1066),"NO",RED),2:(w(1069),"STILL GOING",TANG)}); rgb(c,"#1f55e6"); c.rectangle(-900,-900,3800,1125); c.fill(); blk(c,"MUTED",860,180,140,WHITE,PINK,p=back(u/.2)); blk(c,"46",1260,180,140,GOLD,PINK,p=P(T,1056))
+    mlist(c,T,s,{0:(w(1063),"NO",RED),1:(w(1065) if SL.W[1065][0].lower().startswith("no") else w(1066),"NO",RED),2:(w(1069),"STILL GOING",TANG)}); K.skin(c,-900,-300,3800,525,"blue",1,1,fr=0,studs=False); rgb(c,"#ffd21c"); c.rectangle(-900,221,3800,9); c.fill(); blk(c,"MUTED",860,180,140,WHITE,PINK,p=back(u/.2)); blk(c,"46",1260,180,140,GOLD,PINK,p=P(T,1056))
 @shot
 def bottom(c,T,u,d):
     burst(c,"#1f55e6","#2f66f2",T,sp=.03); q=smooth((T-w(1075))/(w(1081)-w(1075))); s=lerp(400,45*170-140,q)
@@ -497,13 +506,13 @@ def thread(c,T,B,big=1.,cnt=None):
 @shot
 def messages(c,T,u,d):
     n=int(212*smooth((T-w(1108)+.1)/(w(1113)-w(1108)+.3))); thread(c,T,0,cnt=max(1,n)); s=smooth((T-w(1123)+.3)/.4)*330
-    c.save(); c.rectangle(560,0,1360,H); c.clip(); c.translate(0,-s); birdpic(c,860,250,330,P(T,1114),1,-.03); bub(c,"This bird looks like you.",680,470,980,P(T,1114,off=.15),80); bub(c,"Are you eating?",680,660,640,P(T,1119),80,SUN); bub(c,"",680,850,1080,P(T,1122),80,WHITE,lines=["It's cold there.","Wear the ugly jacket."]); c.restore()
+    c.save(); c.rectangle(560,0,1360,H); c.clip(); c.translate(0,-s); birdpic(c,860,250,330,P(T,1114)*(1-smooth(clamp(s/330*1.5))),1,-.03); bub(c,"This bird looks like you.",680,470,980,P(T,1114,off=.15),80); bub(c,"Are you eating?",680,660,640,P(T,1119),80,SUN); bub(c,"",680,850,1080,P(T,1122),80,WHITE,lines=["It's cold there.","Wear the ugly jacket."]); c.restore()
 @shot
 def knees(c,T,u,d):
     thread(c,T,0,cnt=212); bub(c,"I saw the video with the goose.",620,300,1160,P(T,1129),84); bub(c,"Are your knees okay?",620,540,1000,P(T,1136),100,LIME)
 @shot
 def lastmsg(c,T,u,d):
-    night(c,T,"#0f2f7a","#ed6249"); ava(c,"mom_tender",960,220,150,TANG); lab(c,"tonight, 3:07 AM",960,450,60,CREAM); bub(c,"No need to answer.",430,500,1060,P(T,1159),100); bub(c,"Just thinking about you.",430,700,1060,P(T,1163),100,SUN)
+    night(c,T,"#0f2f7a","#ed6249"); K.city(c,-60,1980,1330,3.0); ava(c,"mom_tender",960,220,150,TANG); lab(c,"tonight, 3:07 AM",960,450,60,CREAM); bub(c,"No need to answer.",430,500,1060,P(T,1159),100); bub(c,"Just thinking about you.",430,700,1060,P(T,1163),100,SUN)
 @shot
 def everynight(c,T,u,d):
     night(c,T,"#77131a","#3a6ce0",False); n=int(29*smooth((T-w(1187)+.3)/(1.1))); 

@@ -146,7 +146,9 @@ def build_from(cap,t,cy=-3.4,cz=1.25,place=None):
             if nm=="goose": gooseP("goose",x,cy+dd+.33,-28,False,t); o=G["goose_r"]; o.matrix_world=Matrix.Translation((0,0,zc-1.10))@o.matrix_world
             else:
                 hd=HD.get(nm)
-                if hd is None: P(nm,0,0,0,"rest","flat",0.); bpy.context.view_layer.update(); hd=HD[nm]=CH[nm].neck.matrix_world.translation.z
+                if hd is None:
+                    with MO.raw(): P(nm,0,0,0,"rest","flat",0.)
+                    bpy.context.view_layer.update(); hd=HD[nm]=CH[nm].neck.matrix_world.translation.z
                 P(nm,x,cy+dd,yaw,ARM.get(f,"rest"),f,t+i*1.3,z=zc-(hd-.03),head=(5*math.sin(t*1.1+i),2*math.sin(t*1.7+i),2.5*math.sin(t*.9+i)),look=(.12*math.sin(t*.8+i),0.))
             i+=1
         elif q[0]=="s":
@@ -180,7 +182,9 @@ def bigphone(name,lt):
         canvas(im,pg,1500,1393,1); dd=1.6; k=(.835+.035*u)*1000*dd/FPX; put(o,684+7*math.sin(t*.9),545+6*math.sin(t*1.3),k,dd,.012*math.sin(t*.8)-.012,.07+.05*math.sin(t*.7),(0,cy,cz)); [setattr(z,"hide_render",False) for z in L]
         H_=760; Y=1100; dh=FPX*1.17/H_; X=1690; P(H,(X-960)/FPX*dh,cy+dh,-20,"rest",face,t,z=cz-(Y-H_/2-540)/FPX*dh-(HD[H] if H in HD else HD.setdefault(H,_hz()))+.03,head=(-9+3*math.sin(t*1.1),3+2*math.sin(t*1.7),3*math.sin(t*.9)),look=(-.55,.12)); camfix(t,cy,cz)
     return f
-def _hz(): P(H,0,0,0,"rest","flat",0.); bpy.context.view_layer.update(); return CH[H].neck.matrix_world.translation.z
+def _hz():
+    with MO.raw(): P(H,0,0,0,"rest","flat",0.)
+    bpy.context.view_layer.update(); return CH[H].neck.matrix_world.translation.z
 # ---- five shots staged by hand
 def rules3(t,d):
     import shots_now; import shotlist as SL; T_=shots_now.NOW[0]; light("gold"); on("day","deco"); cy,cz=-5.0,1.42; cm=(0.,cy,cz); a=[T_-SL.w(k)+.05 for k in(65,67,69)]; g=1-smooth(clamp(a[1]/.2))
