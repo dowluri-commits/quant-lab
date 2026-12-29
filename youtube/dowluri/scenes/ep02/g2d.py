@@ -7,7 +7,7 @@ from finish import extrude, coin, badge, back, clamp, smooth, lerp, rr, text, fo
 S="/tmp/claude-0/s/176501027019/scratchpad/ep02/"; W,H,PI=1920,1080,math.pi
 hx=lambda s:tuple(int(s[i:i+2],16)/255 for i in(1,3,5)) if isinstance(s,str) else s
 GOLD=hx("#ffe92e"); w=lambda i:SL.W[i][1]
-PLUM,GRAPE,LIME,TEAL,SUN,CREAM,TANG,SKY=map(hx,("#24348f","#2458d6","#7ed321","#1f9d43","#ffcf1a","#fff3dc","#ff6a1a","#5aa8ff"))
+PINK=hx("#ff3a1c"); PLUM,GRAPE,LIME,TEAL,SUN,CREAM,TANG,SKY=map(hx,("#24348f","#2458d6","#7ed321","#1f9d43","#ffcf1a","#fff3dc","#ff6a1a","#5aa8ff"))
 CAP=None; MINH=400; OV=False
 def dev(c,x,y): m_=c.get_matrix(); X,Y=m_.transform_point(x,y); a,b=m_.transform_distance(1,0); return X,Y,math.hypot(a,b),math.atan2(b,a)
 def slab(c,x,y,ww,h,fn,r=0.,q=INK,key=None,rad=36,sc=1.):
@@ -60,7 +60,7 @@ def half(c,q,t=0.,rows=6,top=True,bot=True):
         for i in range(34):
             for y,o in((H-10-j*34,bot),(10+j*34,top)):
                 if o: c.new_path(); c.arc((i*60+(30 if j%2 else 0)+t*18)%2040-60,y,max(0,16-2.7*j),0,6.3); c.fill()
-def night(c,t,a="#0f2f7b",b="#a02643",moon=True):
+def night(c,t,a="#0f2f7b",b="#c22a10",moon=True):
     if CAP is not None: return
     if full(c): plate(c,b,.50,.22); return
     g=cairo.LinearGradient(0,0,0,H); g.add_color_stop_rgb(0,*hx(a)); g.add_color_stop_rgb(1,*hx(b)); c.set_source(g); c.paint(); rd=random.Random(4)
@@ -306,11 +306,11 @@ def wifi(c,T,u,d):
     stripes(c,"#154ac4","#174fd3",T); s="I Saw What You Did"; n=int(len(s)*clamp((T-w(439)+.05)/(w(443)-w(439)+.2))); cur="|" if int(T*5)%2 else ""; wifipanel(c,T,u,[((s[:n] if T>w(439)-.05 else "HomeNetwork_5G")+cur,1,GOLD),("Linda's iPhone",1,WHITE),("FBI Van (real)",1,WHITE)],"",""); bust(c,"hero_evil",225,1090,500); T>w(443) and bust(c,"gran_suspect",1700,1090,620,flip=True)
 @shot
 def viral(c,T,u,d):
-    burst(c,"#2b1710","#10307a",T); v=int(10**lerp(3.1,6.9542,smooth(u/(w(576)+.4-w(573)+.3)))); v=9000000 if v>8990000 else v
+    burst(c,"#0d3fd0","#2f8dff",T); v=int(10**lerp(3.1,6.9542,smooth(u/(w(576)+.4-w(573)+.3)))); v=9000000 if v>8990000 else v
     with at(c,960,440,1+.04*u/d,-.015):
         box(c,-640,-360,1280,720,50,INK); c.save(); rr(c,-640,-360,1280,720,50); c.clip(); s=im(S+"viral.png"); k=1280/s.get_width(); c.save(); c.scale(k,k); c.set_source_surface(s,-s.get_width()/2,-s.get_height()/2); c.paint(); c.restore(); rgb(c,INK,.6); c.rectangle(-640,250,1280,110); c.fill(); rgb(c,PINK); c.rectangle(-640,250,1280*clamp(u/d),12); c.fill(); lab(c,"MAN LOSES TO BIRD",-600,325,62,WHITE,anchor="l"); lab(c,"0:11",600,325,56,GOLD,anchor="r"); c.restore()
-    blk(c,f"{v:,}",960,930 if 0 else 210,190,GOLD,PINK,p=1,r=-.02); blk(c,"VIEWS",1580,300,90,WHITE,COBALT)
-    for k in range(9): q=(T*.55+k*.111)%1; cloud(c,(160 if k%2 else 1760)+50*math.sin(k*7),900-900*q,.8*math.sin(PI*q)**.5,T,CC[k%5],sd=k)
+    blk(c,f"{v:,}",960,930 if 0 else 210,190,GOLD,PINK,p=1,r=-.02); blk(c,"VIEWS",1500,310,90,WHITE,COBALT)
+    for k in range(9): q=(T*.55+k*.111)%1; cloud(c,(110 if k%2 else 1815)+40*math.sin(k*7),900-900*q,.8*math.sin(PI*q)**.5,T,CC[k%5],sd=k)
 def people(c,x,y,r,k): q=CC[k%5]; disc(c,x,y+r*1.25,r*.95,q); disc(c,x,y,r*.72,("#f6c19c","#a8653a","#e0a070","#7a4a30")[k%4])
 @shot
 def six1(c,T,u,d):
@@ -336,7 +336,7 @@ def lasagna(c,T,u,d):
     blk(c,"31M VIEWS",1560,800,96,GOLD,COBALT,p=back((u-1.2)/.2),r=.05)
 @shot
 def falling(c,T,u,d):
-    burst(c,"#5b0b1e","#6f162b",T); pts=[(120,190),(620,230),(860,620),(1120,650),(1330,840),(1800,860)]; K=[u/d*1.1]
+    burst(c,"#0d3fd0","#2f8dff",T); pts=[(120,190),(620,230),(860,620),(1120,650),(1330,840),(1800,860)]; K=[u/d*1.1]
     a=clamp((T-w(668)+.6)/(w(672)-w(668)+.9)); L=[math.dist(p,q) for p,q in zip(pts,pts[1:])]; s=a*sum(L); 
     path=[pts[0]]
     for (p,q),l in zip(zip(pts,pts[1:]),L):
@@ -373,7 +373,7 @@ D["ohio"]=ohio_
 @shot
 def millions(c,T,u,d):
     k=0 if T<w(821)-.06 else 1 if T<w(823)-.06 else 2; t0=(w(819),w(821),w(823))[k]; burst(c,*((PINK,"#ff5a2a"),(GRAPE,"#1751d6"),("#319d2e","#1cc46f"))[k],T,sp=1.); p=back((T-t0+.08)/.18); rd=random.Random(k); [coin(c,rd.random()*W,(rd.random()*H*1.3+T*900*rd.uniform(.6,1.2))%1300-100,rd.uniform(26,60),math.cos(T*9+j)) for j in range((14,34,64)[k])]
-    blk(c,("$20,000,000","$80,000,000","$200,000,000")[k],960,620,(230,260,300)[k],GOLD if k else WHITE,COBALT,p=p,r=(-.03,.03,-.02)[k],fit=1780)
+    blk(c,("$20,000,000","$80,000,000","$200,000,000")[k],960,400,(230,260,300)[k],GOLD if k else WHITE,COBALT,p=p,r=(-.03,.03,-.02)[k],fit=1780)
 @shot
 def missing(c,T,u,d):
     burst(c,"#ff9a1f","#ffab42",T,sp=.03); blk(c,"BEST FRIEND",960,170,120,WHITE,PINK,p=back(u/.2))
@@ -430,7 +430,7 @@ def c305(c,T,u,d): night(c,T,"#771219","#82151d",False); led(c,"3:05",960,470,48
 @shot
 def c306(c,T,u,d): night(c,T,"#771219","#82151d",False); led(c,"3:06",960,470,520,"#a8f02e",PINK)
 @shot
-def c307(c,T,u,d): p=T>w(1041)-.1; night(c,T,"#771219","#82151d" if not p else "#a02643",False); led(c,"3:07" if p else "3:06",960,470,560+(30*max(0,1-(T-w(1041))/.3) if p else 0),"#a8f02e",PINK)
+def c307(c,T,u,d): p=T>w(1041)-.1; night(c,T,"#771219","#82151d" if not p else "#c22a10",False); led(c,"3:07" if p else "3:06",960,470,560+(30*max(0,1-(T-w(1041))/.3) if p else 0),"#a8f02e",PINK)
 NAMES=["The Gym","Jordan","Cabo 2019","Greg","Condo Board","Dentist Reminders","Fantasy League","Brad (Cabo)","Other Brad","Coupon Pizza","Landlord","Book Club","That One Uncle","Ski Trip 2021"]
 def mlist(c,T,scroll,marks,q1=CREAM):
     for i in range(46):
