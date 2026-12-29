@@ -318,6 +318,6 @@ def build(place,width,samples):
     else:
         nb=lambda:None; a,b,c=cafe.build_set,cafe.build_cast,cafe.build_props; cafe.build_set,cafe.build_cast,cafe.build_props=nb,nb,nb; sc=cafe.build(width,samples); cafe.build_set,cafe.build_cast,cafe.build_props=a,b,c; cast()
         PLACES[place]()
-        import dress; dress.dress(place); globals()['DR']=dress; import amb; amb.build(place); globals()['AM']=amb; dress.merge()
+        import dress; dress.dress(place); globals()['DR']=dress; import amb; amb.build(place); globals()['AM']=amb; dress.merge(); import gloss; gloss.gloss()
     props(); BED=empty("lieroot")
     return sc

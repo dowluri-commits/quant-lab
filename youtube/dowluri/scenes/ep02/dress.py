@@ -1,5 +1,5 @@
 """the detail layer: surface texture, corner and contact shade, sunlight patterns and set dressing for every place"""
-import math, random
+import math, random, os
 import bpy, numpy as np
 from mathutils import Matrix, Vector
 import world as Q, arts, art, toon3d as T
@@ -380,3 +380,4 @@ def merge():
         tab=np.ones((max(len(o.material_slots),int(mi.max())+1),4),np.float32)
         for i,(k,c) in hit.items(): tab[i,:3]=c; o.material_slots[i].material=shared(k,o.material_slots[i].material)
         at=me.attributes.new("flatcol","FLOAT_COLOR","CORNER"); at.data.foreach_set("color",np.repeat(tab[mi],lt,axis=0).ravel())
+
