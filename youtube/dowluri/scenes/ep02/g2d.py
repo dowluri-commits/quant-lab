@@ -567,10 +567,13 @@ def ov(*n):
     return g
 def hc(c,h,n,T,t0,k=1.1,**kw):
     if n in h and T>t0: x,y,r=h[n]; x=min(x,1290) if y-r-70*k<230 and x>1290 else x; cloud(c,clamp(x,120,1800),clamp(y-r-70*k,95*k,900),k,T,p=back((T-t0)/.2),sd=len(n),**kw)
+def SD(n,dx,dy,k,i=None,**kw):
+    """a bubble beside the head instead of on it"""
+    return lambda c,T,u,d,h: n in h and T>(T-u+.15 if i is None else w(i)) and cloud(c,h[n][0]+dx,max(105*k,h[n][1]+dy),k,T,p=back((T-(T-u+.15 if i is None else w(i)))/.2),flip=dx<0,**kw)
 def H_(*l,i=None,gap=.12,k=1.1,**kw): return lambda c,T,u,d,h:[hc(c,h,n,T,(T-u+.15 if i is None else w(i))+gap*j,k,**{"q":CC[j%5],**kw}) for j,n in enumerate(l)]
-O.update(doorcrowd=H_("teen","gran","boss","kid","pony",i=117,gap=.08),stranger=H_("teen"),awake=lambda c,T,u,d,h:cloud(c,620,240,1.7,T,CC[1],p=P(T,137)),noteread=H_("pony",i=496,k=1.2),strut=H_("pony","teen","gran",gap=.25),truck=H_("kid","kid2","kid3","beard",i=811,gap=.15,k=1.),
+O.update(doorcrowd=H_("teen","gran","boss","kid","pony",i=117,gap=.08),stranger=SD("teen",-600,-190,1.6),awake=lambda c,T,u,d,h:cloud(c,620,240,1.7,T,CC[1],p=P(T,137)),noteread=SD("pony",-400,-60,1.4,496),strut=H_("gran",gap=.25),truck=H_("kid","kid2","kid3",i=811,gap=.15,k=1.),
     goosethinks=lambda c,T,u,d,h:"goose" in h and T>w(644) and cloud(c,h["goose"][0]-470,300,1.9,T,p=back((T-w(644))/.2),flip=True),boredcrowd=None,angry=H_("boss","beard","gran",gap=.1,k=1.),rematch=H_("kid",i=698,k=.8),twogeese=None,quit=None,meanpost=None,likers=H_("pony",gap=.2),walkers=None,
-    onlythem=H_("lap",k=1.7,q=WHITE,label=None,fn=lambda c:bust(c,"pony_happy",2,34,96)),never=H_("mom",k=1.7,q=WHITE,label=None,fn=lambda c:bust(c,"hero_flat",2,34,96)),minds=None)
+    onlythem=SD("lap",430,-150,1.9,label=None,fn=lambda c:bust(c,"pony_happy",2,34,96)),never=SD("mom",430,-150,1.9,label=None,fn=lambda c:bust(c,"hero_flat",2,34,96)),minds=None)
 @ov("minds")
 def _(c,T,u,d,h): [hc(c,h,n,T,T-u+.6+.25*j,1.25,q=WHITE,label=None,fn=lambda c:bust(c,"hero_flat",2,34,96)) for j,n in enumerate(("gran","beard","read","pony"))]
 @ov("walkers")
