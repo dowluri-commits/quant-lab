@@ -36,7 +36,7 @@ def wave(t,d):
     day(); P(H,-.55,-.2,18,"wave","grin" if t<d*.72 else "worry",t,look=(.75,0),head=(16,0,5)); P("teen",.85,1.0,-14,"wave","happy",t+1,look=(-.1,.0)); P("pony",-1.25,-2.0,200,"wave","happy",t)
     cam((.15,-3.7,1.62),(.0,.1,1.30),29,t/d,(.10,-3.3,1.60),t=t)
 def stranger(t,d): day(); P("teen",0,.2,0,"rest","suspect",t,look=(-.6,.1),head=(-14,0,8)); cam((-.25,-1.55,1.45),(0,.2,1.42),36,t/d,(-.2,-1.4,1.45),t=t)
-def door2(t,d): light("cold"); door_(t,d)
+def door2(t,d): light("day"); door_(t,d)
 def door_(t,d):
     on("door","day","deco"); h=.55*d; hit=t>=h; y=lerp(1.4,.02,t/h) if not hit else .02; P(H,0,y,0,"rest" if not hit else "glass","tired" if not hit else "sad",t,head=(0,8 if not hit else 0,6 if hit else 0)); cam((-.3,-1.95,1.40),(0,.05,1.38),33,t/d,(-.15,-1.8,1.42),t=t,shake=.015*max(0,1-(t-h)/.3) if hit else 0)
 def nobodylooks(t,d):

@@ -19,6 +19,7 @@ def paint(c,buf,f,a,b,place,name):
     if buf is not None: pass
     if place=="cafe" and name=="cafe": FO.dust(c,t); FO.magic(c,t); FO.thoughts(c,t,f); FO.counter(c,t); FO.captions(c,t); FO.title(c,t); return
     u,d=(f-a)/30,(b-a)/30
+    import g2d as G_; G_.SP=True; G_.NOWT=t
     if place=="2d":
         import g2d as g_; g_.PLATE=(SL.PLATE[name],u+(sum(map(ord,name))%40)/10) if name in SL.PLATE else None; z=1+.045*max(0,1-u/.14)**2; c.save(); c.translate(W/2,H/2); c.scale(z,z); c.translate(-W/2,-H/2); D[name](c,t,u,d); c.restore(); g_.PLATE=None; F.dust(c,t)
     else:

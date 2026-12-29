@@ -3,7 +3,7 @@ import sys, os, math, random, json
 HERE=os.path.dirname(os.path.abspath(__file__)); os.environ.setdefault("TMDIR",HERE); sys.path[:0]=[HERE,HERE+"/../pilot3d",HERE+"/../../engine3d"]
 _a=sys.argv; sys.argv=[_a[0],"x","y"]; import finish as F; sys.argv=_a
 import cairo, shotlist as SL
-from finish import extrude, coin, badge, back, clamp, smooth, lerp, rr, text, font, INK, WHITE, GOLD, GREEN, RED, PINK, COBALT, ORANGE, AQUA
+from finish import extrude, coin as _coin2, badge, back, clamp, smooth, lerp, rr, text, font, INK, WHITE, GOLD, GREEN, RED, PINK, COBALT, ORANGE, AQUA
 S="/tmp/claude-0/s/176501027019/scratchpad/ep02/"; W,H,PI=1920,1080,math.pi
 hx=lambda s:tuple(int(s[i:i+2],16)/255 for i in(1,3,5)) if isinstance(s,str) else s
 GOLD=hx("#ffe92e"); w=lambda i:SL.W[i][1]
@@ -82,15 +82,47 @@ def blk(c,s,x,y,z,col=WHITE,side=PINK,d=None,p=1.,r=0.,anchor="c",fit=None):
     d=d or z*.09
     if CAP is not None and z>=84 and "," not in s and "$" not in s[1:2]:
         X,Y,k_,ro=dev(c,x,y); CAP.append(("t",s,X,Y,z*k_,col,ro+r,.6+.4*p,anchor)); return
+    if SP and all(ch==" " or os.path.exists(S+"spr/g_%04x.png"%ord(ch)) for ch in s):
+        with at(c,x,y-z*.35,.6+.4*p,r): glyphs(c,s,0,z*.35,z,col,min(1.,p*3),anchor)
+        return
     with at(c,x,y-z*.35,.6+.4*p,r): extrude(c,s,0,z*.35,z,col,side,d,z*.18,min(1.,p*3),anchor)
 def lab(c,s,x,y,z,q=INK,f="Averia Sans Libre",anchor="c",a=1.,fit=None,b=True):
     font(c,f,z,b); e=c.text_extents(s)
     if fit and e.x_advance>fit: z*=fit/e.x_advance; font(c,f,z,b); e=c.text_extents(s)
     rgb(c,q,a); c.move_to(x-{"c":e.x_advance/2,"l":0,"r":e.x_advance}[anchor],y); c.show_text(s); return e.x_advance
 PUF=[(-62,-14,34),(-34,-44,36),(6,-54,38),(44,-40,34),(68,-10,31),(36,12,32),(-6,18,34),(-42,12,32)]
+# ---------------------------------------------------------------- the 3D layer: bubbles, letters and coins modelled and lit in Blender (sprites.py)
+SP=False; NOWT=0.; _tint={}; GFIX=1.12; SPX=680/340
+def spr(n): return im(S+f"spr/{n}.png")
+def sdraw(c,s,k,a=1.): c.save(); c.scale(k,k); c.set_source_surface(s,-s.get_width()/2,-s.get_height()/2); c.get_source().set_filter(cairo.FILTER_GOOD); c.paint_with_alpha(a); c.restore()
+def gspr(ch,col):
+    k=(ch,tuple(round(v,3) for v in col[:3]))
+    if k not in _tint:
+        s=spr("g_%04x"%ord(ch)); o=cairo.ImageSurface(cairo.FORMAT_ARGB32,s.get_width(),s.get_height()); q=cairo.Context(o); q.set_source_surface(s); q.paint(); q.set_operator(cairo.OPERATOR_MULTIPLY); q.set_source_rgb(*[min(1,v) for v in col[:3]]); q.mask_surface(s); q.set_operator(cairo.OPERATOR_COLOR_DODGE); q.set_source_rgb(.10,.10,.10); q.mask_surface(s); o.flush(); L=[o]
+        while L[-1].get_width()>90:
+            a=L[-1]; b=cairo.ImageSurface(cairo.FORMAT_ARGB32,a.get_width()//2,a.get_height()//2); q=cairo.Context(b); q.scale(b.get_width()/a.get_width(),b.get_height()/a.get_height()); q.set_source_surface(a); q.get_source().set_filter(cairo.FILTER_GOOD); q.paint(); L.append(b)
+        _tint[k]=L
+    return _tint[k]
+def glyphs(c,s,x,y,z,col,a=1.,anchor="c"):
+    """a word made of the 3D blocks, baseline at y, each one rocking a little"""
+    font(c,F.HEAD,100); A=[c.text_extents(ch).x_advance/100*z*1.05 for ch in s]; x-={"c":sum(A)/2,"l":0,"r":sum(A)}[anchor]; m=c.get_matrix(); zz=z*math.hypot(m.xx,m.yx)
+    for i in range(len(s)-1,-1,-1):
+        if s[i]==" ": continue
+        L=gspr(s[i],col); n0=L[0].get_width(); t=1.7*z*GFIX; o=next((q for q in reversed(L) if q.get_width()>=1.7*zz*GFIX*.9),L[0]); X=x+sum(A[:i]); c.save(); c.translate(X+.5*z*GFIX,y-.385*z*GFIX+.018*z*math.sin(NOWT*4.2+i*.8)); c.rotate(.028*math.sin(NOWT*3.1+i*1.1)); sdraw(c,o,t/o.get_width(),a); c.restore()
+def coin(c,x,y,r,turn=1.):
+    if not SP: return _coin2(c,x,y,r,turn)
+    i=int(round(math.acos(max(-1.,min(1.,turn)))/PI*24))%24; c.save(); c.translate(x,y); sdraw(c,spr("coin%02d"%i),r/(680/3.4)); c.restore()
 def cloud(c,x,y,k,t=0.,q=WHITE,label="+$1",fn=None,p=1.,tail=True,flip=False,sd=0):
     if p<=0: return
     q=WHITE
+    if SP:
+        with at(c,x,y,k*p,.05*math.sin(t*2.2+sd*2),k*p*(1+.03*math.sin(t*5+sd))):
+            if tail:
+                for j in(1,0): c.save(); c.translate((-4-12*j)*(-1 if flip else 1),62+24*j); sdraw(c,spr("ball"),(13-5*j)/13/SPX); c.restore()
+            i=int(t*10+sd*5)%16; one=label=="+$1" and not fn; sdraw(c,spr(("plus%d" if one else "puff%d")%i),1/SPX)
+            if fn: fn(c)
+            elif label and not one: glyphs(c,label,2,8,66 if len(label)<4 else 50,GREEN)
+        return
     with at(c,x,y,k*p,.05*math.sin(t*2.2+sd*2),k*p*(1+.03*math.sin(t*5+sd))):
         tl=[((-4-12*j)*(-1 if flip else 1),62+24*j,13-5*j) for j in range(2)] if tail else []
         for g,dx,dy,cc in((8,5,8,INK),(6,0,0,INK),(0,0,0,q)):
@@ -384,7 +416,7 @@ def missing(c,T,u,d):
     burst(c,"#ff9a1f","#ffab42",T,sp=.03); blk(c,"BEST FRIEND",960,170,120,WHITE,PINK,p=back(u/.2))
     for i,m in enumerate(("Mon","Tue","Wed","Thu","Fri","Sat","Sun")):
         x=300+i*220; g=T>w(842)+.10*i; tw=clamp((T-w(842)-.10*i)/.22)
-        def face(c,g=g,m=m): rgb(c,CREAM if not g else "#c9a679"); c.paint(); lab(c,m,95,60,50); (bust(c,"read_happy",95,285,200) if not g else lab(c,"—",95,210,100,"#7a4c28"))
+        def face(c,g=g,m=m): rgb(c,CREAM if not g else "#ffdf1f"); c.paint(); lab(c,m,95,60,50); (bust(c,"read_happy",95,285,200) if not g else lab(c,"—",95,210,100,"#e8260f"))
         slab(c,x-95,250,190,300,face,r=.03*math.sin(T*1.5+i)+(.10*math.sin(PI*tw)),key=("day",m,g),rad=26) if CAP is not None else (c.save(),c.translate(x-95,250),c.rectangle(0,0,190,300),c.clip(),face(c),c.restore())
     bust(c,"hero_worry" if T<w(843) else "hero_sad",960,1090,520)
 @shot
@@ -534,10 +566,10 @@ def ov(*n):
     def g(f): [O.__setitem__(k,f) for k in n]; return f
     return g
 def hc(c,h,n,T,t0,k=1.1,**kw):
-    if n in h and T>t0: x,y,r=h[n]; cloud(c,clamp(x,120,1800),clamp(y-r-70*k,95*k,900),k,T,p=back((T-t0)/.2),sd=len(n),**kw)
+    if n in h and T>t0: x,y,r=h[n]; x=min(x,1290) if y-r-70*k<230 and x>1290 else x; cloud(c,clamp(x,120,1800),clamp(y-r-70*k,95*k,900),k,T,p=back((T-t0)/.2),sd=len(n),**kw)
 def H_(*l,i=None,gap=.12,k=1.1,**kw): return lambda c,T,u,d,h:[hc(c,h,n,T,(T-u+.15 if i is None else w(i))+gap*j,k,**{"q":CC[j%5],**kw}) for j,n in enumerate(l)]
 O.update(doorcrowd=H_("teen","gran","boss","kid","pony",i=117,gap=.08),stranger=H_("teen"),awake=lambda c,T,u,d,h:cloud(c,620,240,1.7,T,CC[1],p=P(T,137)),noteread=H_("pony",i=496,k=1.2),strut=H_("pony","teen","gran",gap=.25),truck=H_("kid","kid2","kid3","beard",i=811,gap=.15,k=1.),
-    goosethinks=H_("goose",i=644,k=1.7),boredcrowd=None,angry=H_("boss","beard","gran",gap=.1,k=1.),rematch=H_("kid","teen","pony",i=698,k=.8),twogeese=H_("teen","pony",i=704,k=.8),quit=None,meanpost=None,likers=H_("pony",gap=.2),walkers=None,
+    goosethinks=lambda c,T,u,d,h:"goose" in h and T>w(644) and cloud(c,h["goose"][0]-470,300,1.9,T,p=back((T-w(644))/.2),flip=True),boredcrowd=None,angry=H_("boss","beard","gran",gap=.1,k=1.),rematch=H_("kid",i=698,k=.8),twogeese=None,quit=None,meanpost=None,likers=H_("pony",gap=.2),walkers=None,
     onlythem=H_("lap",k=1.7,q=WHITE,label=None,fn=lambda c:bust(c,"pony_happy",2,34,96)),never=H_("mom",k=1.7,q=WHITE,label=None,fn=lambda c:bust(c,"hero_flat",2,34,96)),minds=None)
 @ov("minds")
 def _(c,T,u,d,h): [hc(c,h,n,T,T-u+.6+.25*j,1.25,q=WHITE,label=None,fn=lambda c:bust(c,"hero_flat",2,34,96)) for j,n in enumerate(("gran","beard","read","pony"))]
@@ -559,7 +591,7 @@ def _(c,T,u,d,h):
 def _(c,T,u,d,h): [cloud(c,900+420*math.sin(k*2.4),900-1000*q,.95*math.sin(PI*q)**.5,T,CC[k%5],sd=k) for k in range(12) for q in[((T*.7+k/12)%1)] if T<SL.X["fall"]+.6]; T>SL.X["fall"] and blk(c,"THUD",1350,820,170,WHITE,PINK,p=back((T-SL.X["fall"])/.15),r=.08)
 def rain(c,T,n,a=1.): [coin(c,(k*331+40)%1920,((k*197+T*(520+60*(k%5)))%1300)-100,24+9*(k%4),math.cos(T*(5+k%3)+k)) for k in range(n)]
 @ov("ninemil")
-def _(c,T,u,d,h): rain(c,T,46); blk(c,"$9,000,000",960,250,230,GOLD,PINK,p=P(T,585),r=-.02)
+def _(c,T,u,d,h): rain(c,T,46); blk(c,"$9,000,000",960,215,215,GOLD,PINK,p=P(T,585),r=-.02)
 @ov("eleven")
 def _(c,T,u,d,h): blk(c,"11 BATHROOMS",960,190,140,GOLD,PINK,p=P(T,681),r=-.02)
 @ov("showerthink")
@@ -568,7 +600,7 @@ def _(c,T,u,d,h):
 @ov("sleep307","backsleep")
 def _(c,T,u,d,h):
     if h and (T-u)>0:
-        x=1150; [text(c,"Z",x+60*k+30*math.sin(T*1.5+k),420-90*k-20*((T*.6)%1),(70,100,140)[k],(.75,.95,1),ow=12,a=.9*clamp(1.5-abs(((T*.7+k*.3)%1.6)-.8))) for k in range(3) if u<d*(.7 if d>2.3 else 1)]
+        x=1150; [glyphs(c,"Z",x+60*k+30*math.sin(T*1.5+k),420-90*k-20*((T*.6)%1),(80,115,160)[k],(.45,.75,1),a=.9*clamp(1.5-abs(((T*.7+k*.3)%1.6)-.8))) for k in range(3) if u<d*(.7 if d>2.3 else 1)]
 @ov("quit")
 def _(c,T,u,d,h):
     t0=SL.X["trumpet"]
@@ -586,10 +618,14 @@ def money(T):
         dl=e[2] if len(e)>2 else .12; v=lerp(E[i-1][1] if i else e[1],e[1],smooth((T-e[0])/dl))
     return round(v)
 HIT=[e[0] for e in E[1:]]
-OFF={"rules","doorcrowd" if 0 else "x","millions","falling","endcard","goosefinal","threemil","ninemil","viral","calendar","six1","paycheck","jordan","salary","earth","lock1","lock2","cabo","wifi2","wifi","who","why","everynight","sorryohio","hey","lovehate","stopped","dentist"}
+OFF={"eleven","rules","doorcrowd" if 0 else "x","millions","falling","endcard","goosefinal","threemil","ninemil","viral","calendar","six1","paycheck","jordan","salary","earth","lock1","lock2","cabo","wifi2","wifi","who","why","everynight","sorryohio","hey","lovehate","stopped","dentist"}
 def counter(c,T,name):
     if name in OFF or T>w(1043)-.02: return
     v=money(T); s=f"{v:,}"; k=.80*min(1.,7.5/max(6.,len(s)+1.5)); font(c,F.HEAD,124); wd=(c.text_extents(s).x_advance+148)*k; dn=any(0<=T-e[0]<.6 and i and e[1]<E[i-1][1] for i,e in enumerate(E)); up=any(0<=T-t<.6 for t in HIT) and not dn
+    b=F.bump(T,HIT,.25); q=RED if dn else GREEN if up else WHITE
+    if SP:
+        with at(c,1880-wd/2,104,k*(1+.18*b),-.035-.05*b): x0=-(wd/k)/2; coin(c,x0+58,-4,66,F.spin(T,HIT) if any(0<=T-t<.45 for t in HIT) else math.cos(.45*math.sin(T*1.6))); glyphs(c,s,x0+146,40,124,q,1.,"l")
+        return
     badge(c,1880-wd/2,104,k,s,F.bump(T,HIT,.25),RED if dn else GREEN if up else WHITE,spin=F.spin(T,HIT))
 # ---------------------------------------------------------------- captions
 CH=[]
