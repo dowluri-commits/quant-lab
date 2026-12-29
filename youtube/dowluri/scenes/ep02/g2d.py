@@ -48,7 +48,12 @@ def plate(c,a,k=.34,dim=.06):
     r,g_,b=hx(a)[:3]; g=cairo.RadialGradient(960,520,260,960,520,1220); g.add_color_stop_rgba(0,r,g_,b,k*.30); g.add_color_stop_rgba(.6,r,g_,b,k*.62); g.add_color_stop_rgba(1,r*.7,g_*.6,b*.8,k*1.35 if k*1.35<1 else 1); c.set_source(g); c.paint(); rgb(c,INK,dim); c.paint()
 def full2(c): x=c.clip_extents(); m_=c.get_matrix(); return x[2]-x[0]>1500 or CAP is not None
 def full(c): m_=c.get_matrix(); x=c.clip_extents(); return PLATE and x[2]-x[0]>W-2 and x[3]-x[1]>H-2
+WALL=None
+def wall(c,t):
+    """a photo from the story as the phone's wallpaper, drifting slowly, tinted so the messages stay easy to read"""
+    f,q,al=WALL; s=im(S+f"wall_{f}.png"); k=1.36*W/s.get_width(); c.save(); c.translate(960+26*math.sin(t*.7),540+16*math.sin(t*.5)); c.scale(k,k); c.set_source_surface(s,-s.get_width()/2,-s.get_height()/2); c.get_source().set_filter(cairo.FILTER_GOOD); c.paint(); c.restore(); rgb(c,q,al); c.paint()
 def burst(c,a,b,t,cx=960,cy=520,n=22,sp=.10):
+    if WALL: return wall(c,t)
     if CAP is not None and full2(c): return
     if full(c):
         plate(c,a)
@@ -449,7 +454,7 @@ def bottom(c,T,u,d):
     mlist(c,T,45*170-200,{}) if False else None
     p=P(T,1081,off=.05)
     if p>0:
-        rgb(c,"#113381",.80); c.paint(); row(c,360,400,1200,None,"...","the first one you ever muted",None,CREAM,p,250,PINK)
+        rgb(c,"#113381",.45); c.paint(); row(c,360,400,1200,None,"...","the first one you ever muted",None,CREAM,p,250,PINK)
 @shot
 def birds(c,T,u,d):
     burst(c,"#ff8a5c","#ff9a70",T,sp=.03); [birdpic(c,x,y,s,P(T,k),b,r) for x,y,s,k,b,r in((430,330,300,1094,0,-.08),(1000,300,330,1095,1,.05),(1530,370,290,1096,2,.10),(620,700,300,1097,1,.06))]; k=w(1100); 
