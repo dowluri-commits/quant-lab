@@ -126,4 +126,5 @@ The reference is a dark 2D-style fantasy fight animation. Notes from the owner's
 - TOI "earn $1 per step" (Dec 28) reached 7M in two days, the same family as our video 2.
 - Thumbnails: one hero, one impossible object, a real place, 0 to 4 words or one number, often an arrow or label.
 - Only their thumbnails and numbers were checked. Their actual footage has not been watched yet (vidIQ video watch costs 25 credits, needs the user's OK).
-- vidIQ is connected, but only to the user's finance channel, not DOWLURI. Reports cost 5 credits each; 51 left on Dec 30, refills Jan 30.
+- vidIQ: the DOWLURI channel (`@dowluriofficial`, UCwR4qc5h3xKu-3si6DNdE1g) is on the second vidIQ connector (label "abhi yt", 170 credits on Dec 30, refills Jan 6). The first connector only has the finance channel. Reports cost 5 credits each.
+- When the user says "start" (about Jan 1): check video 2 first (views, retention, traffic sources), ask before the 25-credit video watch, then plan video 3 on the secret-strength idea with an original hero and script.
