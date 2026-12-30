@@ -115,6 +115,6 @@ The reference is a dark 2D-style fantasy fight animation. Notes from the owner's
 - NO progress messages. Message the owner only with the finished video or when truly stuck. At 80% usage on Dec 29: stop at 85% and ask.
 
 ## Video 2 finished (Dec 30, 2026)
-- Final file: `final/thought_dollar_FINAL_v05.mp4`, upload text in `final/publish_thought_dollar.md`.
+- Final file: `final/thought_dollar_FINAL_v06.mp4` (end card removed and "Make it a large" re-recorded at the user's request), upload text in `final/publish_thought_dollar.md`.
 - Fixes after the user's glitch list: laptop under the typing hands, pillow and quilt fit, new manager voice lines, goose lunge as one movement, neighbor slides in, titles on enamel signs (`sign3` in hosts.py), hand skin tone per shot (`TONE`), captions clear of the phone hand.
 - Next: the user wants an even more advanced video after a day's break. Wait for them to start it.

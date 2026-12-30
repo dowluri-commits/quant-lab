@@ -138,7 +138,7 @@ m=int((w(1081)-w(1075))/.055); [put(fx,tone(1500,1200,.018,(1,),dec=80),w(1075)+
 for k_ in(0,1.05): put(fx,tone(440,440,.45,(1,.0),dec=1.)+tone(480,480,.45,(1,.0),dec=1.),ST["call"]+1.25+k_,-33) if ST["call"]+1.25+k_<ST["pickup"]-.3 else None
 put(fx,tone(300,200,.04,(1,.5),dec=40),ST["pickup"]+.25,-26); [put(fx,tone(880*(1+.02*k_),880*(1+.02*k_),.12,(1,.2),dec=16),w(1187)-.3+.04*k_,-37) for k_ in range(29)]
 [cash(t_,-24) for t_ in(w(1199),)]; put(fx,cut(R(1376),2.2,.4),ST["writes"]+.5,-28); pp(w(1222),-22); cash(w(1223),-20); [pp(w(k_),-24) for k_ in(1246,1248,1251)]
-g_=X["goosebuzz"]; buzz(g_-.1,-17); put(fx,R(2354),g_,-15); cash(g_+.1,-17); honk(g_+.95,-11); honk(g_+1.4,-13,1.15); sw(ST["endcard"],-19); boom(ST["endcard"]+.12,-13)
+g_=X["goosebuzz"]; buzz(g_-.1,-17); put(fx,R(2354),g_,-15); cash(g_+.1,-17); honk(g_+.95,-11); honk(g_+1.4,-13,1.15)
 fx*=(1-.35*duck)                                           # effects lean back a little while someone talks
 on=on>0; r=lambda *z:round(10*np.log10(np.mean([np.mean(sum(np.array(a[i:i+BL]) for a in z)[on[i:i+BL]]**2) for i in range(0,n,BL) if on[i:i+BL].any()])+1e-12),1)
 print("voice",r(voice),"music+room",r(mus,amb),"effects",r(fx)); pk=0.

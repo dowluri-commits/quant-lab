@@ -10,7 +10,7 @@ What If You Earned $1 for Every THOUGHT About You?
 ```
 
 ## Video
-`thought_dollar_FINAL_v05.mp4` (8:43, 1080p, every frame rendered)
+`thought_dollar_FINAL_v06.mp4` (8:35, 1080p, every frame rendered, no end card)
 
 ## Thumbnails
 - **Main:** `thumb_ep02_ex_4K.jpg`
@@ -60,5 +60,5 @@ Be honest: whose name would show up at 3:07 AM? 👇 (Then go text them.)
 - Audience: "No, it's not made for kids".
 - Category: Entertainment. Language: English.
 - Altered or synthetic content: this is clearly a cartoon, so YouTube's rules don't require the label.
-- End screen: from 8:36 to the end. Put one video in each of the two boxes.
+- End screen: skip it. The video ends on the goose joke and boxes would cover it.
 - Best time: 10:30 PM India time (12:00 PM New York).

@@ -71,7 +71,7 @@ for i in sent:
     if i==982: talk(982,[("m2",.1)],.6,.9)
     elif i==1185: talk(1185,[("mo1",.7),("y3",.65),("mo2",.2)],.5,1.0)
     else: gap(i,max(.25,big.get(i,0)))
-FIN=new(1298,1); X_["goosebuzz"]=FIN+1.1; TOTAL=FIN+12.
+FIN=new(1298,1); X_["goosebuzz"]=FIN+1.1; TOTAL=FIN+4.2                                    # ends on the goose, no end card
 seg.append((cur[0],len(W),off))
 out=np.zeros(int(TOTAL*SR)+SR,np.float32); NW=[]
 for a,b,o in seg:
