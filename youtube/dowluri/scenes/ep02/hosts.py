@@ -109,11 +109,19 @@ def hand(par,x,z0,side):
     nl=T.join([E((.022,.010,.027),(side*(x-.030),-.066,z0-.010-.085*i),16,10) for i in range(4)]+[E((.025,.011,.036),(-side*(x-.070),-.094,z0-.012),16,10)]); pm=T.join([E((.25,.085,.30),(0,.19,z0-.36),30,20),TU([(0,.20,z0-.50),(.02*side,.21,z0-.80),(.05*side,.22,z0-1.15)],[.125,.115,.120],20)]); sl=T.join([TU([(.035*side,.215,z0-.90),(.06*side,.23,z0-1.3),(.10*side,.25,z0-2.1)],[.165,.180,.195],24),TU([(.035*side+.165*math.cos(a),.215+.165*math.sin(a)*.95,z0-.90) for a in np.linspace(0,2*PI,30)],.032,10)])
     for n,v,q_ in(("fg",f,sk),("tb",th,sk),("nl",nl,mat("hnl",hexc("#ffd2bb"),rough=.25,spec=.6)),("pm",pm,sk),("sl",sl,mat("hsl",hexc("#ffb400"),rough=.5,spec=.3))): o=T.add(n+par.name,T.to_mesh(n+par.name,v,True),q_,par,.007 if n!="nl" else 0); o.visible_shadow=False; _hide(o); r.append(o)
     return r
+TONE=dict(lock2=(.62,.47,.36),goosefinal=(.80,.62,.52)); SHOT=[None]; _TN={}
+def handtone():
+    """the big hand sits right by the lights: bring it back to the hero's own skin tone, per shot"""
+    k=TONE.get(SHOT[0],(1.,1.,1.))
+    for n in("hsk","hnl"):
+        for i,nd in enumerate(mat(n).node_tree.nodes):
+            for j,p in enumerate(nd.inputs):
+                if p.type=="RGBA" and not p.is_linked: v=_TN.setdefault((n,i,j),tuple(p.default_value)); p.default_value=(v[0]*k[0],v[1]*k[1],v[2]*k[2],v[3])
 def phone3(X,Y,H_,roll,q,fn,t,cam_,d=2.5):
     if "ph" not in _O:
         im=bpy.data.images.new("ph3im",540,1080,alpha=False); im.colorspace_settings.name="sRGB"; o=solid("ph3",.552,1.092,.058,.004,mat("ph3m",tex=im,emit=1.),mat("cinkm",(.03,.02,.02),emit=1.)); body=solid("ph3b",.604,1.184,.092,.070,mat("ph3bz",(.05,.045,.045),rough=.3,spec=.6),mat("ph3c",hexc("#d9573f"),rough=.35,spec=.5)); body.parent=o; body.location=(0,.004,0)
         nk=solid("ph3n",.140,.030,.015,.002,mat("cinkm"),mat("cinkm")); nk.parent=o; nk.location=(0,-.004,.513); [_hide(z) for z in(o,body,nk)]; _O["ph"]=(o,im,[body,nk]+hand(o,.302,-.20,1))
-    o,im,L=_O["ph"]; MO.MODE!="rec" and canvas(im,fn,540,1080,1); put(o,X,Y,H_/1.184*d/FPX,d,roll,.10*math.sin(t*1.3)+.05,cam_); [setattr(z,"hide_render",False) for z in L]
+    handtone(); o,im,L=_O["ph"]; MO.MODE!="rec" and canvas(im,fn,540,1080,1); put(o,X,Y,H_/1.184*d/FPX,d,roll,.10*math.sin(t*1.3)+.05,cam_); [setattr(z,"hide_render",False) for z in L]
 def text3(s_,X,Y,z,col,roll,k,anchor,t,cam_,d=2.2):
     ck=("t",s_,anchor)
     if ck not in _O:
@@ -163,7 +171,7 @@ CY=dict(bathroom=-3.6,mansion=-4.2,mom=-3.6,park=-3.9)
 def castshot(name):
     def f(t,d):
         import shotlist as SL, shots_now
-        pl,lt=SL.CAST[name]; light(lt)
+        SHOT[0]=name; pl,lt=SL.CAST[name]; light(lt)
         if pl in("street","park"): on("night" if lt=="night" else "day","deco")
         if pl=="bedroom": on("lampon",*(() if name=="cabo" else ("blanket","pillow")))
         if pl=="mansion" and name in("who","why","lock2","stopped"): on("sofa")
