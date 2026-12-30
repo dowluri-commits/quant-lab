@@ -324,7 +324,21 @@ def P(n,x=0.,y=0.,yaw=0.,a="rest",f="flat",t=0.,look=(0.,0.),head=(0.,0.,0.),lea
     if ph: on(ph)
 def gooseP(n,x,y,yaw,hiss=False,t=0.,z=0.,roll=0.): MO.goose(gooseP_,n,x=x,y=y,yaw=yaw,hiss=hiss,t=t,z=z,roll=roll)
 def gooseP_(n,x,y,yaw,hiss=False,t=0.,z=0.,roll=0.):
-    r=G[n+"_r"]; r.matrix_world=Matrix.Translation((x,y,z+.012*abs(math.sin(t*7))))@Matrix.Rotation(math.radians(yaw),4,"Z")@Matrix.Rotation(math.radians(roll+2.5*math.sin(t*7)),4,"Y"); on(n); on(n+("h" if hiss else "c"))
+    r=G[n+"_r"]; r.matrix_world=Matrix.Translation((x,y,z+.012*abs(math.sin(t*7))))@Matrix.Rotation(math.radians(yaw),4,"Z")@Matrix.Rotation(math.radians(roll+2.5*math.sin(t*7)),4,"Y"); on(n); k=float(hiss); on(n+("c" if k==0 else "h")); goosepose(n,k)
+    if k not in(0.,1.):   # the folded wing melts away while the raised ones open
+        o=bpy.data.objects; o[n+"hwing"].hide_render=k<.06; o[n+"cwing"].hide_render=k>.45; o[n+"cwing"].matrix_local=Matrix.Translation((0,.04,.55))@Matrix.Scale(clamp(1-1.6*max(k,0)),4)@Matrix.Translation((0,-.04,-.55))
+    elif k==0: bpy.data.objects[n+"cwing"].matrix_local=Matrix()
+_GP={}
+def goosepose(n,k):
+    """0 calm, 1 attacking, anything between is a real in-between, so the lunge is one movement"""
+    if _GP.get(n,1.)==k or k==0: return
+    for p in("neck","head","beak","eye","brow"):
+        a,b=bpy.data.objects[n+"c"+p].data,bpy.data.objects[n+"h"+p].data; q=_GP.get((n,p))
+        if q is None:
+            A,B=np.empty(len(a.vertices)*3,np.float32),np.empty(len(b.vertices)*3,np.float32); a.vertices.foreach_get("co",A); b.vertices.foreach_get("co",B); assert len(A)==len(B),(n,p); q=_GP[(n,p)]=(A,B)
+        b.vertices.foreach_set("co",q[0]+(q[1]-q[0])*k); b.update()
+    w=clamp(k*1.05,.02,1.12); bpy.data.objects[n+"hwing"].matrix_local=Matrix.Translation((0,.02,.60))@Matrix.Diagonal((.55+.45*w,.6+.4*w,w,1))@Matrix.Translation((0,-.02,-.60)) if k!=1 else Matrix()
+    v=clamp(k*1.6-.6,.001,1.); bpy.data.objects[n+"htong"].matrix_local=Matrix.Translation((0,-.95*k,.90))@Matrix.Scale(v,4)@Matrix.Translation((0,.95,-.90)) if k!=1 else Matrix(); _GP[n]=k
 def on(*g):
     for k in g:
         for o in G.get(k,[]): o.hide_render=False

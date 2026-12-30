@@ -106,7 +106,7 @@ def goosereveal(t,d): light("gold"); on("day"); gooseP("goose",0,0,lerp(-78,-32,
 def parkwide(t,d): light("day"); on("day","ice"); P(H,-.9,.1,10,"ice","happy",t,look=(.2,.4)); gooseP("goose",1.7,.3,-75,False,t); cam((.3,-5.4,1.9),(.2,.6,1.15),29,t/d,(.25,-4.7,1.75),t=t)
 def icecream(t,d): light("day"); on("day","ice"); P(H,0,0,0,"ice","grin",t,look=(.35,.65),head=(8,9,6)); cam((.35,-1.75,1.42),(.03,0,1.36),33,t/d,(.25,-1.5,1.42),t=t)
 def goosestare(t,d): light("gold"); on("day"); gooseP("goose",0,0,-30,False,t); cam((0,-1.9,1.22),(-.12,-.3,1.24),lerp(42,95,s(t,.2,d)),t=t)
-def sayno(t,d): light("day"); on("day","ice"); P(H,-.45,.1,20,"ice",mixf("worry","suspect",s(t,.6,.9)),t,a2="icehigh",p=bk(t,.55,.3),look=(.6,.6),head=(12,10,0)); gooseP("goose",.95,-.05,-68,t>1.1,t); cam((.15,-3.3,1.35),(.2,.1,1.10),30,t/d,(.18,-2.9,1.35),t=t)
+def sayno(t,d): light("day"); on("day","ice"); P(H,-.45,.1,20,"ice",mixf("worry","suspect",s(t,.6,.9)),t,a2="icehigh",p=bk(t,.55,.3),look=(.6,.6),head=(12,10,0)); gooseP("goose",.95,-.05,-68,float(np.interp(t,[.98,1.02,1.06,1.10,1.14,1.18,1.22,1.27,1.33,1.40],[0,-.05,-.09,.06,.42,.84,1.07,1.05,.99,1.])),t); cam((.15,-3.3,1.35),(.2,.1,1.10),30,t/d,(.18,-2.9,1.35),t=t)
 def fight(t,d):
     light("day"); on("day"); f=SL.X["fight1"]-SL.w(547); g=max(0,t-.5); a=g*3.1; r=.62; x,y=1.15*math.sin(a*.8),.35*math.cos(a*.8); P(H,x,y,-90*math.cos(a*.8) if t<f+1.2 else 0,"up","shock",t,z=.10*abs(math.sin(t*12)),lean=(6,7*math.sin(t*12)),blinks=False,look=(.4*math.sin(t*8),0)); gooseP("goose",x-1.42*math.cos(a*.8),y+.10-.85*(1-abs(math.cos(a*.8))),90*clamp(.5+1.6*math.cos(a*.8))*2-90,True,t*1.6,z=.25*abs(math.sin(t*7)))
     crowd(CR,t,("grin","stare","shock","oh"),(x,y,1.4)); cam((.05,-4.1,1.45),(0,.2,1.15),30,t=t*3,shake=.02)

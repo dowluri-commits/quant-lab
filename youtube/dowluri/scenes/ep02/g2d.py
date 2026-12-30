@@ -350,7 +350,7 @@ def wifipanel(c,T,u,rowsn,typed,sub,col="#1e57de"):
         if p>0: c.push_group(); K.skin(c,530,335+i*152,860,122,("orange","green","sky")[i] if q!="#cfd3e6" else "night",34,i+1,ink=5,studs=False); K.wl(c,s,585,418+i*152,66,"#ffffff" if q!="#cfd3e6" else "#9fc4ff",fit=640); [(rgb(c,WHITE,.95),c.set_line_width(9),c.set_line_cap(1),c.new_path(),c.arc(1325,420+i*152,14+17*k_,-2.3,-.84),c.stroke()) for k_ in range(3)]; c.pop_group_to_source(); c.paint_with_alpha(clamp(p))
 @shot
 def wifi(c,T,u,d):
-    stripes(c,"#154ac4","#174fd3",T); s="I Saw What You Did"; n=int(len(s)*clamp((T-w(439)+.05)/(w(443)-w(439)+.2))); cur="|" if int(T*5)%2 else ""; wifipanel(c,T,u,[((s[:n] if T>w(439)-.05 else "HomeNetwork_5G")+cur,1,GOLD),("Linda's iPhone",1,WHITE),("FBI Van (real)",1,WHITE)],"",""); bust(c,"hero_evil",225,1090,500); T>w(443) and bust(c,"gran_suspect",1700,1090,620,flip=True)
+    stripes(c,"#154ac4","#174fd3",T); s="I Saw What You Did"; n=int(len(s)*clamp((T-w(439)+.05)/(w(443)-w(439)+.2))); cur="|" if int(T*5)%2 else ""; wifipanel(c,T,u,[((s[:n] if T>w(439)-.05 else "HomeNetwork_5G")+cur,1,GOLD),("Linda's iPhone",1,WHITE),("FBI Van (real)",1,WHITE)],"",""); bust(c,"hero_evil",225,1090,500); T>w(443)-.12 and bust(c,"gran_suspect",1700,1090+690*(1-back((T-w(443)+.12)/.36)),620,flip=True)
 @shot
 def viral(c,T,u,d):
     burst(c,"#0d3fd0","#2f8dff",T); v=int(10**lerp(3.1,6.9542,smooth(u/(w(576)+.4-w(573)+.3)))); v=9000000 if v>8990000 else v
