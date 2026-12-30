@@ -118,3 +118,12 @@ The reference is a dark 2D-style fantasy fight animation. Notes from the owner's
 - Final file: `final/thought_dollar_FINAL_v06.mp4` (end card removed and "Make it a large" re-recorded at the user's request), upload text in `final/publish_thought_dollar.md`.
 - Fixes after the user's glitch list: laptop under the typing hands, pillow and quilt fit, new manager voice lines, goose lunge as one movement, neighbor slides in, titles on enamel signs (`sign3` in hosts.py), hand skin tone per shot (`TONE`), captions clear of the phone hand.
 - Next: the user wants an even more advanced video after a day's break. Wait for them to start it.
+
+## Model channels, checked in vidIQ (Dec 30, 2026)
+- TOI = `@TOI-Histoire` (French). Miko = `@mikoif` (English). Copy the pace, polish and story shape, never their characters, scripts or jokes.
+- TOI posts about daily, 13 to 22 min, now about 20. Miko now mostly 15 to 30 min.
+- Best ideas are hidden strength: "your grandma secretly trained you for 10 years" 45M, "choose your speed every morning" 27M, "mafia boss pretending to be a normal student" 15.7M, "everyone thinks you're weak" 14.5M, "1,000-pound weights for 10 years" 13.9M, "secretly trained in the Bermuda Triangle" 12.3M.
+- TOI "earn $1 per step" (Dec 28) reached 7M in two days, the same family as our video 2.
+- Thumbnails: one hero, one impossible object, a real place, 0 to 4 words or one number, often an arrow or label.
+- Only their thumbnails and numbers were checked. Their actual footage has not been watched yet (vidIQ video watch costs 25 credits, needs the user's OK).
+- vidIQ is connected, but only to the user's finance channel, not DOWLURI. Reports cost 5 credits each; 51 left on Dec 30, refills Jan 30.
