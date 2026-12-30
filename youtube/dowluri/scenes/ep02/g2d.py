@@ -406,8 +406,12 @@ def why(c,T,u,d):
     who(c,T,9,d); p=P(T,754); blk(c,"WHY",1480,170,130,GOLD,PINK,p=back(u/.2)); [slab(c,1220,230+i*165,460,136,lambda c:(K.skin(c,0,0,460,136,"night",34,3,studs=False),K.wl(c,"? ? ?",230,98,88,"#ffe92e","c")),key="qqq",rad=34) for i in range(4)] if CAP is not None and p<=0 else None; stamp(c,"WHY?",1480,560,176,p,GRAPE)
 @shot
 def lovehate(c,T,u,d):
-    x=960; h=T>w(764)-.1; split(c,"#f7715a","#7a1020"); half(c,CREAM,T,4,True,False); bust(c,"pony_happy",480,1090,700); bust(c,"beard_angry",1440,1090,740); blk(c,"LOVE",480,170,150,WHITE,PINK,p=back(u/.2)); blk(c,"HATE",1440,170,150,WHITE,INK,p=P(T,759))
-    blk(c,"+$1",480,330,130,GREEN,(.02,.42,.25),p=P(T,757)); blk(c,"+$1",1440,330,130,GREEN,(.02,.42,.25),p=P(T,761)); n=int((T-w(766)+.2)*16) if T>w(766)-.2 else 0; rd=random.Random(3); [cloud(c,(rd.uniform(1010,1150) if k%2 else rd.uniform(1730,1850)),rd.uniform(420,860),.8,T,CC[k%5],sd=k) for k in range(min(n,14))]
+    x=960; h=T>w(764)-.1; split(c,"#f7715a","#7a1020"); half(c,CREAM,T,4,True,False); bust(c,"pony_happy",480,1090,700); bust(c,"beard_angry",1440,1090,740)
+    for X,q,p in((480,"green",back(u/.2)),(1440,"red",P(T,759))):
+        if p>0 and CAP is not None:
+            with at(c,X,118,p): slab(c,-290,-92,580,184,lambda c,q=q:K.skin(c,0,0,580,184,q,44,3,studs=False),key=("lh",q),rad=44)
+    blk(c,"LOVE",480,170,150,WHITE,PINK,p=back(u/.2)); blk(c,"HATE",1440,170,150,WHITE,INK,p=P(T,759))
+    blk(c,"+$1",480,330,130,GREEN,(.02,.42,.25),p=P(T,757)); blk(c,"+$1",1440,330,130,GREEN,(.02,.42,.25),p=P(T,761)); n=int((T-w(766)+.2)*16) if T>w(766)-.2 else 0; rd=random.Random(3); [cloud(c,((1050,1140) if k%2 else (1835,1745))[k//2%2],440+100*(k//2),.62,T,CC[k%5],sd=k) for k in range(min(n,10))]
 def post(c,T,u,s,draw,bg):
     burst(c,*bg,T); 
     def pface(c): c.translate(620,330); K.skin(c,-620,-330,1240,660,"blue" if "Pizza" in s else "red",60,0 if "Pizza" in s else 3); disc(c,-510,-215,84,"#ffd21c"); ava(c,"hero_evil",-510,-215,72,"#fff3b0"); K.wl(c,"YOU",-405,-185,84,"#ffe92e"); L_=s.rsplit(" ",2 if "Pizza" in s else 1); K.wl(c,L_[0],-560,-30,104,fit=600); K.wl(c," ".join(L_[1:]),-560,90,104,fit=600); draw(c)
@@ -572,9 +576,10 @@ def _earth(c,T,u,d,h):
     for k in range(18): q=k*2*PI/18+T*.25; x,y=960+780*math.cos(q),500+420*math.sin(q); y<820 and abs(x-960)>260 and cloud(c,x,y,.75,T,sd=k,p=clamp(u*3-k*.03))
 O["earth"]=_earth
 def _end(c,T,u,d,h):
+    with at(c,960,195,back(u/.25)): K.skin(c,-900,-155,1800,320,"blue",60,3,ink=9)
     blk(c,"WHO DID YOU THINK OF?",960,190,130,WHITE,COBALT,p=back(u/.25),fit=1700); blk(c,"GO TELL THEM",960,320,96,GOLD,GRAPE,p=back((u-.3)/.25)); p=back((u-.6)/.3)
     for x in(400,1520):
-        with at(c,x,690,p): box(c,-330,-186,660,372,40,"#143176"); lab(c,"WATCH NEXT",0,-212,54,WHITE,F.HEAD,b=False)
+        with at(c,x,700,p): K.skin(c,-340,-196,680,392,"night",44,3,ink=8); blk(c,"WATCH NEXT",0,-222,64,GOLD)
 O["endcard"]=_end
 def _rules(c,T,u,d,h): p=P(T,67); "teen" in h and p>0 and cloud(c,h["teen"][0]+h["teen"][2]+140,h["teen"][1]-h["teen"][2]-30,1.35,T,WHITE,None,lambda c:bust(c,"hero_flat",2,34,96),p=p)
 O["rules"]=_rules
