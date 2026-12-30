@@ -135,7 +135,7 @@ def fiveweeks(t,d): light("gold"); sofa("lap",mixf("worry","sad",s(t,.0,.6)),t,l
 def alone(t,d): light("cold"); sofa("lap","sad",t,look=(0,.5),head=(0,12,0)); cam((0,-3.2,1.7),(0,.6,1.7),24,t/d,(0,-4.3,2.4),t=t)
 def nobuzz(t,d):
     light("cold"); on("table"); sofa("lap","sad",t,look=(0,.7),head=(0,14,0)); CH[H].root.location.y=.75; [setattr(o,"location",(0,.80,0)) for o in G["sofa"]]; o=TABLEPH; o.hide_render=False; [setattr(c,"hide_render",False) for c in o.children]; o.matrix_world=Matrix.Translation((0,-.32,.69))@Matrix.Rotation(-PI/2,4,"X"); cam((0,-2.1,1.65),(0,.2,.98),29,t/d,(0,-1.8,1.55),t=t)
-def quiet1(t,d): light("cold"); P(H,0,.6,0,"rest","sad",t,look=(0,.3)); cam((0,-4.2,3.6),(0,1.4,1.2),21,t/d,(0,-4.2,3.0),t=t)
+def quiet1(t,d): light("cold"); P(H,0,.10,0,"rest","sad",t,look=(0,.3)); cam((0,-4.7,3.6),(0,.9,1.2),21,t/d,(0,-4.7,3.0),t=t)
 def quiet2(t,d): light("cold"); sofa("lap","sad",t,look=(.4,.2),head=(10,6,0)); [setattr(o,"location",(0,0,0)) for o in G["sofa"]]; cam((-1.3,-2.6,1.2),(.1,.1,1.1),29,t/d,(-1.1,-2.3,1.2),t=t)
 # ---- bathroom
 def fl(a,f,t,**k): P(H,-.45,.72,0,a,f,t,z=-.52,leg="floor",**k); on("wclock")
