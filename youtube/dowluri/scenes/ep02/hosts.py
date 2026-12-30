@@ -170,7 +170,7 @@ def castshot(name):
         if pl=="mom": on("deco")
         cy=CY.get(pl,-3.4); build_from(record(name,shots_now.NOW[0],t,d),t,cy); camfix(t,cy)
     return f
-PAGE=dict(muted=("muted","#1547d8",.62,"worry","#ff4a1c"),bottom=("muted","#1547d8",.50,"shock","#ff4a1c"),birds=("birds","#ff7a1f",.30,"tender","#1f6bff"),messages=("mom","#d9470a",.66,"tender","#1f6bff"),knees=("mom","#d9470a",.66,"sad","#1f6bff"),lastmsg=(None,None,0,"tender","#1f6bff"),hey=("hey","#1f6bff",.22,"happy","#ff4a1c"))
+PAGE=dict(muted=("muted","#1547d8",.62,"worry","#ff4a1c"),bottom=("muted","#1547d8",.50,"shock","#ff4a1c"),birds=("birds","#e85a10",.80,"tender","#1f6bff"),messages=("mom","#d9470a",.66,"tender","#1f6bff"),knees=("mom","#d9470a",.66,"sad","#1f6bff"),lastmsg=(None,None,0,"tender","#1f6bff"),hey=("hey","#1f6bff",.22,"happy","#ff4a1c"))
 def bigphone(name,lt):
     """your phone up close in your hand, with you reacting beside it in the real room"""
     def f(t,d):
