@@ -113,3 +113,8 @@ The reference is a dark 2D-style fantasy fight animation. Notes from the owner's
 - Owner's notes fixed: laptop on desk and lap, fitted pillow and quilt, clean narration cuts, new voice for Greg, no pop-ups on faces or text, 3D dog/pizza/Ohio/birds/coins.
 - Character lines live in `audio/lines/` (read by `scenes/ep02/vline.py`). Output: `final/thought_dollar_FINAL_v04.mp4`.
 - NO progress messages. Message the owner only with the finished video or when truly stuck. At 80% usage on Dec 29: stop at 85% and ask.
+
+## Video 2 finished (Dec 30, 2026)
+- Final file: `final/thought_dollar_FINAL_v05.mp4`, upload text in `final/publish_thought_dollar.md`.
+- Fixes after the user's glitch list: laptop under the typing hands, pillow and quilt fit, new manager voice lines, goose lunge as one movement, neighbor slides in, titles on enamel signs (`sign3` in hosts.py), hand skin tone per shot (`TONE`), captions clear of the phone hand.
+- Next: the user wants an even more advanced video after a day's break. Wait for them to start it.

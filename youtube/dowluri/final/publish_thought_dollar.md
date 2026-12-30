@@ -9,9 +9,12 @@ Second title for Test & compare:
 What If You Earned $1 for Every THOUGHT About You?
 ```
 
-## Thumbnails (full 3D scenes)
-- **Main:** `thought_dollar_thumb_A_v3.jpg` (everyone thinking +$1)
-- **Test & compare:** `thought_dollar_thumb_B_v3.jpg` (3:07 AM, who is it?)
+## Video
+`thought_dollar_FINAL_v05.mp4` (8:43, 1080p, every frame rendered)
+
+## Thumbnails
+- **Main:** `thumb_ep02_ex_4K.jpg`
+- **Test & compare:** the shower one and `thought_dollar_thumb_GOOSE_v4.jpg`
 
 ## Description
 ```
@@ -57,5 +60,5 @@ Be honest: whose name would show up at 3:07 AM? 👇 (Then go text them.)
 - Audience: "No, it's not made for kids".
 - Category: Entertainment. Language: English.
 - Altered or synthetic content: this is clearly a cartoon, so YouTube's rules don't require the label.
-- End screen: last 12 seconds. Put a video in each of the two boxes and Subscribe on the circle.
+- End screen: from 8:36 to the end. Put one video in each of the two boxes.
 - Best time: 10:30 PM India time (12:00 PM New York).
