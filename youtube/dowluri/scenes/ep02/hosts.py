@@ -196,21 +196,26 @@ def _hz():
     with MO.raw(): P(H,0,0,0,"rest","flat",0.)
     bpy.context.view_layer.update(); return CH[H].neck.matrix_world.translation.z
 # ---- five shots staged by hand
+def sign3(s_,X,Y,w_,h_,q,z,k,t,cm,d=2.6,sw=1.):
+    """a title on its own enamel plate, readable over any background"""
+    import cards as K
+    if k<=.02: return
+    o,b,im=card(("sg",s_),w_,h_,lambda c:(K.skin(c,0,0,w_,h_,q,h_*.24,3,studs=False),K.wl(c,s_,w_/2,h_/2+z*.34,z,anchor="c",fit=w_-70)),rgbm("#ffd21c"),h_*.24); put(o,X,Y,k*1000*d/FPX,d,.018*sw*math.sin(t*1.3+X),.07*math.sin(t*1.2+X*.004),cm); b.hide_render=False
 def rules3(t,d):
     import shots_now; import shotlist as SL; T_=shots_now.NOW[0]; light("gold"); on("day","deco"); cy,cz=-5.0,1.42; cm=(0.,cy,cz); a=[T_-SL.w(k)+.05 for k in(65,67,69)]; g=1-smooth(clamp(a[1]/.2))
     if g>.02: text3("THE RULES",960,190,140,rgbm("#ffe92e"),-.02,(.6+.4*back(min(1,t/.2)))*g,"c",t,cm)
     if a[0]>0: P("pony",-1.25,.35,14,"rest","happy",t,a2="wave",p=back(min(1,max(0,(a[0]-.15)/.25)))*(1-smooth(clamp((a[1]-.1)/.3))),z=-1.6*(1-back(min(1,a[0]/.25))),head=(5*math.sin(t),0,3))
     if a[1]>0: P("teen",.0,.35,0,"rest","stare",t,z=-1.6*(1-back(min(1,a[1]/.25))),look=(0,.7),head=(0,-8,0))
     if a[2]>0: coin3(1460,560,150*back(min(1,a[2]/.25)),6.5*max(0,1.6-a[2])+.35*math.sin(t*2),cm,2.6,True,"big",True)
-    for q,X,s_ in((a[0],462,"1 PERSON"),(a[1],960,"1 THOUGHT"),(a[2],1460,"$1")):
-        if q>0: text3(s_,X,205,96,rgbm("#fff8ec"),0,.6+.4*back(min(1,q/.2)),"c",t,cm)
+    for q,X,s_,w_,col in((a[0],440,"1 PERSON",470,"blue"),(a[1],960,"1 THOUGHT",500,"red"),(a[2],1460,"$1",300,"green")):
+        if q>0: sign3(s_,X,150,w_,150,col,100,.6+.4*back(min(1,q/.2)),t,cm)
     camfix(t,cy,cz)
 def gapreal3(t,d):
     import shots_now; import shotlist as SL; T_=shots_now.NOW[0]; light("gold"); on("day"); cm=(0.,-6.4,1.60); u0=SL.w(1245)-.2
     if T_<u0+.25: k=1-smooth((T_-u0)/.25) if T_>u0 else 1; text3("THE THOUGHT GAP",960,400,150,rgbm("#ffe92e"),0,(.6+.4*back(min(1,t/.2)))*max(k,.01),"c",t,cm); T_>SL.w(1242) and text3("IS REAL",960,560,140,rgbm("#fff8ec"),0,(.6+.4*back(min(1,(T_-SL.w(1242))/.2)))*max(k,.01),"c",t,cm)
     for i,(kw,s_,a,b,f1,f2) in enumerate(((1246,"friends","pony","read","happy","happy"),(1248,"couples","maya","teen","tender","happy"),(1251,"total strangers","gran","beard","tender","suspect"))):
         q=T_-SL.w(kw)+.08
-        if q>0: z=-1.6*(1-back(min(1,q/.3))); x=-1.95+1.95*i; P(a,x-.36,.1,24,"rest" if i else "wave",f1,t+i,z=z,look=(.6,0),head=(10,0,0)); P(b,x+.36,.1,-24,"rest",f2,t+i+2,z=z,look=(-.6,0),head=(-10,0,0)); text3(s_,960+(i-1)*640,130,100,rgbm("#fff8ec"),0,.6+.4*back(min(1,q/.2)),"c",t,cm)
+        if q>0: z=-1.6*(1-back(min(1,q/.3))); x=-1.95+1.95*i; P(a,x-.36,.1,24,"rest" if i else "wave",f1,t+i,z=z,look=(.6,0),head=(10,0,0)); P(b,x+.36,.1,-24,"rest",f2,t+i+2,z=z,look=(-.6,0),head=(-10,0,0)); sign3(s_,960+(i-1)*624,120,(450,450,590)[i],136,("blue","red","green")[i],92,.6+.4*back(min(1,q/.2)),t,cm)
     camfix(t,-6.4,1.60)
 def earth3(t,d):
     import shots_now; import shotlist as SL; T_=shots_now.NOW[0]; light("indoor"); cm=(0.,-4.2,1.75)

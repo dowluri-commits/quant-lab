@@ -268,7 +268,10 @@ def dentist(c,T,u,d):
 @shot
 def alvarez(c,T,u,d):
     None if CAP is not None else (rgb(c,"#d98b4a"),c.paint()); z=1+.05*u/d
-    bust(c,"gran_tender",430,1090,800); blk(c,"MRS. ALVAREZ",430,235,96,GOLD,PINK,p=back(u/.2),fit=640)
+    bust(c,"gran_tender",430,1090,800); p=back(u/.2)
+    if CAP is None: blk(c,"MRS. ALVAREZ",430,235,96,GOLD,PINK,p=p,fit=640)
+    elif p>0:
+        with at(c,400,150,p): slab(c,-320,-72,640,144,lambda c:(K.skin(c,0,0,640,144,"red",36,3,studs=False),K.wl(c,"MRS. ALVAREZ",320,100,84,anchor="c",fit=570)),key="alv",rad=36)
     p=back((T-w(229)+.5)/.25)
     if p>0:
         with at(c,1230,560,p*z*.86,.035):
@@ -293,7 +296,9 @@ def gap1(c,T,u,d):
         blk(c,"REAL SCIENCE",960,330,190,WHITE,PINK,p=back(u/.2),r=-.02); q=back((u-.25)/.25)
         if CAP is not None and q>0:
             with at(c,960,450,q): slab(c,-590,-34,1180,68,lambda c:(K.skin(c,0,0,1180,68,"blue",20,2,studs=False),K.wl(c,"Cooney, Boothby & Lee, Journal of Experimental Psychology: General",590,46,34,anchor="c",fit=1110,f="Averia Sans Libre")),key="cite",rad=20)
-    else: blk(c,"THE",960,210,100,WHITE,COBALT,p=p); blk(c,"THOUGHT GAP",960,390,180,GOLD,PINK,p=p); blk(c,"(it has a name)",960,505,84,WHITE,COBALT,p=P(T,281,off=.35))
+    else: blk(c,"THE",960,210,100,WHITE,COBALT,p=p); blk(c,"THOUGHT GAP",960,390,180,GOLD,PINK,p=p); 
+    if p>0 and CAP is not None and P(T,281,off=.35)>0:
+        with at(c,960,475,P(T,281,off=.35)): slab(c,-330,-50,660,100,lambda c:(K.skin(c,0,0,660,100,"blue",30,2,studs=False),K.wl(c,"(it has a name)",330,69,62,anchor="c",fit=600)),key="named",rad=30)
 @shot
 def gap2(c,T,u,d):
     split(c,"#ff9a1f",AQUA); half(c,CREAM,T,4,True,False); bust(c,"pony_happy" if T<w(292) else "pony_bored",480,1090,740); bust(c,"teen_happy" if T<w(292) else "teen_bored",1440,1090,740,flip=True); p=P(T,296)
@@ -618,9 +623,9 @@ def _(c,T,u,d,h):
         rgb(c,WHITE,.95); c.set_line_width(10); [(c.move_to(x+sx*130,y),c.line_to(x,y),c.line_to(x,y+sy*110),c.stroke()) for x,y,sx,sy in((70,60,1,1),(1850,60,-1,1),(70,1020,1,-1),(1850,1020,-1,-1))]; int(T*2)%2 and disc(c,130,120,24,RED); text(c,"REC",170,141,62,WHITE,anchor="l",ow=10); text(c,f"0:{min(11,1+int(u/(f-(T-u))*11)):02d}",400,141,62,WHITE,anchor="l",ow=10)
 @ov("buzz")
 def _(c,T,u,d,h): [cloud(c,960+(1 if k%2 else -1)*(470+260*((k*.37)%1)),900-1000*q,.95*math.sin(PI*q)**.5*(clamp((640-1000*q)/90) if k%2 else 1),T,CC[k%5],sd=k) for k in range(12) for q in[((T*.7+k/12)%1)] if T<SL.X["fall"]+.6]; T>SL.X["fall"] and blk(c,"THUD",1350,820,170,WHITE,PINK,p=back((T-SL.X["fall"])/.15),r=.08)
-def rain(c,T,n,a=1.): [coin(c,(k*331+40)%1920,((k*197+T*(520+60*(k%5)))%1300)-100,24+9*(k%4),math.cos(T*(5+k%3)+k)) for k in range(n)]
+def rain(c,T,n,a=1.,face=False): [coin(c,(lambda x:x if not face else x*.62 if x<960 else 1325+(x-960)*.62)((k*331+40)%1920),((k*197+T*(520+60*(k%5)))%1300)-100,24+9*(k%4),math.cos(T*(5+k%3)+k)) for k in range(n)]
 @ov("ninemil")
-def _(c,T,u,d,h): rain(c,T,46); blk(c,"$9,000,000",960,215,215,GOLD,PINK,p=P(T,585),r=-.02)
+def _(c,T,u,d,h): rain(c,T,46,face=True); blk(c,"$9,000,000",960,862,200,GOLD,PINK,p=P(T,585),r=-.02)
 @ov("eleven")
 def _(c,T,u,d,h): blk(c,"11 BATHROOMS",960,190,140,GOLD,PINK,p=P(T,681),r=-.02)
 @ov("showerthink")
@@ -677,6 +682,7 @@ for i,q in enumerate(CH):
     if i+1<len(CH): n=CH[i+1][0][0][1]; e=n-.01 if n-q[0][-1][2]<.35 else min(e,n-.01)
     q.append(e)
 MUTE=[(w(912)-.05,w(918)-.1),(w(1114)-.05,w(1140)-.1),(w(1159)-.05,w(1167)-.1),(w(1222)-.05,w(1223)-.05),(w(303)-.05,w(305)-.1)]
+PHONE=[(a/30,b/30) for a,b,p,n in SL.SH if n in("muted","bottom","birds","messages","knees","lastmsg","hey")]
 def captions(c,T):
     """big, bouncy 3D words like the cafe's; the word being spoken lights up. The quiet ending stays calm."""
     if any(a<=T<b for a,b in MUTE): return
@@ -684,7 +690,7 @@ def captions(c,T):
         if ws[0][1]-.03<=T<end:
             calm=T>w(1000); u=(T-ws[0][1]+.03)/(.13 if not calm else .22); p=F.back(u,1.5 if not calm else .4); z=.80+.20*p if not calm else .94+.06*p
             size=84; F.font(c,F.HEAD,size); sp=24; wd=[c.text_extents(q[0]).x_advance for q in ws]; tot=sum(wd)+sp*(len(ws)-1); z*=min(1.,1640/tot)
-            c.save(); c.translate(W/2,992); calm or c.rotate((-.016,.013,-.009,.017)[int(ws[0][1]*10)%4]); c.scale(z,z); x=-tot/2
+            ph=next((1 for a_,b_ in PHONE if a_<=T<b_),0); z*=min(1.,1180/(tot*z)) if ph else 1.; c.save(); c.translate(660 if ph else W/2,992); calm or c.rotate((-.016,.013,-.009,.017)[int(ws[0][1]*10)%4]); c.scale(z,z); x=-tot/2
             on_=max((i for i,q in enumerate(ws) if q[1]-.03<=T),default=0)
             for i,(q,d) in enumerate(zip(ws,wd)):
                 m=q[0].lower().strip(".,?!:") in MON
