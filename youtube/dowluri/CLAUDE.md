@@ -128,3 +128,13 @@ The reference is a dark 2D-style fantasy fight animation. Notes from the owner's
 - Only their thumbnails and numbers were checked. Their actual footage has not been watched yet (vidIQ video watch costs 25 credits, needs the user's OK).
 - vidIQ: the DOWLURI channel (`@dowluriofficial`, UCwR4qc5h3xKu-3si6DNdE1g) is on the second vidIQ connector (label "abhi yt", 170 credits on Dec 30, refills Jan 6). The first connector only has the finance channel. Reports cost 5 credits each.
 - When the user says "start" (about Jan 1): check video 2 first (views, retention, traffic sources), ask before the 25-credit video watch, then plan video 3 on the secret-strength idea with an original hero and script.
+
+## TOI video studied (Jan 1, 2027): first 65 s of "in this city drinking is illegal", phone recording
+One frame per second plus every cut was viewed, and the narration was transcribed.
+- Pace: about 37 cuts in 65 s (one per 1.7 s). About 206 words, 190 a minute, almost no silence.
+- No captions, counters, pop-ups or floating text at all. Words appear only on real things (signs, phone).
+- Look: 3D sets and bodies, flat two-tone shading, even dark navy outline, face DRAWN on a plain round head (big dark eyes, brows, small mouth). Soft pale sunny sets, long shadows, blurred far background; the hero is the only strongly saturated thing.
+- Every sentence has its own literal picture (coin, lips, feet, phone, last leaf falling, spoon reflection). Shot sizes change constantly: wide, face, hand, object, own-eyes view.
+- Story: rule in the first 4 s, three quick rule jokes, body feels it, wish at the fountain, warm home, then danger (a parent at the table seems to wear a police badge).
+- Video 2 differs: dark busy patterned rooms, captions and counters all the time, shiny skin and detailed eyes. Next video: lighter, simpler, cleaner.
+- Idea proposed: "What If You Got STRONGER Every Time Someone LAUGHED at You?" Waiting for the user's yes before the 30 s sample.
