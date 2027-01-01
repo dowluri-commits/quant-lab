@@ -262,9 +262,9 @@ class Kid:
     def pose(s, pos=(0, 0), yaw=0., z=0., hip=0., lean=(0., 0.), twist=0., head=(0., 0., 0.), hoff=(0, 0, 0), R=(-.245, -.04, .60), L=(.245, -.04, .60), RW=None, LW=None, hr="relax", hl="relax", dirr=None, dirl=None, br=None, bl=None, al=1., mus=0., musl=None, feet=None, br_=0., face=None, sq=0.):
         """R = the character's own right arm (-X). RW/LW = world-space wrist targets. feet = ((x,y,z,pitch) right, left). sq = squash."""
         d = math.radians; s.root.location = (pos[0], pos[1], z); s.root.rotation_euler = (0, 0, d(yaw)); c = Matrix.Translation((0, 0, .60))
-        s.body.matrix_local = Matrix.Translation((0, 0, hip)) @ c @ Matrix.Rotation(d(lean[0]), 4, "X") @ Matrix.Rotation(d(lean[1]), 4, "Y") @ Matrix.Rotation(d(twist), 4, "Z") @ Matrix.Diagonal((1 + .5 * sq, 1 + .5 * sq, 1 - sq + .010 * br_, 1)) @ c.inverted()
+        B = Matrix.Translation((0, 0, hip)) @ c @ Matrix.Rotation(d(lean[0]), 4, "X") @ Matrix.Rotation(d(lean[1]), 4, "Y") @ Matrix.Rotation(d(twist), 4, "Z") @ Matrix.Diagonal((1 + .5 * sq, 1 + .5 * sq, 1 - sq + .010 * br_, 1)) @ c.inverted(); s.body.matrix_local = B
         s.neck.matrix_local = Matrix.Translation((hoff[0], hoff[1] - .015, 1.385 + hoff[2])) @ Matrix.Translation((0, 0, -.25)) @ Matrix.Rotation(d(head[0]), 4, "Z") @ Matrix.Rotation(d(head[1]), 4, "X") @ Matrix.Rotation(d(head[2]), 4, "Y") @ Matrix.Translation((0, 0, .25))
-        rm = Matrix.Translation((pos[0], pos[1], z)) @ Matrix.Rotation(d(yaw), 4, "Z") @ Matrix.Diagonal((s.h, s.h, s.h, 1)); inv = (rm @ s.body.matrix_local).inverted(); i3 = inv.to_3x3()
+        rm = Matrix.Translation((pos[0], pos[1], z)) @ Matrix.Rotation(d(yaw), 4, "Z") @ Matrix.Diagonal((s.h, s.h, s.h, 1)); inv = (rm @ B).inverted(); i3 = inv.to_3x3()
         for q, w, ww, hp, dr, bn, mu in ((-1, R, RW, hr, dirr, br, mus), (1, L, LW, hl, dirl, bl, mus if musl is None else musl)):
             if ww is not None:
                 w = inv @ Vector(ww)
@@ -291,8 +291,8 @@ def walk(ph, st=.24, lift=.075, swing=.17):
     return ((-.088, *f[0]), (.088, *f[1])), hip, (-.265, -.03 + swing * s, .625 + .035 * abs(s)), (.265, -.03 - swing * s, .625 + .035 * abs(s)), 5 * s
 
 
-def start(res=(1920, 1080), samples=8, sun=((.45, .55, -.72), 3.2, 1.2), bg="#8fd3ff"):
-    sc, cam = T.start(res, samples); w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; nt = w.node_tree; b = nt.nodes["Background"]; b.inputs[0].default_value = (.56, .49, .66, 1); b.inputs[1].default_value = 1.0
+def start(res=(1920, 1080), samples=8, sun=((.45, .55, -.72), 3.2, 1.2), bg="#45b4ff"):
+    sc, cam = T.start(res, samples); w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; nt = w.node_tree; b = nt.nodes["Background"]; b.inputs[0].default_value = (.54, .46, .66, 1); b.inputs[1].default_value = 1.0
     lp = nt.nodes.new("ShaderNodeLightPath"); b2 = nt.nodes.new("ShaderNodeBackground"); b2.inputs[0].default_value = (*lin(hexc(bg)), 1); mx = nt.nodes.new("ShaderNodeMixShader"); nt.links.new(lp.outputs["Is Camera Ray"], mx.inputs[0]); nt.links.new(b.outputs[0], mx.inputs[1]); nt.links.new(b2.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], nt.nodes["World Output"].inputs[0])
     l = bpy.data.lights.new("sun", "SUN"); l.energy = sun[1]; l.color = (1, .88, .60); l.angle = math.radians(sun[2]); so = bpy.data.objects.new("sun", l); so.matrix_world = Vector(sun[0]).to_track_quat("-Z", "Y").to_matrix().to_4x4(); sc.collection.objects.link(so)
     return sc, cam, so

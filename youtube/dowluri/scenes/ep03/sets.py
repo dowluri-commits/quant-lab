@@ -40,11 +40,11 @@ def floor_tex(a, b, line):
         for i in range(n + 1): c.move_to(i * w / n, 0); c.line_to(i * w / n, h); c.move_to(0, i * h / n); c.line_to(w, i * h / n); c.stroke()
     return f
 def sky(c, w, h):
-    g = cairo.LinearGradient(0, 0, 0, h); g.add_color_stop_rgb(0, *hexc("#4db8ff")); g.add_color_stop_rgb(1, *hexc("#d8f2ff")); c.set_source(g); c.paint(); r = random.Random(2)
+    g = cairo.LinearGradient(0, 0, 0, h); g.add_color_stop_rgb(0, *hexc("#1f9dff")); g.add_color_stop_rgb(1, *hexc("#b5e8ff")); c.set_source(g); c.paint(); r = random.Random(2)
     for _ in range(5):
         x, y = r.uniform(0, w), r.uniform(h * .15, h * .6)
         for k in range(6): dot(c, x + (k - 2.5) * w * .03, y - abs(math.sin(k * 1.3)) * h * .05, h * .05 + h * .02 * math.sin(k * 2), "#ffffff")
-    for k in range(9): dot(c, w * (k + .3) / 8.5, h * 1.02, h * .20, ("#6fc45a", "#5bb04b")[k % 2])
+    for k in range(9): dot(c, w * (k + .3) / 8.5, h * 1.02, h * .20, ("#4fce3f", "#37b53a")[k % 2])
 HX, YA, YB, CEIL = 2.35, -7.5, 15.5, 3.35
 LW = .46
 class P: pass
@@ -56,7 +56,7 @@ def prop(n, VF, m, parent=None, k=1., smooth_=True):
     if k: o["ink"] = k; PROPS.append(o)
     return o
 def empty(n): e = bpy.data.objects.new(n, None); bpy.context.scene.collection.objects.link(e); return e
-LOCK, LOCK2, FRAME = "#6fa8dc", "#5f97cd", "#4a7fb5"
+LOCK, LOCK2, FRAME = "#3f92ff", "#2f7ff0", "#1a5cc8"
 def locker(st, side, y, skip=False, n=0):
     x = side * HX; d = -side; m = soft(LOCK if n % 2 else LOCK2)
     if not skip:
@@ -95,7 +95,7 @@ def decor(st):
         for k in range(44):
             y = YA + 1 + k * .46; x = s * (HX - .05); z = 3.02 - .07 * math.sin((k % 6) / 5 * math.pi); st.put((np.array([(x, y - .16, z), (x, y + .16, z), (x - s * .03, y, z - .27)]), [(0, 1, 2)]), soft(cols[k % 5]))
     for y in np.arange(-5.2, 15, 3.1):     # lamps
-        st.put(tube([(0, y, CEIL), (0, y, 3.02)], .012, 8), soft("#3f5f8c")); st.put(lathe([(.05, .20), (.10, .17), (.26, .03), (.27, 0), (.24, 0), (.05, .12)], 28, c=(0, y, 2.84)), soft("#ff6f5a"), True); st.put(ellipsoid(.085, (0, y, 2.89)), flat("#fff3c4", "bulb", None, 1.6), True)
+        st.put(tube([(0, y, CEIL), (0, y, 3.02)], .012, 8), soft("#1b4bb0")); st.put(lathe([(.05, .20), (.10, .17), (.26, .03), (.27, 0), (.24, 0), (.05, .12)], 28, c=(0, y, 2.84)), soft("#ff6f5a"), True); st.put(ellipsoid(.085, (0, y, 2.89)), flat("#fff3c4", "bulb", None, 1.6), True)
     st.quad((-1.25, YB - .09, 2.40), (2.5, 0, 0), (0, 0, .30), soft("#ffffff", "ban", _img("ban", 1500, 180, banner))); st.quad((-.29, YB - .12, 2.72), (.58, 0, 0), (0, 0, .58), flat("#ffffff", "clk", _img("clk", 420, 420, clockface), alpha=True))
     # trophy shelf, fire bell, bags, balls, plants
     for y0 in (11.2, 3.6): st.box((.30, 1.5, .05), (HX - .16, y0, 2.10), soft("#c98a4f"), .01); [st.put(lathe([(.05, 0), (.05, .03), (.015, .05), (.015, .11), (.07, .17), (.085, .27), (.075, .27), (.05, .18)], 20, c=(HX - .20, y0 + (k - 1.5) * .34, 2.125)), soft(("#ffc93a", "#dfe6f0", "#e8954a", "#ffc93a")[k]), True) for k in range(4)]
@@ -118,11 +118,11 @@ def shafts(w):
 def move_motes(w, T_):
     w.mo.data.vertices.foreach_set("co", np.concatenate([w.mv * r + (x + .15 * math.sin(T_ * .5 + p), y + .12 * math.sin(T_ * .4 + p * 2), z + .1 * math.sin(T_ * .6 + p * 3)) for x, y, z, p, r in w.motes]).astype(np.float32).ravel()); w.mo.data.update()
 def hallway():
-    st = Set("hall"); w = P(); wall = soft("#fff0d8"); band = soft("#f2674a")
-    st.grid((-HX, YA, 0), (2 * HX, 0, 0), (0, YB - YA, 0), soft("#ffffff", "hfloor", _img("hfloor", 1024, 1024, floor_tex("#ffe9cf", "#f7cfa6", "#e0ad84")), .9), (28, 130), (1.18, 5.76))
+    st = Set("hall"); w = P(); wall = soft("#ffe3a8"); band = soft("#ff3f2e")
+    st.grid((-HX, YA, 0), (2 * HX, 0, 0), (0, YB - YA, 0), soft("#ffffff", "hfloor", _img("hfloor", 1024, 1024, floor_tex("#fff0c9", "#ffb964", "#f09a45")), .9), (28, 130), (1.18, 5.76))
     for s in (-1, 1):
         x = s * HX; a, b = ((x, YA, 0), (x, YB, 0)) if s < 0 else ((x, YB, 0), (x, YA, 0)); uy = (0, b[1] - a[1], 0)
-        st.grid((a[0], a[1], 2.05), uy, (0, 0, .95 if s > 0 else 1.3), wall, (120, 8)); st.box((.06, YB - YA, .10), (x - s * .03, (YA + YB) / 2, 2.72), band, .01); st.box((.36, YB - YA, .12), (x - s * .18, (YA + YB) / 2, .06), soft("#3f5f8c"), .01); st.box((.37, YB - YA, .07), (x - s * .185, (YA + YB) / 2, 1.985), soft(FRAME), .012); st.grid((x - s * .30, a[1], .12), uy, (0, 0, 1.84), soft("#2c4468"), (60, 4))
+        st.grid((a[0], a[1], 2.05), uy, (0, 0, .95 if s > 0 else 1.3), wall, (120, 8)); st.box((.06, YB - YA, .10), (x - s * .03, (YA + YB) / 2, 2.72), band, .01); st.box((.36, YB - YA, .12), (x - s * .18, (YA + YB) / 2, .06), soft("#1b4bb0"), .01); st.box((.37, YB - YA, .07), (x - s * .185, (YA + YB) / 2, 1.985), soft(FRAME), .012); st.grid((x - s * .30, a[1], .12), uy, (0, 0, 1.84), soft("#123a8c"), (60, 4))
         n = 0; y = YA + LW / 2
         while y < YB:
             dr = (s == 1 and abs(y - 5.3) < .62) or (s == -1 and abs(y - 8.1) < .62) or (s == 1 and abs(y + 2.2) < .62)
@@ -130,20 +130,20 @@ def hallway():
             if s == -1 and abs(y - MYL[1]) < LW / 2: w.ly = y
             n += 1; y += LW
         for dy in ((5.3, -2.2) if s == 1 else (8.1,)):
-            st.box((.46, 1.5, 2.06), (x - s * .15, dy, 1.03), wall, .01); st.box((.05, 1.14, 1.98), (x - s * .395, dy, .99), soft("#8a4b2d"), .01); st.box((.05, .98, 1.88), (x - s * .41, dy, .95), soft("#ff8f3a"), .015); st.box((.02, .42, .62), (x - s * .435, dy, 1.38), flat("#bfe8ff"), .01); st.box((.05, .07, .05), (x - s * .45, dy + s * .36, .95), soft("#fff3d2"), .01)
+            st.box((.46, 1.5, 2.06), (x - s * .15, dy, 1.03), wall, .01); st.box((.05, 1.14, 1.98), (x - s * .395, dy, .99), soft("#a83d12"), .01); st.box((.05, .98, 1.88), (x - s * .41, dy, .95), soft("#ff7a14"), .015); st.box((.02, .42, .62), (x - s * .435, dy, 1.38), flat("#bfe8ff"), .01); st.box((.05, .07, .05), (x - s * .45, dy + s * .36, .95), soft("#fff3d2"), .01)
         r = random.Random(7 + s); y = YA + 1.2; i = 0 if s < 0 else 3
         while y < YB - 1:
             W_, h_ = .46, .58; z = 2.14; m = soft("#ffffff", f"po{i % 6}", _img(f"po{i % 6}", 360, 454, poster(i % 6))) if True else None; p0 = (x - s * .012, y + (W_ / 2 if s > 0 else -W_ / 2), z - .02); st.quad(p0, (0, -s * W_, 0), (0, 0, h_), m); i += 1; y += r.choice((1.7, 2.4, 2.1))
     # far end: glass doors with the yard behind them
     st.grid((-HX, YB, 2.25), (2 * HX, 0, 0), (0, 0, 1.1), wall, (20, 6)); [st.box((.9, .1, 2.3), (q * (HX - .40), YB, 1.15), wall, .01) for q in (-1, 1)]; st.box((2.96, .12, .12), (0, YB - .02, 2.26), soft("#c9543a"), .02); st.quad((-7, YB + 5, -.6), (14, 0, 0), (0, 0, 5.2), flat("#fff", "sky", _img("sky", 1400, 520, sky)) if False else flat("#ffffff", "sky", _img("sky", 1400, 520, sky))); st.grid((-6, YB, -.01), (12, 0, 0), (0, 5, 0), soft("#a8dc7a"), (10, 6))
     st.box((.62, .05, .62), (0, YB - .08, 2.78), soft("#fff8ea"), .02)
-    for k in range(15): y = YA + .8 + k * 1.55; st.box((2 * HX + .2, .22, .16), (0, y, CEIL - .03), soft("#fffaf0"), .02)
-    for s in (-1, 0, 1): st.box((.12, YB - YA, .12), (s * HX, (YA + YB) / 2, CEIL + .08), soft("#fffaf0"), .02)
+    for k in range(15): y = YA + .8 + k * 1.55; st.box((2 * HX + .2, .22, .16), (0, y, CEIL - .03), soft("#fff3d8"), .02)
+    for s in (-1, 0, 1): st.box((.12, YB - YA, .12), (s * HX, (YA + YB) / 2, CEIL + .08), soft("#fff3d8"), .02)
     # bins, bench, plant
-    st.put(lathe([(.16, 0), (.19, .02), (.21, .58), (.225, .60), (.225, .64), (.19, .645)], 28, c=(1.72, 1.1, 0)), soft("#58b368"), True); st.box((.40, 1.5, .07), (1.66, 9.2, .46), soft("#c98a4f"), .02); [st.box((.34, .07, .44), (1.66, 9.2 + q * .6, .22), soft("#3f5f8c"), .01) for q in (-1, 1)]
+    st.put(lathe([(.16, 0), (.19, .02), (.21, .58), (.225, .60), (.225, .64), (.19, .645)], 28, c=(1.72, 1.1, 0)), soft("#58b368"), True); st.box((.40, 1.5, .07), (1.66, 9.2, .46), soft("#c98a4f"), .02); [st.box((.34, .07, .44), (1.66, 9.2 + q * .6, .22), soft("#1b4bb0"), .01) for q in (-1, 1)]
     decor(st); w.ob = st.finish(rays=14); shafts(w)
     # your locker, open inside, with a door that comes off
-    L = empty("ld"); w.door = L; y = w.ly; x = -HX; inn = Set("inn"); inn.box((.02, LW - .03, 1.80), (x + .02, y, 1.05), soft("#8fb9e0"), .002); inn.box((.30, LW - .04, .02), (x + .17, y, 1.52), soft("#4a7fb5"), .002)
+    L = empty("ld"); w.door = L; y = w.ly; x = -HX; inn = Set("inn"); inn.box((.02, LW - .03, 1.80), (x + .02, y, 1.05), soft("#5aa2ff"), .002); inn.box((.30, LW - .04, .02), (x + .17, y, 1.52), soft("#4a7fb5"), .002)
     for i, (c, h) in enumerate((("#ff5a36", .24), ("#ffe9c9", .28), ("#58b368", .22), ("#ffb31a", .26), ("#b34a8a", .2))): inn.box((.18, .05, h), (x + .19, y - .15 + i * .062, 1.53 + h / 2), soft(c), .006)
     inn.box((.2, .26, .16), (x + .2, y, .24), soft("#ff8f3a"), .03); inn.finish(rays=10)
     prop("ldb", rbox((.05, LW - .030, 1.80), (0, 0, 0), .014), cel(LOCK), L, .8, False)
@@ -155,10 +155,10 @@ def hallway():
     for a in (-1, 1): [prop("tl", tube([(a * .50, b * .27, .89), (a * .54, b * .31, .02)], .026, 12), cel("#e9edf5"), t, .8) for b in (-1, 1)]
     w.all = []; return w
 def kitchen(X=40.):
-    st = Set("kit"); k = P(); k.X = X; wall = soft("#ffd9a0"); cab = soft("#5fae8b")
-    st.grid((X - 3, 1.5, 0), (6, 0, 0), (0, 0, 6.2), wall, (50, 40)); st.grid((X - 3, -4, 0), (6, 0, 0), (0, 5.5, 0), soft("#ffffff", "kfloor", _img("kfloor", 1024, 1024, floor_tex("#fff6e6", "#ff9a76", "#e9b08c")), .9), (40, 36), (1.9, 1.75)); st.grid((X - 3, -4, 0), (0, 5.5, 0), (0, 0, 6.2), wall, (30, 36)); st.grid((X + 3, 1.5, 0), (0, -5.5, 0), (0, 0, 6.2), wall, (30, 36)); st.box((6, .07, .16), (X, 1.48, 3.05), soft("#ff6f5a"), .01)
-    for i in range(3): cx = X - 2.45 + i * .78; st.box((.76, .60, .84), (cx, 1.2, .44), cab, .015); st.box((.62, .03, .62), (cx, .895, .46), soft("#74c29f"), .02); st.box((.18, .03, .03), (cx, .87, .70), soft("#fff3d2"), .01)
-    for i in range(3): cx = X - 2.45 + i * .78; st.box((.76, .36, .72), (cx, 1.32, 2.28), cab, .015); st.box((.62, .03, .58), (cx, 1.13, 2.28), soft("#74c29f"), .02)
+    st = Set("kit"); k = P(); k.X = X; wall = soft("#a4d9ff"); cab = soft("#12a06c")
+    st.grid((X - 3, 1.5, 0), (6, 0, 0), (0, 0, 6.2), wall, (50, 40)); st.grid((X - 3, -4, 0), (6, 0, 0), (0, 5.5, 0), soft("#ffffff", "kfloor", _img("kfloor", 1024, 1024, floor_tex("#fff4d8", "#ff7a4d", "#e8643a")), .9), (40, 36), (1.9, 1.75)); st.grid((X - 3, -4, 0), (0, 5.5, 0), (0, 0, 6.2), wall, (30, 36)); st.grid((X + 3, 1.5, 0), (0, -5.5, 0), (0, 0, 6.2), wall, (30, 36)); st.box((6, .07, .16), (X, 1.48, 3.05), soft("#ff6f5a"), .01)
+    for i in range(3): cx = X - 2.45 + i * .78; st.box((.76, .60, .84), (cx, 1.2, .44), cab, .015); st.box((.62, .03, .62), (cx, .895, .46), soft("#25c486"), .02); st.box((.18, .03, .03), (cx, .87, .70), soft("#fff3d2"), .01)
+    for i in range(3): cx = X - 2.45 + i * .78; st.box((.76, .36, .72), (cx, 1.32, 2.28), cab, .015); st.box((.62, .03, .58), (cx, 1.13, 2.28), soft("#25c486"), .02)
     st.box((2.42, .68, .07), (X - 1.67, 1.18, .89), soft("#fff1dc"), .02); st.box((2.4, .02, .50), (X - 1.67, 1.49, 1.30), soft("#fff8ea"), .002)
     st.box((1.20, .08, 1.16), (X + 1.95, 1.48, 1.80), soft("#fff8ea"), .02); st.quad((X + 1.43, 1.43, 1.30), (1.04, 0, 0), (0, 0, 1.0), flat("#ffffff", "sky", _img("sky", 1400, 520, sky))); st.box((.04, .04, 1.0), (X + 1.95, 1.42, 1.80), soft("#fff8ea"), .005)
     for q in (-1, 1): st.put(tube([(X + 1.95 + q * .60, 1.38, 2.42), (X + 1.95 + q * .64, 1.36, 1.9), (X + 1.95 + q * .60, 1.38, 1.18)], [.12, .09, .13], 16, 1.), soft("#ff6f5a"), True)
