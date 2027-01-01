@@ -39,10 +39,13 @@ def floor_tex(a, b, line):
         rgb(c, line); c.set_line_width(w * .006)
         for i in range(n + 1): c.move_to(i * w / n, 0); c.line_to(i * w / n, h); c.move_to(0, i * h / n); c.line_to(w, i * h / n); c.stroke()
     return f
+import os
+NOCLOUD = bool(os.environ.get("NOCLOUD"))
 def sky(c, w, h):
     g = cairo.LinearGradient(0, 0, 0, h); g.add_color_stop_rgb(0, *hexc("#1f9dff")); g.add_color_stop_rgb(1, *hexc("#b5e8ff")); c.set_source(g); c.paint(); r = random.Random(2)
     for _ in range(5):
         x, y = r.uniform(0, w), r.uniform(h * .15, h * .6)
+        if NOCLOUD: break      # a cloud right behind his ear reads as a stray dot
         for k in range(6): dot(c, x + (k - 2.5) * w * .03, y - abs(math.sin(k * 1.3)) * h * .05, h * .05 + h * .02 * math.sin(k * 2), "#ffffff")
     for k in range(9): dot(c, w * (k + .3) / 8.5, h * 1.02, h * .20, ("#4fce3f", "#37b53a")[k % 2])
 HX, YA, YB, CEIL = 2.35, -7.5, 15.5, 3.35
