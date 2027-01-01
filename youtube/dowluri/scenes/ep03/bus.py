@@ -89,7 +89,7 @@ def build_bus(w, B):
         rgb(c, INKC); c.paint()
         for k in (0, 1): x = 14 + k * (W / 2 - 4); ww = W / 2 - 24; rr(c, x, 14, ww, H - 28, 26); c.save(); c.clip(); grad(c, 0, 0, 0, H, (0, "#3f7fe0"), (.55, "#8fe2f7"), (1, "#e6fbff")); c.paint(); c.set_source_rgba(1, 1, 1, .5); c.move_to(x + ww * .55, 0); c.line_to(x + ww * .80, 0); c.line_to(x + ww * .40, H); c.line_to(x + ww * .15, H); c.fill(); rgb(c, "#3a49b8"); rr(c, x + ww * .25, H * .55, ww * .5, H, 24); c.fill(); c.restore()
         ink(c, 9); [(c.move_to(W * (.30 + .5 * k), H - 12), c.line_to(W * (.12 + .5 * k), H * .55), c.stroke()) for k in (0, 1)]
-    card("ws", (3.535, -.93, 1.90), (0, 1.86, 0), (-.03, 0, .60), flat("#ffffff", "busW", _img("busW", 900, 300, ws)), B)
+    card("ws", (3.552, -.93, 1.90), (0, 1.86, 0), (-.006, 0, .60), flat("#ffffff", "busW", _img("busW", 900, 300, ws)), B)
     def sg(c, W, H): rgb(c, NAVY_); c.paint(); word(c, "SCHOOL BUS", W / 2, H * .80, H * .74, "Anton", "#ffd23a")
     sm = flat("#ffffff", "busG", _img("busG", 760, 130, sg)); P_("capF", rbox((.10, 1.96, .25), (3.49, 0, 2.645), .05), D_, 1.); card("sgF", (3.546, -.52, 2.545), (0, 1.04, 0), (0, 0, .19), sm, B); P_("capS", rbox((1.9, .05, .24), (.1, -1.135, 2.635), .03), D_, .9); card("sgS", (-.72, -1.168, 2.54), (1.64, 0, 0), (0, 0, .20), sm, B); P_("capS", rbox((1.9, .05, .24), (.1, 1.135, 2.635), .03), D_, .9); card("sgS", (.92, 1.168, 2.54), (-1.64, 0, 0), (0, 0, .20), sm, B)
     for s in (-1, 1):
