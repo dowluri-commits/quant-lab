@@ -1,0 +1,5 @@
+*.mp4
+*.wav
+__pycache__/
+ffmpeg2pass*
+*.mbtree
