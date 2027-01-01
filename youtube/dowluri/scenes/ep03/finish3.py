@@ -7,7 +7,7 @@ for n, b in TL: SH[n] = (fr(a), fr(b)); a = b
 NF = round(a * FPS); A, B = SH["rew"]; NAT = list(SH)[:list(SH).index("rew")]
 CUT = {SH[n][0]: k for n, k in dict(city="zoom", tilt="punch", chess="whip", move="punch", pull="whip", nope="punch", crane="whip", bye="punch", chief="whip", part="zoom", feet="punch", you="slam", ban="whip", rep="whip", knuck="punch", look="whip", say="punch", gig="punch", sno="punch", allb="slam", up="slam", finger="zoom", phone="whip", mom="punch", lib="punch", jar1="zoom", jar2="whip", enter="whip", shoe="punch", row="slam").items()}
 # hue turns for the blue night only: skin, yellow and red stay true
-MOOD = dict(smash=26, pull=-16, nope=-16, crane=-8, bye=24, you=38, knuck=30, say=18, gig=30, sno=38, allb=24, phone=-14, mom=-14, lib=-14)
+MOOD = dict(smash=26, pull=-16, nope=-16, crane=-8, bye=24, you=38, knuck=30, say=18, gig=30, sno=14, allb=18, phone=-14, mom=-14, lib=-14)
 def load(f): return cv2.imread(f"{D}/f_{f:05d}.jpg")
 def shot(f): return next((n for n, (x, y) in SH.items() if x <= f < y), "crack")
 def mood(im, d):

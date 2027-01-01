@@ -33,8 +33,13 @@ def frame(w, fr):
     T_ = (fr + .5) / FPS; n, a, b = next(s for s in SH if s[1] <= T_ < s[2] or s is SH[-1]); t, D = T_ - a, b - a; p = t / D; c, h, k, N, C = w.c, w.h, w.k, w.n, w.ch
     if n in OLD:
         place(w, "hall"); O.frame(w, (OLD[n] + t) * FPS)
+        for o in N.smk: far(o)
+        if n == "crack":
+            bpy.context.view_layer.update(); R_ = w.cam.matrix_world.to_3x3().to_euler()
+            for o, q in zip(w.puff, N.smk): q.location = o.location.copy(); q.rotation_euler = R_; q.scale = (o.scale[0] * 2.9,) * 3; far(o)
         for o in w.g["kit"] | w.g["night"] | w.g["chess"]:
             if o.type == "MESH": o.hide_render = True
+        for o in N.smk: o.hide_render = n != "crack"
         h.shaft.hide_render = True; h.mo.hide_render = True; return n
     pl = "night" if n in NIGHT else "chess" if n in ("chess", "move") else "kit"; place(w, pl); on = set(); br = math.sin(T_ * 2.2); blink = lambda o=1., at=(.5,): o * min([1] + [clamp(abs(t - x) / .07) for x in at]); foc = [None, 8.]
     for o in [w.tp, w.roll, k.isl, w.crack, k.jar, k.lid, k.broom, w.carton, h.table, N.ph] + w.pen + w.puff + w.tile + w.drip + w.spark + h.screws + N.rope + N.smk + N.rail + N.chk + [N.pr, N.pb, N.mic]: far(o)
