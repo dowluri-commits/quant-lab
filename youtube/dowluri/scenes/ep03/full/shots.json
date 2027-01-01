@@ -1,0 +1,2746 @@
+[
+{
+"n": "o_bus",
+"a": "By Friday",
+"pl": "night",
+"cut": "none",
+"t0": 0.0,
+"t1": 1.9667
+},
+{
+"n": "o_fin",
+"a": "with ONE finger",
+"pl": "night",
+"cut": "zoom",
+"t0": 1.9667,
+"t1": 3.1333
+},
+{
+"n": "o_ban",
+"a": "Dressed as a banana",
+"pl": "night",
+"cut": "punch",
+"t0": 3.1333,
+"t1": 4.6
+},
+{
+"n": "k_wide",
+"a": "But today is Monday",
+"pl": "kit",
+"cut": "zoom",
+"t0": 4.6,
+"t1": 5.6667
+},
+{
+"n": "k_fight",
+"a": "And you are losing a fight",
+"pl": "kit",
+"cut": "punch",
+"t0": 5.6667,
+"t1": 6.7
+},
+{
+"n": "k_jar",
+"a": "to a pickle jar",
+"pl": "kit",
+"cut": "whip",
+"t0": 6.7,
+"t1": 8.1333
+},
+{
+"n": "k_twist",
+"a": "You twist it",
+"pl": "kit",
+"cut": "punch",
+"t0": 8.1333,
+"t1": 8.9
+},
+{
+"n": "k_bite",
+"a": "You bite it",
+"pl": "kit",
+"cut": "punch",
+"t0": 8.9,
+"t1": 9.6667
+},
+{
+"n": "k_nice",
+"a": "You ask it nicely",
+"pl": "kit",
+"cut": "whip",
+"t0": 9.6667,
+"t1": 10.7
+},
+{
+"n": "k_noth",
+"a": "Nothing",
+"pl": "kit",
+"cut": "none",
+"t0": 10.7,
+"t1": 11.3667
+},
+{
+"n": "k_mom",
+"a": "Then your mom walks past",
+"pl": "kit",
+"cut": "whip",
+"t0": 11.3667,
+"t1": 12.6333
+},
+{
+"n": "k_tap",
+"a": "taps the lid",
+"pl": "kit",
+"cut": "punch",
+"t0": 12.6333,
+"t1": 13.4333
+},
+{
+"n": "k_pop",
+"a": "and it pops right open",
+"pl": "kit",
+"cut": "punch",
+"t0": 13.4333,
+"t1": 14.7667
+},
+{
+"n": "k_mphone",
+"a": "She doesn't even look up",
+"pl": "kit",
+"cut": "whip",
+"t0": 14.7667,
+"t1": 16.5667
+},
+{
+"n": "k_you",
+"a": "That's you",
+"pl": "kit",
+"cut": "slam",
+"t0": 16.5667,
+"t1": 17.2667
+},
+{
+"n": "h_line",
+"a": "The weakest kid at Ridge Hill School",
+"pl": "hall",
+"cut": "zoom",
+"t0": 17.2667,
+"t1": 19.3
+},
+{
+"n": "h_pack",
+"a": "Your backpack has knocked you over",
+"pl": "hall",
+"cut": "whip",
+"t0": 19.3,
+"t1": 20.5667
+},
+{
+"n": "h_pack2",
+"a": "twice this week",
+"pl": "hall",
+"cut": "punch",
+"t0": 20.5667,
+"t1": 21.5333
+},
+{
+"n": "k_brk",
+"a": "And it's only breakfast",
+"pl": "kit",
+"cut": "whip",
+"t0": 21.5333,
+"t1": 22.8
+},
+{
+"n": "h_in",
+"a": "So you walk into school",
+"pl": "hall",
+"cut": "zoom",
+"t0": 22.8,
+"t1": 24.2333
+},
+{
+"n": "h_up",
+"a": "Head up",
+"pl": "hall",
+"cut": "punch",
+"t0": 24.2333,
+"t1": 24.8667
+},
+{
+"n": "h_fresh",
+"a": "Fresh start",
+"pl": "hall",
+"cut": "none",
+"t0": 24.8667,
+"t1": 25.6667
+},
+{
+"n": "h_stare",
+"a": "And everybody is staring",
+"pl": "hall",
+"cut": "whip",
+"t0": 25.6667,
+"t1": 27.5333
+},
+{
+"n": "h_hair",
+"a": "Wow. Is it the hair",
+"pl": "hall",
+"cut": "punch",
+"t0": 27.5333,
+"t1": 28.7333
+},
+{
+"n": "h_tp",
+"a": "No. It's the toilet paper",
+"pl": "hall",
+"cut": "slam",
+"t0": 28.7333,
+"t1": 31.1
+},
+{
+"n": "h_tp3",
+"a": "Three feet of it",
+"pl": "hall",
+"cut": "whip",
+"t0": 31.1,
+"t1": 31.8667
+},
+{
+"n": "h_shoe",
+"a": "Stuck to your shoe",
+"pl": "hall",
+"cut": "punch",
+"t0": 31.8667,
+"t1": 33.2
+},
+{
+"n": "h_g1",
+"a": "One kid giggles",
+"pl": "hall",
+"cut": "whip",
+"t0": 33.2,
+"t1": 34.2
+},
+{
+"n": "h_g2",
+"a": "Then two",
+"pl": "hall",
+"cut": "punch",
+"t0": 34.2,
+"t1": 34.9
+},
+{
+"n": "h_brad",
+"a": "Then Brad",
+"pl": "hall",
+"cut": "slam",
+"t0": 34.9,
+"t1": 35.7
+},
+{
+"n": "h_ha",
+"a": "And Brad has a laugh like a goose",
+"pl": "hall",
+"cut": "punch",
+"t0": 35.7,
+"t1": 37.1
+},
+{
+"n": "s_goose",
+"a": "falling down the stairs",
+"pl": "stairs",
+"cut": "whip",
+"t0": 37.1,
+"t1": 38.4667
+},
+{
+"n": "h_all",
+"a": "Now the WHOLE hallway",
+"pl": "hall",
+"cut": "slam",
+"t0": 38.4667,
+"t1": 39.4667
+},
+{
+"n": "h_spin",
+"a": "is laughing at you",
+"pl": "hall",
+"cut": "punch",
+"t0": 39.4667,
+"t1": 40.6333
+},
+{
+"n": "h_face",
+"a": "Your face burns",
+"pl": "hall",
+"cut": "punch",
+"t0": 40.6333,
+"t1": 41.6
+},
+{
+"n": "h_ears",
+"a": "Your ears burn",
+"pl": "hall",
+"cut": "punch",
+"t0": 41.6,
+"t1": 43.0333
+},
+{
+"n": "h_arms",
+"a": "your ARMS burn",
+"pl": "hall",
+"cut": "slam",
+"t0": 43.0333,
+"t1": 44.5667
+},
+{
+"n": "h_new",
+"a": "That's new",
+"pl": "hall",
+"cut": "punch",
+"t0": 44.5667,
+"t1": 45.4
+},
+{
+"n": "h_step",
+"a": "You take one step",
+"pl": "hall",
+"cut": "punch",
+"t0": 45.4,
+"t1": 46.6333
+},
+{
+"n": "h_crk",
+"a": "CRACK",
+"pl": "hall",
+"cut": "slam",
+"t0": 46.6333,
+"t1": 47.1
+},
+{
+"n": "h_split",
+"a": "The floor splits under",
+"pl": "hall",
+"cut": "zoom",
+"t0": 47.1,
+"t1": 49.0667
+},
+{
+"n": "h_stop",
+"a": "Everybody stops",
+"pl": "hall",
+"cut": "whip",
+"t0": 49.0667,
+"t1": 50.0667
+},
+{
+"n": "h_lk",
+"a": "You look at the floor",
+"pl": "hall",
+"cut": "punch",
+"t0": 50.0667,
+"t1": 50.9667
+},
+{
+"n": "h_lk2",
+"a": "The floor looks at you",
+"pl": "hall",
+"cut": "punch",
+"t0": 50.9667,
+"t1": 52.2333
+},
+{
+"n": "h_any",
+"a": "So you do what any hero",
+"pl": "hall",
+"cut": "whip",
+"t0": 52.2333,
+"t1": 54.0667
+},
+{
+"n": "h_can",
+"a": "You put a trash can on it",
+"pl": "hall",
+"cut": "punch",
+"t0": 54.0667,
+"t1": 55.2667
+},
+{
+"n": "h_lv",
+"a": "and you leave",
+"pl": "hall",
+"cut": "none",
+"t0": 55.2667,
+"t1": 56.0667
+},
+{
+"n": "l_arr",
+"a": "At your locker",
+"pl": "hall",
+"cut": "whip",
+"t0": 56.0667,
+"t1": 56.8
+},
+{
+"n": "l_gen",
+"a": "you pull the handle",
+"pl": "hall",
+"cut": "punch",
+"t0": 56.8,
+"t1": 57.9333
+},
+{
+"n": "l_off",
+"a": "And the door comes off",
+"pl": "hall",
+"cut": "slam",
+"t0": 57.9333,
+"t1": 59.6
+},
+{
+"n": "l_whole",
+"a": "The whole door",
+"pl": "hall",
+"cut": "punch",
+"t0": 59.6,
+"t1": 60.6333
+},
+{
+"n": "l_back",
+"a": "You try to put it back",
+"pl": "hall",
+"cut": "whip",
+"t0": 60.6333,
+"t1": 61.7
+},
+{
+"n": "l_taco",
+"a": "You fold it into a taco",
+"pl": "hall",
+"cut": "punch",
+"t0": 61.7,
+"t1": 63.3
+},
+{
+"n": "m_ok",
+"a": "Okay",
+"pl": "hall",
+"cut": "whip",
+"t0": 63.3,
+"t1": 64.7
+},
+{
+"n": "m_again",
+"a": "Do that again",
+"pl": "hall",
+"cut": "punch",
+"t0": 64.7,
+"t1": 65.5333
+},
+{
+"n": "m_maya",
+"a": "It's Maya",
+"pl": "hall",
+"cut": "whip",
+"t0": 65.5333,
+"t1": 67.1
+},
+{
+"n": "m_only",
+"a": "She's the only one who didn't laugh",
+"pl": "hall",
+"cut": "punch",
+"t0": 67.1,
+"t1": 68.6333
+},
+{
+"n": "m_notes",
+"a": "She was too busy taking notes",
+"pl": "hall",
+"cut": "punch",
+"t0": 68.6333,
+"t1": 70.2667
+},
+{
+"n": "g_in",
+"a": "After school",
+"pl": "gym",
+"cut": "zoom",
+"t0": 70.2667,
+"t1": 72.0667
+},
+{
+"n": "g_t1",
+"a": "Test number one",
+"pl": "gym",
+"cut": "punch",
+"t0": 72.0667,
+"t1": 72.9667
+},
+{
+"n": "g_grab",
+"a": "You grab the barbell",
+"pl": "gym",
+"cut": "whip",
+"t0": 72.9667,
+"t1": 74.0667
+},
+{
+"n": "g_pull",
+"a": "You pull. It doesn't move",
+"pl": "gym",
+"cut": "punch",
+"t0": 74.0667,
+"t1": 75.6667
+},
+{
+"n": "g_back",
+"a": "Your back makes a noise",
+"pl": "gym",
+"cut": "whip",
+"t0": 75.6667,
+"t1": 77.7
+},
+{
+"n": "g_emb",
+"a": "Now do something embarrassing",
+"pl": "gym",
+"cut": "whip",
+"t0": 77.7,
+"t1": 79.6667
+},
+{
+"n": "g_alr",
+"a": "But you already have",
+"pl": "gym",
+"cut": "punch",
+"t0": 79.6667,
+"t1": 80.8667
+},
+{
+"n": "g_trip",
+"a": "You tripped over the mat",
+"pl": "gym",
+"cut": "whip",
+"t0": 80.8667,
+"t1": 82.4667
+},
+{
+"n": "g_pants",
+"a": "and your pants are on backwards",
+"pl": "gym",
+"cut": "punch",
+"t0": 82.4667,
+"t1": 83.9333
+},
+{
+"n": "g_gig",
+"a": "She giggles",
+"pl": "gym",
+"cut": "whip",
+"t0": 83.9333,
+"t1": 84.4667
+},
+{
+"n": "g_once",
+"a": "Just once",
+"pl": "gym",
+"cut": "none",
+"t0": 84.4667,
+"t1": 85.4667
+},
+{
+"n": "g_up",
+"a": "And the barbell goes UP",
+"pl": "gym",
+"cut": "slam",
+"t0": 85.4667,
+"t1": 87.0
+},
+{
+"n": "g_dunn",
+"a": "So does Coach Dunn",
+"pl": "gym",
+"cut": "punch",
+"t0": 87.0,
+"t1": 87.8667
+},
+{
+"n": "g_sit",
+"a": "who was sitting on the other end",
+"pl": "gym",
+"cut": "whip",
+"t0": 87.8667,
+"t1": 88.9333
+},
+{
+"n": "g_rules",
+"a": "So Maya writes the rules",
+"pl": "gym",
+"cut": "punch",
+"t0": 88.9333,
+"t1": 90.7667
+},
+{
+"n": "n_1",
+"a": "Rule one",
+"pl": "note",
+"cut": "zoom",
+"t0": 90.7667,
+"t1": 91.6667
+},
+{
+"n": "n_1a",
+"a": "When somebody laughs AT you",
+"pl": "note",
+"cut": "punch",
+"t0": 91.6667,
+"t1": 94.0667
+},
+{
+"n": "n_gig",
+"a": "One giggle",
+"pl": "note",
+"cut": "whip",
+"t0": 94.0667,
+"t1": 96.0
+},
+{
+"n": "n_sno",
+"a": "One big snort",
+"pl": "note",
+"cut": "whip",
+"t0": 96.0,
+"t1": 98.0667
+},
+{
+"n": "n_hall",
+"a": "A whole hallway",
+"pl": "note",
+"cut": "slam",
+"t0": 98.0667,
+"t1": 98.9333
+},
+{
+"n": "n_nob",
+"a": "Nobody knows",
+"pl": "note",
+"cut": "punch",
+"t0": 98.9333,
+"t1": 99.9
+},
+{
+"n": "n_2",
+"a": "Rule two",
+"pl": "note",
+"cut": "zoom",
+"t0": 99.9,
+"t1": 102.0
+},
+{
+"n": "n_fake",
+"a": "Fake laughs do nothing",
+"pl": "note",
+"cut": "punch",
+"t0": 102.0,
+"t1": 103.3
+},
+{
+"n": "u_ha",
+"a": "Your uncle going",
+"pl": "living",
+"cut": "whip",
+"t0": 103.3,
+"t1": 105.3667
+},
+{
+"n": "u_weak",
+"a": "actually makes you a little weaker",
+"pl": "living",
+"cut": "punch",
+"t0": 105.3667,
+"t1": 106.8
+},
+{
+"n": "n_3",
+"a": "Rule three",
+"pl": "note",
+"cut": "zoom",
+"t0": 106.8,
+"t1": 108.6667
+},
+{
+"n": "n_day",
+"a": "Every laugh lasts one day",
+"pl": "note",
+"cut": "punch",
+"t0": 108.6667,
+"t1": 110.3667
+},
+{
+"n": "n_jar",
+"a": "After that",
+"pl": "note",
+"cut": "whip",
+"t0": 110.3667,
+"t1": 113.0667
+},
+{
+"n": "m_every",
+"a": "So you have to embarrass yourself",
+"pl": "hall",
+"cut": "whip",
+"t0": 113.0667,
+"t1": 116.4333
+},
+{
+"n": "m_smile",
+"a": "And you smile",
+"pl": "hall",
+"cut": "punch",
+"t0": 116.4333,
+"t1": 118.0667
+},
+{
+"n": "m_good",
+"a": "Something you're GOOD at",
+"pl": "hall",
+"cut": "zoom",
+"t0": 118.0667,
+"t1": 119.6667
+},
+{
+"n": "t_tue",
+"a": "Tuesday",
+"pl": "street",
+"cut": "zoom",
+"t0": 119.6667,
+"t1": 120.2
+},
+{
+"n": "t_in",
+"a": "You wear your sweater inside out",
+"pl": "hall",
+"cut": "whip",
+"t0": 120.2,
+"t1": 121.8
+},
+{
+"n": "t_mom",
+"a": "You call your teacher Mom",
+"pl": "class",
+"cut": "whip",
+"t0": 121.8,
+"t1": 123.1333
+},
+{
+"n": "t_noon",
+"a": "By noon",
+"pl": "lot",
+"cut": "whip",
+"t0": 123.1333,
+"t1": 125.3
+},
+{
+"n": "t_prob",
+"a": "And that's the problem",
+"pl": "lot",
+"cut": "punch",
+"t0": 125.3,
+"t1": 126.3
+},
+{
+"n": "t_teach",
+"a": "Nobody teaches you",
+"pl": "hall",
+"cut": "whip",
+"t0": 126.3,
+"t1": 128.1667
+},
+{
+"n": "b_brush",
+"a": "You brush your teeth",
+"pl": "bath",
+"cut": "whip",
+"t0": 128.1667,
+"t1": 129.1
+},
+{
+"n": "b_sink",
+"a": "and now you need a new sink",
+"pl": "bath",
+"cut": "slam",
+"t0": 129.1,
+"t1": 130.4667
+},
+{
+"n": "t_d1",
+"a": "You open a door",
+"pl": "hall",
+"cut": "whip",
+"t0": 130.4667,
+"t1": 131.4
+},
+{
+"n": "t_d2",
+"a": "and now it isn't a door",
+"pl": "hall",
+"cut": "slam",
+"t0": 131.4,
+"t1": 132.8
+},
+{
+"n": "t_hi",
+"a": "You high-five the janitor",
+"pl": "hall",
+"cut": "whip",
+"t0": 132.8,
+"t1": 134.1333
+},
+{
+"n": "t_lib",
+"a": "and the janitor lands in the library",
+"pl": "lib",
+"cut": "slam",
+"t0": 134.1333,
+"t1": 135.8667
+},
+{
+"n": "t_fine",
+"a": "He's fine",
+"pl": "lib",
+"cut": "punch",
+"t0": 135.8667,
+"t1": 137.5333
+},
+{
+"n": "c_wide",
+"a": "Then comes lunch",
+"pl": "caf",
+"cut": "zoom",
+"t0": 137.5333,
+"t1": 138.9
+},
+{
+"n": "c_foot",
+"a": "Brad sticks out his foot",
+"pl": "caf",
+"cut": "punch",
+"t0": 138.9,
+"t1": 140.0333
+},
+{
+"n": "c_fly",
+"a": "You fly",
+"pl": "caf",
+"cut": "slam",
+"t0": 140.0333,
+"t1": 140.8
+},
+{
+"n": "c_tray",
+"a": "Your tray flies",
+"pl": "caf",
+"cut": "whip",
+"t0": 140.8,
+"t1": 141.5
+},
+{
+"n": "c_wig",
+"a": "And the spaghetti lands on your head",
+"pl": "caf",
+"cut": "punch",
+"t0": 141.5,
+"t1": 143.2667
+},
+{
+"n": "c_wig2",
+"a": "like a wig",
+"pl": "caf",
+"cut": "none",
+"t0": 143.2667,
+"t1": 144.2333
+},
+{
+"n": "c_200",
+"a": "Two hundred kids laugh",
+"pl": "caf",
+"cut": "slam",
+"t0": 144.2333,
+"t1": 145.2667
+},
+{
+"n": "c_same",
+"a": "at the SAME time",
+"pl": "caf",
+"cut": "punch",
+"t0": 145.2667,
+"t1": 146.5333
+},
+{
+"n": "c_flick",
+"a": "The lights flicker",
+"pl": "caf",
+"cut": "whip",
+"t0": 146.5333,
+"t1": 147.5
+},
+{
+"n": "c_lace",
+"a": "Your shoelaces snap",
+"pl": "caf",
+"cut": "punch",
+"t0": 147.5,
+"t1": 148.9667
+},
+{
+"n": "c_bw",
+"a": "Brad walks up",
+"pl": "caf",
+"cut": "whip",
+"t0": 148.9667,
+"t1": 149.6667
+},
+{
+"n": "c_push",
+"a": "gives you a little push",
+"pl": "caf",
+"cut": "punch",
+"t0": 149.6667,
+"t1": 150.6
+},
+{
+"n": "c_sl1",
+"a": "And Brad slides backwards",
+"pl": "caf",
+"cut": "punch",
+"t0": 150.6,
+"t1": 152.4667
+},
+{
+"n": "c_sl2",
+"a": "Across the cafeteria",
+"pl": "caf",
+"cut": "whip",
+"t0": 152.4667,
+"t1": 153.6667
+},
+{
+"n": "c_sl3",
+"a": "Through the doors",
+"pl": "caf",
+"cut": "punch",
+"t0": 153.6667,
+"t1": 154.5667
+},
+{
+"n": "p_lot",
+"a": "Into the parking lot",
+"pl": "lot",
+"cut": "whip",
+"t0": 154.5667,
+"t1": 155.7667
+},
+{
+"n": "p_std",
+"a": "Still standing",
+"pl": "lot",
+"cut": "punch",
+"t0": 155.7667,
+"t1": 156.9333
+},
+{
+"n": "p_nol",
+"a": "Now Brad isn't laughing",
+"pl": "lot",
+"cut": "punch",
+"t0": 156.9333,
+"t1": 158.5
+},
+{
+"n": "p_thk",
+"a": "Brad is thinking",
+"pl": "lot",
+"cut": "punch",
+"t0": 158.5,
+"t1": 159.1667
+},
+{
+"n": "p_while",
+"a": "And that takes him a while",
+"pl": "lot",
+"cut": "zoom",
+"t0": 159.1667,
+"t1": 160.8333
+},
+{
+"n": "c_film",
+"a": "But somebody was filming",
+"pl": "caf",
+"cut": "whip",
+"t0": 160.8333,
+"t1": 161.7333
+},
+{
+"n": "v_night",
+"a": "And that night",
+"pl": "bed",
+"cut": "zoom",
+"t0": 161.7333,
+"t1": 162.5667
+},
+{
+"n": "v_on",
+"a": "the video goes online",
+"pl": "bed",
+"cut": "punch",
+"t0": 162.5667,
+"t1": 164.2
+},
+{
+"n": "v_10",
+"a": "Ten views",
+"pl": "bed",
+"cut": "punch",
+"t0": 164.2,
+"t1": 164.9333
+},
+{
+"n": "v_ok",
+"a": "Okay",
+"pl": "bed",
+"cut": "punch",
+"t0": 164.9333,
+"t1": 165.4667
+},
+{
+"n": "v_100",
+"a": "A hundred views",
+"pl": "bed",
+"cut": "punch",
+"t0": 165.4667,
+"t1": 166.3667
+},
+{
+"n": "v_fine",
+"a": "Fine",
+"pl": "bed",
+"cut": "punch",
+"t0": 166.3667,
+"t1": 166.9
+},
+{
+"n": "v_slp",
+"a": "You go to sleep",
+"pl": "bed",
+"cut": "whip",
+"t0": 166.9,
+"t1": 167.9333
+},
+{
+"n": "v_2am",
+"a": "At two in the morning",
+"pl": "bed",
+"cut": "zoom",
+"t0": 167.9333,
+"t1": 169.2667
+},
+{
+"n": "v_3m",
+"a": "THREE MILLION",
+"pl": "bed",
+"cut": "slam",
+"t0": 169.2667,
+"t1": 170.5667
+},
+{
+"n": "v_maya",
+"a": "And there's one thing Maya forgot",
+"pl": "note",
+"cut": "whip",
+"t0": 170.5667,
+"t1": 172.6333
+},
+{
+"n": "v_cnt",
+"a": "Do internet laughs count",
+"pl": "note",
+"cut": "punch",
+"t0": 172.6333,
+"t1": 174.3
+},
+{
+"n": "v_yes",
+"a": "Yes",
+"pl": "bed",
+"cut": "slam",
+"t0": 174.3,
+"t1": 174.9333
+},
+{
+"n": "v_fall",
+"a": "Your bed goes straight through the floor",
+"pl": "bed",
+"cut": "slam",
+"t0": 174.9333,
+"t1": 176.7667
+},
+{
+"n": "v_kit",
+"a": "You wake up in the kitchen",
+"pl": "kit",
+"cut": "punch",
+"t0": 176.7667,
+"t1": 177.9
+},
+{
+"n": "v_mom",
+"a": "Your mom is standing there",
+"pl": "kit",
+"cut": "whip",
+"t0": 177.9,
+"t1": 179.9667
+},
+{
+"n": "v_hw1",
+"a": "Homework?",
+"pl": "kit",
+"cut": "punch",
+"t0": 179.9667,
+"t1": 181.3667
+},
+{
+"n": "v_hw2",
+"a": "Homework",
+"pl": "kit",
+"cut": "punch",
+"t0": 181.3667,
+"t1": 182.8
+},
+{
+"n": "w_wed",
+"a": "Wednesday",
+"pl": "street",
+"cut": "zoom",
+"t0": 182.8,
+"t1": 183.4333
+},
+{
+"n": "w_dont",
+"a": "You don't walk to school",
+"pl": "street",
+"cut": "punch",
+"t0": 183.4333,
+"t1": 184.5667
+},
+{
+"n": "w_jump",
+"a": "You jump",
+"pl": "street",
+"cut": "punch",
+"t0": 184.5667,
+"t1": 185.3667
+},
+{
+"n": "w_one",
+"a": "One jump",
+"pl": "street",
+"cut": "slam",
+"t0": 185.3667,
+"t1": 186.0667
+},
+{
+"n": "w_miss",
+"a": "You miss",
+"pl": "street",
+"cut": "whip",
+"t0": 186.0667,
+"t1": 186.7
+},
+{
+"n": "w_land",
+"a": "you land in the next town",
+"pl": "town2",
+"cut": "slam",
+"t0": 186.7,
+"t1": 187.8667
+},
+{
+"n": "w_bus",
+"a": "and you take the bus back",
+"pl": "town2",
+"cut": "whip",
+"t0": 187.8667,
+"t1": 189.1
+},
+{
+"n": "w_truck",
+"a": "You stop a runaway ice cream truck",
+"pl": "street",
+"cut": "whip",
+"t0": 189.1,
+"t1": 190.6667
+},
+{
+"n": "w_hip",
+"a": "with your hip",
+"pl": "street",
+"cut": "slam",
+"t0": 190.6667,
+"t1": 191.4667
+},
+{
+"n": "w_cat",
+"a": "You get a cat out of a tree",
+"pl": "street",
+"cut": "whip",
+"t0": 191.4667,
+"t1": 192.9333
+},
+{
+"n": "w_tree",
+"a": "Then you get the tree out",
+"pl": "street",
+"cut": "punch",
+"t0": 192.9333,
+"t1": 194.8333
+},
+{
+"n": "w_back",
+"a": "Then you put the tree back",
+"pl": "street",
+"cut": "whip",
+"t0": 194.8333,
+"t1": 196.2667
+},
+{
+"n": "w_most",
+"a": "Mostly",
+"pl": "street",
+"cut": "punch",
+"t0": 196.2667,
+"t1": 196.7667
+},
+{
+"n": "z_scr",
+"a": "By dinner",
+"pl": "plaza",
+"cut": "zoom",
+"t0": 196.7667,
+"t1": 199.0667
+},
+{
+"n": "z_cape",
+"a": "They give you a cape",
+"pl": "plaza",
+"cut": "whip",
+"t0": 199.0667,
+"t1": 199.7
+},
+{
+"n": "z_par",
+"a": "They give you a parade",
+"pl": "plaza",
+"cut": "punch",
+"t0": 199.7,
+"t1": 201.2667
+},
+{
+"n": "z_sand",
+"a": "They name a sandwich after you",
+"pl": "plaza",
+"cut": "whip",
+"t0": 201.2667,
+"t1": 202.7333
+},
+{
+"n": "z_love",
+"a": "Everybody loves you",
+"pl": "plaza",
+"cut": "punch",
+"t0": 202.7333,
+"t1": 204.2
+},
+{
+"n": "z_nol",
+"a": "And nobody is laughing",
+"pl": "plaza",
+"cut": "zoom",
+"t0": 204.2,
+"t1": 205.5
+},
+{
+"n": "z_catch",
+"a": "Did you catch that",
+"pl": "plaza",
+"cut": "punch",
+"t0": 205.5,
+"t1": 206.6333
+},
+{
+"n": "th_t",
+"a": "Thursday",
+"pl": "bed",
+"cut": "zoom",
+"t0": 206.6333,
+"t1": 207.2333
+},
+{
+"n": "th_pk",
+"a": "You wake up, you put on your backpack",
+"pl": "bed",
+"cut": "punch",
+"t0": 207.2333,
+"t1": 209.1667
+},
+{
+"n": "th_ov",
+"a": "and it knocks you over",
+"pl": "bed",
+"cut": "slam",
+"t0": 209.1667,
+"t1": 210.5333
+},
+{
+"n": "th_no",
+"a": "Oh no",
+"pl": "bed",
+"cut": "punch",
+"t0": 210.5333,
+"t1": 211.4333
+},
+{
+"n": "th_run",
+"a": "You run to school",
+"pl": "hall",
+"cut": "whip",
+"t0": 211.4333,
+"t1": 213.8667
+},
+{
+"n": "th_gen",
+"a": "Genius",
+"pl": "class",
+"cut": "punch",
+"t0": 213.8667,
+"t1": 215.4333
+},
+{
+"n": "th_all",
+"a": "By lunch, the whole school",
+"pl": "hall",
+"cut": "whip",
+"t0": 215.4333,
+"t1": 217.8333
+},
+{
+"n": "th_st",
+"a": "You fall down the stairs",
+"pl": "stairs",
+"cut": "whip",
+"t0": 217.8333,
+"t1": 219.2
+},
+{
+"n": "th_clap",
+"a": "They clap",
+"pl": "stairs",
+"cut": "punch",
+"t0": 219.2,
+"t1": 219.9333
+},
+{
+"n": "th_prin",
+"a": "You call the principal Mom",
+"pl": "class",
+"cut": "whip",
+"t0": 219.9333,
+"t1": 221.3667
+},
+{
+"n": "th_cry",
+"a": "He cries",
+"pl": "class",
+"cut": "punch",
+"t0": 221.3667,
+"t1": 222.3667
+},
+{
+"n": "th_cant",
+"a": "You can't embarrass yourself",
+"pl": "hall",
+"cut": "whip",
+"t0": 222.3667,
+"t1": 224.1667
+},
+{
+"n": "th_cool",
+"a": "You're too COOL",
+"pl": "hall",
+"cut": "slam",
+"t0": 224.1667,
+"t1": 225.1
+},
+{
+"n": "z_mic",
+"a": "And right then",
+"pl": "plaza",
+"cut": "whip",
+"t0": 225.1,
+"t1": 227.5333
+},
+{
+"n": "z_now",
+"a": "And now, our hero will lift",
+"pl": "plaza",
+"cut": "punch",
+"t0": 227.5333,
+"t1": 230.5333
+},
+{
+"n": "z_10k",
+"a": "Ten thousand people",
+"pl": "plaza",
+"cut": "whip",
+"t0": 230.5333,
+"t1": 231.8667
+},
+{
+"n": "z_horse",
+"a": "One giant stone horse",
+"pl": "plaza",
+"cut": "punch",
+"t0": 231.8667,
+"t1": 233.5
+},
+{
+"n": "z_you",
+"a": "And you",
+"pl": "plaza",
+"cut": "punch",
+"t0": 233.5,
+"t1": 234.2333
+},
+{
+"n": "z_grab",
+"a": "You grab it",
+"pl": "plaza",
+"cut": "punch",
+"t0": 234.2333,
+"t1": 234.9667
+},
+{
+"n": "z_pull",
+"a": "You pull",
+"pl": "plaza",
+"cut": "punch",
+"t0": 234.9667,
+"t1": 235.6667
+},
+{
+"n": "z_pull2",
+"a": "You pull so hard",
+"pl": "plaza",
+"cut": "punch",
+"t0": 235.6667,
+"t1": 236.6333
+},
+{
+"n": "l_1",
+"a": "your whole life flashes",
+"pl": "kit",
+"cut": "flash",
+"t0": 236.6333,
+"t1": 237.8
+},
+{
+"n": "l_2",
+"a": "before your eyes",
+"pl": "hall",
+"cut": "flash",
+"t0": 237.8,
+"t1": 238.8667
+},
+{
+"n": "l_3",
+"a": "It's mostly pickles",
+"pl": "note",
+"cut": "flash",
+"t0": 238.8667,
+"t1": 240.0667
+},
+{
+"n": "z_nom",
+"a": "The horse doesn't move",
+"pl": "plaza",
+"cut": "zoom",
+"t0": 240.0667,
+"t1": 241.4667
+},
+{
+"n": "z_cough",
+"a": "Somebody coughs",
+"pl": "plaza",
+"cut": "whip",
+"t0": 241.4667,
+"t1": 242.4333
+},
+{
+"n": "z_wait",
+"a": "And you wait for the laugh",
+"pl": "plaza",
+"cut": "punch",
+"t0": 242.4333,
+"t1": 243.7667
+},
+{
+"n": "z_pls",
+"a": "Please",
+"pl": "plaza",
+"cut": "punch",
+"t0": 243.7667,
+"t1": 244.5333
+},
+{
+"n": "z_one",
+"a": "Just one",
+"pl": "plaza",
+"cut": "punch",
+"t0": 244.5333,
+"t1": 245.3333
+},
+{
+"n": "z_nob",
+"a": "But nobody laughs",
+"pl": "plaza",
+"cut": "whip",
+"t0": 245.3333,
+"t1": 246.5
+},
+{
+"n": "z_sorry",
+"a": "They feel sorry for you",
+"pl": "plaza",
+"cut": "punch",
+"t0": 246.5,
+"t1": 247.7
+},
+{
+"n": "z_pity",
+"a": "And pity can't lift anything",
+"pl": "plaza",
+"cut": "zoom",
+"t0": 247.7,
+"t1": 249.5333
+},
+{
+"n": "q_sit",
+"a": "That night, you sit",
+"pl": "kit",
+"cut": "zoom",
+"t0": 249.5333,
+"t1": 252.1667
+},
+{
+"n": "q_cant",
+"a": "You can't open it",
+"pl": "kit",
+"cut": "punch",
+"t0": 252.1667,
+"t1": 253.0333
+},
+{
+"n": "q_mom",
+"a": "And Mom sits down",
+"pl": "kit",
+"cut": "whip",
+"t0": 253.0333,
+"t1": 254.5333
+},
+{
+"n": "q_notap",
+"a": "This time, she doesn't tap",
+"pl": "kit",
+"cut": "punch",
+"t0": 254.5333,
+"t1": 256.4333
+},
+{
+"n": "q_know",
+"a": "You know",
+"pl": "kit",
+"cut": "punch",
+"t0": 256.4333,
+"t1": 257.7333
+},
+{
+"n": "q_any",
+"a": "anybody can be strong",
+"pl": "kit",
+"cut": "punch",
+"t0": 257.7333,
+"t1": 259.7333
+},
+{
+"n": "q_try",
+"a": "Try being strong",
+"pl": "kit",
+"cut": "punch",
+"t0": 259.7333,
+"t1": 261.9333
+},
+{
+"n": "f_fri",
+"a": "Friday",
+"pl": "night",
+"cut": "zoom",
+"t0": 261.9333,
+"t1": 263.1333
+},
+{
+"n": "f_club",
+"a": "The chess club",
+"pl": "night",
+"cut": "whip",
+"t0": 263.1333,
+"t1": 264.6333
+},
+{
+"n": "f_won",
+"a": "They won",
+"pl": "chess",
+"cut": "punch",
+"t0": 264.6333,
+"t1": 265.2667
+},
+{
+"n": "f_notic",
+"a": "Nobody noticed",
+"pl": "chess",
+"cut": "punch",
+"t0": 265.2667,
+"t1": 266.1
+},
+{
+"n": "f_tall",
+"a": "And on the tallest bridge",
+"pl": "night",
+"cut": "whip",
+"t0": 266.1,
+"t1": 267.9333
+},
+{
+"n": "f_goose",
+"a": "a goose walks into the road",
+"pl": "night",
+"cut": "punch",
+"t0": 267.9333,
+"t1": 269.6
+},
+{
+"n": "f_drv",
+"a": "The driver turns",
+"pl": "chess",
+"cut": "whip",
+"t0": 269.6,
+"t1": 270.7333
+},
+{
+"n": "f_tire",
+"a": "The tires scream",
+"pl": "night",
+"cut": "punch",
+"t0": 270.7333,
+"t1": 271.9667
+},
+{
+"n": "f_spin",
+"a": "The bus spins once",
+"pl": "night",
+"cut": "whip",
+"t0": 271.9667,
+"t1": 273.1667
+},
+{
+"n": "f_smash",
+"a": "smashes through the rail",
+"pl": "night",
+"cut": "slam",
+"t0": 273.1667,
+"t1": 274.6333
+},
+{
+"n": "f_stop",
+"a": "and stops",
+"pl": "night",
+"cut": "punch",
+"t0": 274.6333,
+"t1": 275.5667
+},
+{
+"n": "f_h1",
+"a": "Half of it on the bridge",
+"pl": "night",
+"cut": "whip",
+"t0": 275.5667,
+"t1": 276.8
+},
+{
+"n": "f_h2",
+"a": "Half of it on nothing",
+"pl": "night",
+"cut": "punch",
+"t0": 276.8,
+"t1": 277.8333
+},
+{
+"n": "f_nine",
+"a": "Inside, nine kids are screaming",
+"pl": "chess",
+"cut": "slam",
+"t0": 277.8333,
+"t1": 280.3667
+},
+{
+"n": "f_two",
+"a": "Two are not",
+"pl": "chess",
+"cut": "punch",
+"t0": 280.3667,
+"t1": 281.4
+},
+{
+"n": "f_move",
+"a": "They're on move",
+"pl": "chess",
+"cut": "punch",
+"t0": 281.4,
+"t1": 282.7333
+},
+{
+"n": "r_tie",
+"a": "The firefighters tie a rope",
+"pl": "night",
+"cut": "whip",
+"t0": 282.7333,
+"t1": 284.3667
+},
+{
+"n": "r_pull",
+"a": "and they pull",
+"pl": "night",
+"cut": "punch",
+"t0": 284.3667,
+"t1": 285.3667
+},
+{
+"n": "r_snap",
+"a": "The rope snaps",
+"pl": "night",
+"cut": "slam",
+"t0": 285.3667,
+"t1": 286.4333
+},
+{
+"n": "r_crane",
+"a": "So they bring a crane",
+"pl": "night",
+"cut": "whip",
+"t0": 286.4333,
+"t1": 287.5
+},
+{
+"n": "r_cp",
+"a": "The crane pulls",
+"pl": "night",
+"cut": "punch",
+"t0": 287.5,
+"t1": 288.6667
+},
+{
+"n": "r_pb",
+"a": "The bus pulls back",
+"pl": "night",
+"cut": "whip",
+"t0": 288.6667,
+"t1": 289.8333
+},
+{
+"n": "r_no",
+"a": "And now there is no crane",
+"pl": "night",
+"cut": "slam",
+"t0": 289.8333,
+"t1": 291.5333
+},
+{
+"n": "r_inch",
+"a": "The bus tips another inch",
+"pl": "night",
+"cut": "punch",
+"t0": 291.5333,
+"t1": 293.0333
+},
+{
+"n": "r_turn",
+"a": "And slowly, everybody",
+"pl": "night",
+"cut": "zoom",
+"t0": 293.0333,
+"t1": 295.7
+},
+{
+"n": "r_hero",
+"a": "looks at their hero",
+"pl": "night",
+"cut": "punch",
+"t0": 295.7,
+"t1": 297.0
+},
+{
+"n": "r_dk",
+"a": "They don't know",
+"pl": "night",
+"cut": "whip",
+"t0": 297.0,
+"t1": 297.7667
+},
+{
+"n": "r_maya",
+"a": "Only Maya knows",
+"pl": "night",
+"cut": "punch",
+"t0": 297.7667,
+"t1": 299.1333
+},
+{
+"n": "r_noth",
+"a": "You've got NOTHING",
+"pl": "night",
+"cut": "slam",
+"t0": 299.1333,
+"t1": 300.3333
+},
+{
+"n": "r_need",
+"a": "We need a laugh",
+"pl": "night",
+"cut": "whip",
+"t0": 300.3333,
+"t1": 302.1667
+},
+{
+"n": "r_here",
+"a": "HERE",
+"pl": "night",
+"cut": "slam",
+"t0": 302.1667,
+"t1": 303.3667
+},
+{
+"n": "r_cry",
+"a": "People are crying",
+"pl": "night",
+"cut": "whip",
+"t0": 303.3667,
+"t1": 304.4667
+},
+{
+"n": "r_nobl",
+"a": "Nobody on this bridge",
+"pl": "night",
+"cut": "zoom",
+"t0": 304.4667,
+"t1": 306.7667
+},
+{
+"n": "r_see",
+"a": "And then you see it",
+"pl": "night",
+"cut": "punch",
+"t0": 306.7667,
+"t1": 307.9333
+},
+{
+"n": "r_traf",
+"a": "Stuck in the traffic",
+"pl": "night",
+"cut": "whip",
+"t0": 307.9333,
+"t1": 308.8
+},
+{
+"n": "r_ctr",
+"a": "A costume truck",
+"pl": "night",
+"cut": "slam",
+"t0": 308.8,
+"t1": 310.1667
+},
+{
+"n": "r_open",
+"a": "You open the back",
+"pl": "night",
+"cut": "whip",
+"t0": 310.1667,
+"t1": 311.1
+},
+{
+"n": "r_suit",
+"a": "There's only one suit",
+"pl": "night",
+"cut": "slam",
+"t0": 311.1,
+"t1": 313.3
+},
+{
+"n": "r_part",
+"a": "The crowd opens",
+"pl": "night",
+"cut": "zoom",
+"t0": 313.3,
+"t1": 314.2667
+},
+{
+"n": "r_smk",
+"a": "The smoke clears",
+"pl": "night",
+"cut": "punch",
+"t0": 314.2667,
+"t1": 315.3333
+},
+{
+"n": "r_out",
+"a": "And out you walk",
+"pl": "night",
+"cut": "punch",
+"t0": 315.3333,
+"t1": 316.4667
+},
+{
+"n": "r_ban",
+"a": "Dressed as a banana",
+"pl": "night",
+"cut": "slam",
+"t0": 316.4667,
+"t1": 318.2667
+},
+{
+"n": "r_sil",
+"a": "Silence",
+"pl": "night",
+"cut": "whip",
+"t0": 318.2667,
+"t1": 318.9333
+},
+{
+"n": "r_rep",
+"a": "A reporter lowers",
+"pl": "night",
+"cut": "punch",
+"t0": 318.9333,
+"t1": 320.5667
+},
+{
+"n": "r_why",
+"a": "Why is he a banana",
+"pl": "night",
+"cut": "whip",
+"t0": 320.5667,
+"t1": 321.8667
+},
+{
+"n": "r_nk",
+"a": "Nobody knows",
+"pl": "night",
+"cut": "punch",
+"t0": 321.8667,
+"t1": 322.9
+},
+{
+"n": "r_joke",
+"a": "You tell a joke",
+"pl": "night",
+"cut": "whip",
+"t0": 322.9,
+"t1": 323.8
+},
+{
+"n": "r_yel",
+"a": "What's yellow",
+"pl": "night",
+"cut": "punch",
+"t0": 323.8,
+"t1": 325.7
+},
+{
+"n": "r_n1",
+"a": "Nothing",
+"pl": "night",
+"cut": "none",
+"t0": 325.7,
+"t1": 326.2667
+},
+{
+"n": "r_dan",
+"a": "You dance",
+"pl": "night",
+"cut": "punch",
+"t0": 326.2667,
+"t1": 327.1333
+},
+{
+"n": "r_n2",
+"a": "Nothing",
+"pl": "night",
+"cut": "whip",
+"t0": 327.1333,
+"t1": 327.6667
+},
+{
+"n": "r_slip",
+"a": "The bus slips again",
+"pl": "night",
+"cut": "slam",
+"t0": 327.6667,
+"t1": 328.5
+},
+{
+"n": "r_groan",
+"a": "and the metal groans",
+"pl": "night",
+"cut": "punch",
+"t0": 328.5,
+"t1": 330.1333
+},
+{
+"n": "r_lb",
+"a": "You look at Brad",
+"pl": "night",
+"cut": "whip",
+"t0": 330.1333,
+"t1": 331.0
+},
+{
+"n": "r_eb",
+"a": "Even Brad isn't laughing",
+"pl": "night",
+"cut": "punch",
+"t0": 331.0,
+"t1": 332.3333
+},
+{
+"n": "r_sis",
+"a": "Because his little sister",
+"pl": "chess",
+"cut": "whip",
+"t0": 332.3333,
+"t1": 334.2667
+},
+{
+"n": "r_s34",
+"a": "She's the one on move",
+"pl": "chess",
+"cut": "punch",
+"t0": 334.2667,
+"t1": 335.5
+},
+{
+"n": "r_pls",
+"a": "Please",
+"pl": "night",
+"cut": "punch",
+"t0": 335.5,
+"t1": 337.6
+},
+{
+"n": "r_do",
+"a": "Do something",
+"pl": "night",
+"cut": "punch",
+"t0": 337.6,
+"t1": 338.5
+},
+{
+"n": "x_run",
+"a": "So you run",
+"pl": "night",
+"cut": "whip",
+"t0": 338.5,
+"t1": 339.2667
+},
+{
+"n": "x_slip",
+"a": "And you slip",
+"pl": "night",
+"cut": "slam",
+"t0": 339.2667,
+"t1": 339.9667
+},
+{
+"n": "x_air",
+"a": "Of course you slip",
+"pl": "night",
+"cut": "punch",
+"t0": 339.9667,
+"t1": 340.9667
+},
+{
+"n": "x_peel",
+"a": "On your own peel",
+"pl": "night",
+"cut": "punch",
+"t0": 340.9667,
+"t1": 342.1
+},
+{
+"n": "x_cone",
+"a": "You hit a cone",
+"pl": "night",
+"cut": "whip",
+"t0": 342.1,
+"t1": 343.0
+},
+{
+"n": "x_chief",
+"a": "The cone hits the fire chief",
+"pl": "night",
+"cut": "punch",
+"t0": 343.0,
+"t1": 344.4333
+},
+{
+"n": "x_hose",
+"a": "The chief falls on the hose",
+"pl": "night",
+"cut": "whip",
+"t0": 344.4333,
+"t1": 345.9
+},
+{
+"n": "x_you",
+"a": "The hose hits YOU",
+"pl": "night",
+"cut": "slam",
+"t0": 345.9,
+"t1": 347.1
+},
+{
+"n": "x_spin",
+"a": "And you go spinning",
+"pl": "night",
+"cut": "whip",
+"t0": 347.1,
+"t1": 348.8667
+},
+{
+"n": "x_toi",
+"a": "straight into a portable toilet",
+"pl": "night",
+"cut": "slam",
+"t0": 348.8667,
+"t1": 350.6333
+},
+{
+"n": "x_shut",
+"a": "The door swings shut",
+"pl": "night",
+"cut": "none",
+"t0": 350.6333,
+"t1": 352.0667
+},
+{
+"n": "x_nob",
+"a": "Nobody breathes",
+"pl": "night",
+"cut": "whip",
+"t0": 352.0667,
+"t1": 353.2667
+},
+{
+"n": "x_open",
+"a": "The door swings open",
+"pl": "night",
+"cut": "punch",
+"t0": 353.2667,
+"t1": 354.3667
+},
+{
+"n": "x_step",
+"a": "You step out",
+"pl": "night",
+"cut": "punch",
+"t0": 354.3667,
+"t1": 355.2333
+},
+{
+"n": "x_there",
+"a": "And there it is",
+"pl": "night",
+"cut": "punch",
+"t0": 355.2333,
+"t1": 356.2667
+},
+{
+"n": "x_tp",
+"a": "Three feet of toilet paper",
+"pl": "night",
+"cut": "slam",
+"t0": 356.2667,
+"t1": 357.8667
+},
+{
+"n": "x_shoe",
+"a": "Stuck to your shoe",
+"pl": "night",
+"cut": "punch",
+"t0": 357.8667,
+"t1": 359.4
+},
+{
+"n": "x_b1",
+"a": "Brad looks at the shoe",
+"pl": "night",
+"cut": "whip",
+"t0": 359.4,
+"t1": 360.4
+},
+{
+"n": "x_b2",
+"a": "Brad looks at you",
+"pl": "night",
+"cut": "none",
+"t0": 360.4,
+"t1": 361.4667
+},
+{
+"n": "x_b3",
+"a": "His lip starts to shake",
+"pl": "night",
+"cut": "punch",
+"t0": 361.4667,
+"t1": 363.6667
+},
+{
+"n": "x_goose",
+"a": "a goose falls down the stairs",
+"pl": "stairs",
+"cut": "slam",
+"t0": 363.6667,
+"t1": 365.1
+},
+{
+"n": "x_bl",
+"a": "Brad LAUGHS",
+"pl": "night",
+"cut": "slam",
+"t0": 365.1,
+"t1": 366.8
+},
+{
+"n": "x_ml",
+"a": "Then Maya giggles",
+"pl": "night",
+"cut": "whip",
+"t0": 366.8,
+"t1": 367.9333
+},
+{
+"n": "x_cl",
+"a": "Then the chief snorts",
+"pl": "night",
+"cut": "punch",
+"t0": 367.9333,
+"t1": 369.2333
+},
+{
+"n": "x_all",
+"a": "Then the WHOLE bridge",
+"pl": "night",
+"cut": "slam",
+"t0": 369.2333,
+"t1": 370.6667
+},
+{
+"n": "x_home",
+"a": "Then everybody watching at home",
+"pl": "living",
+"cut": "whip",
+"t0": 370.6667,
+"t1": 372.3333
+},
+{
+"n": "x_city",
+"a": "The whole city is laughing",
+"pl": "plaza",
+"cut": "zoom",
+"t0": 372.3333,
+"t1": 373.9667
+},
+{
+"n": "x_city2",
+"a": "all at once",
+"pl": "plaza",
+"cut": "punch",
+"t0": 373.9667,
+"t1": 374.7333
+},
+{
+"n": "x_fire",
+"a": "And your arms are on FIRE",
+"pl": "night",
+"cut": "slam",
+"t0": 374.7333,
+"t1": 376.8333
+},
+{
+"n": "x_road",
+"a": "The road cracks",
+"pl": "night",
+"cut": "punch",
+"t0": 376.8333,
+"t1": 377.9333
+},
+{
+"n": "x_over",
+"a": "The bus goes over the edge",
+"pl": "night",
+"cut": "slam",
+"t0": 377.9333,
+"t1": 379.3333
+},
+{
+"n": "x_jump",
+"a": "You jump",
+"pl": "night",
+"cut": "punch",
+"t0": 379.3333,
+"t1": 379.8
+},
+{
+"n": "x_stops",
+"a": "And the bus... stops",
+"pl": "night",
+"cut": "slam",
+"t0": 379.8,
+"t1": 381.3667
+},
+{
+"n": "x_one",
+"a": "On ONE finger",
+"pl": "night",
+"cut": "punch",
+"t0": 381.3667,
+"t1": 383.1333
+},
+{
+"n": "x_nom",
+"a": "Nobody moves",
+"pl": "night",
+"cut": "zoom",
+"t0": 383.1333,
+"t1": 383.8333
+},
+{
+"n": "x_win",
+"a": "And from a window",
+"pl": "night",
+"cut": "whip",
+"t0": 383.8333,
+"t1": 386.8667
+},
+{
+"n": "x_mate",
+"a": "Checkmate",
+"pl": "chess",
+"cut": "slam",
+"t0": 386.8667,
+"t1": 387.9667
+},
+{
+"n": "x_ph",
+"a": "Then your phone buzzes",
+"pl": "night",
+"cut": "whip",
+"t0": 387.9667,
+"t1": 389.2
+},
+{
+"n": "x_its",
+"a": "It's Mom",
+"pl": "night",
+"cut": "punch",
+"t0": 389.2,
+"t1": 389.9333
+},
+{
+"n": "x_mw",
+"a": "Where are you",
+"pl": "living",
+"cut": "whip",
+"t0": 389.9333,
+"t1": 390.6333
+},
+{
+"n": "x_lib",
+"a": "The library",
+"pl": "night",
+"cut": "punch",
+"t0": 390.6333,
+"t1": 391.4333
+},
+{
+"n": "x_tv",
+"a": "Then why are you on my TV",
+"pl": "living",
+"cut": "whip",
+"t0": 391.4333,
+"t1": 392.9333
+},
+{
+"n": "x_lkb",
+"a": "You look at the bus",
+"pl": "night",
+"cut": "punch",
+"t0": 392.9333,
+"t1": 393.8667
+},
+{
+"n": "x_lkc",
+"a": "You look at the camera",
+"pl": "night",
+"cut": "punch",
+"t0": 393.8667,
+"t1": 394.5333
+},
+{
+"n": "x_big",
+"a": "It's a really big library",
+"pl": "night",
+"cut": "none",
+"t0": 394.5333,
+"t1": 396.6
+},
+{
+"n": "x_carry",
+"a": "You carry the bus back",
+"pl": "night",
+"cut": "whip",
+"t0": 396.6,
+"t1": 399.0
+},
+{
+"n": "x_egg",
+"a": "as soft as an egg",
+"pl": "night",
+"cut": "punch",
+"t0": 399.0,
+"t1": 400.4
+},
+{
+"n": "x_srun",
+"a": "Brad's sister runs out",
+"pl": "night",
+"cut": "whip",
+"t0": 400.4,
+"t1": 401.6667
+},
+{
+"n": "x_h1",
+"a": "Brad hugs her",
+"pl": "night",
+"cut": "punch",
+"t0": 401.6667,
+"t1": 402.5667
+},
+{
+"n": "x_h2",
+"a": "Then Brad hugs the banana",
+"pl": "night",
+"cut": "slam",
+"t0": 402.5667,
+"t1": 404.2
+},
+{
+"n": "x_still",
+"a": "And everybody is still laughing",
+"pl": "night",
+"cut": "zoom",
+"t0": 404.2,
+"t1": 406.0
+},
+{
+"n": "x_lis",
+"a": "But listen",
+"pl": "night",
+"cut": "punch",
+"t0": 406.0,
+"t1": 406.6
+},
+{
+"n": "x_dif",
+"a": "It sounds different now",
+"pl": "night",
+"cut": "none",
+"t0": 406.6,
+"t1": 407.8333
+},
+{
+"n": "x_nat",
+"a": "They're not laughing AT you",
+"pl": "night",
+"cut": "whip",
+"t0": 407.8333,
+"t1": 409.3333
+},
+{
+"n": "x_with",
+"a": "They're laughing WITH you",
+"pl": "night",
+"cut": "punch",
+"t0": 409.3333,
+"t1": 410.5
+},
+{
+"n": "x_loud",
+"a": "And you're the loudest one",
+"pl": "night",
+"cut": "slam",
+"t0": 410.5,
+"t1": 411.9667
+},
+{
+"n": "x_out",
+"a": "And slowly, the fire",
+"pl": "night",
+"cut": "zoom",
+"t0": 411.9667,
+"t1": 415.4
+},
+{
+"n": "y_sat",
+"a": "Saturday",
+"pl": "kit",
+"cut": "zoom",
+"t0": 415.4,
+"t1": 416.8
+},
+{
+"n": "y_jar",
+"a": "Same jar",
+"pl": "kit",
+"cut": "punch",
+"t0": 416.8,
+"t1": 417.4667
+},
+{
+"n": "y_twist",
+"a": "You twist it",
+"pl": "kit",
+"cut": "punch",
+"t0": 417.4667,
+"t1": 418.8333
+},
+{
+"n": "y_gone",
+"a": "It's gone",
+"pl": "kit",
+"cut": "whip",
+"t0": 418.8333,
+"t1": 420.0333
+},
+{
+"n": "y_weak",
+"a": "You're the weakest kid",
+"pl": "hall",
+"cut": "punch",
+"t0": 420.0333,
+"t1": 422.4667
+},
+{
+"n": "y_strong",
+"a": "And you have never felt stronger",
+"pl": "kit",
+"cut": "zoom",
+"t0": 422.4667,
+"t1": 424.0667
+},
+{
+"n": "y_mom",
+"a": "Mom walks past",
+"pl": "kit",
+"cut": "whip",
+"t0": 424.0667,
+"t1": 425.5333
+},
+{
+"n": "y_tap",
+"a": "She taps the lid",
+"pl": "kit",
+"cut": "punch",
+"t0": 425.5333,
+"t1": 427.8
+},
+{
+"n": "e_in",
+"a": "You walk into school",
+"pl": "hall",
+"cut": "zoom",
+"t0": 427.8,
+"t1": 428.8667
+},
+{
+"n": "e_no",
+"a": "No toilet paper",
+"pl": "hall",
+"cut": "punch",
+"t0": 428.8667,
+"t1": 429.8667
+},
+{
+"n": "e_ck",
+"a": "You checked",
+"pl": "hall",
+"cut": "punch",
+"t0": 429.8667,
+"t1": 431.4
+},
+{
+"n": "e_new",
+"a": "But down the hall",
+"pl": "hall",
+"cut": "zoom",
+"t0": 431.4,
+"t1": 433.1
+},
+{
+"n": "e_lun",
+"a": "Her lunch is all over",
+"pl": "hall",
+"cut": "punch",
+"t0": 433.1,
+"t1": 434.9
+},
+{
+"n": "e_g1",
+"a": "One kid giggles",
+"pl": "hall",
+"cut": "whip",
+"t0": 434.9,
+"t1": 435.9333
+},
+{
+"n": "e_g2",
+"a": "Then two",
+"pl": "hall",
+"cut": "punch",
+"t0": 435.9333,
+"t1": 436.6
+},
+{
+"n": "e_face",
+"a": "Her face goes red",
+"pl": "hall",
+"cut": "punch",
+"t0": 436.6,
+"t1": 437.7667
+},
+{
+"n": "e_ear",
+"a": "Her ears go red",
+"pl": "hall",
+"cut": "punch",
+"t0": 437.7667,
+"t1": 438.9
+},
+{
+"n": "e_grab",
+"a": "She grabs her locker",
+"pl": "hall",
+"cut": "whip",
+"t0": 438.9,
+"t1": 440.5333
+},
+{
+"n": "e_off",
+"a": "And the door comes off",
+"pl": "hall",
+"cut": "slam",
+"t0": 440.5333,
+"t1": 442.2667
+},
+{
+"n": "e_sm",
+"a": "You smile",
+"pl": "hall",
+"cut": "punch",
+"t0": 442.2667,
+"t1": 442.6667
+},
+{
+"n": "e_can",
+"a": "and you slide a trash can",
+"pl": "hall",
+"cut": "whip",
+"t0": 442.6667,
+"t1": 444.8667
+},
+{
+"n": "e_hi",
+"a": "Hi",
+"pl": "hall",
+"cut": "punch",
+"t0": 444.8667,
+"t1": 445.9
+},
+{
+"n": "e_size",
+"a": "What size banana are you",
+"pl": "hall",
+"cut": "punch",
+"t0": 445.9,
+"t1": 447.3667
+},
+{
+"n": "e_tell",
+"a": "So tell me",
+"pl": "hall",
+"cut": "whip",
+"t0": 447.3667,
+"t1": 448.1
+},
+{
+"n": "e_most",
+"a": "What's the most embarrassing thing",
+"pl": "hall",
+"cut": "punch",
+"t0": 448.1,
+"t1": 450.7333
+},
+{
+"n": "e_wri",
+"a": "Write it in the comments",
+"pl": "hall",
+"cut": "whip",
+"t0": 450.7333,
+"t1": 451.8667
+},
+{
+"n": "e_some",
+"a": "Somebody is going to laugh",
+"pl": "hall",
+"cut": "punch",
+"t0": 451.8667,
+"t1": 453.0333
+},
+{
+"n": "e_end",
+"a": "And trust me",
+"pl": "hall",
+"cut": "zoom",
+"t0": 453.0333,
+"t1": 456.2
+}
+]
