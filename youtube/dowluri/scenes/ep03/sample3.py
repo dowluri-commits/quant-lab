@@ -101,7 +101,7 @@ def frame(w, fr):
     elif n == "bye":
         x_ = -3.2 + 5.0 * smooth(t / .56); q = max(0, t - .42); rig(14 + 1.2 * math.sin(T_ * 7), tr=-15, cr=(x_, 3.45, 0, 52), byaw=0); N.crane.location = NN(x_ + 1.0 * q, 3.45, -17 * q * q); N.crane.rotation_euler = (0, 1.5 * smooth(q / .5), 0); wv = math.sin(T_ * 15); z_ = smooth((t - .60) / .28)
         act("ff2", pos=(-6.0, 2.95), yaw=78, br_=br, R=(-.34, -.18, 1.48), hr="open", dirr=((0, .35 * wv, 1), (1, 0, 0)), head=(0, 6, 5), face=dict(open=.75, look=(0, -.4), ms=-.45, mw=.06, brow=.7)); act("ff1", pos=(-6.1, 3.95), yaw=98, br_=br, head=(0, 12, 0), face=dict(open=.5, look=(0, -.6), ms=-.5, mw=.055, brow=.6))
-        dust(NN(.1, 3.45, 0), .34, 1.3, .32); N.hg[0].scale = N.hg[1].scale = (.7,) * 3; cam((8.9 - 6.6 * z_, 2.1 + 1.0 * z_, 1.9 - .4 * z_), (lerp(-1.5, -6, z_), lerp(1.9, 3.45, z_), lerp(1.0, 1.42, z_)), lerp(24, 40, z_), 4 - 5 * p, .05 * math.exp(-5 * abs(t - .45)), st=14)
+        dust(NN(.1, 3.45, 0), .34, .52, .32); N.hg[0].scale = N.hg[1].scale = (.7,) * 3; cam((8.9 - 6.6 * z_, 2.1 + 1.0 * z_, 1.9 - .4 * z_), (lerp(-1.5, -6, z_), lerp(1.9, 3.45, z_), lerp(1.0, 1.42, z_)), lerp(24, 40, z_), 4 - 5 * p, .05 * math.exp(-5 * abs(t - .45)), st=14)
     elif n == "chief":
         u = smooth((t - .30) / .30); rig(15); act("chief", pos=(-5.0, -1.5), yaw=40 - 62 * u, br_=br, head=(30 - 44 * u, -2, 4 * u), R=(-.14, -.33, 1.0), L=(.24, -.08, .62), face=dict(open=.72 + .12 * u, look=(.6 - 1.1 * u, 0), ms=-.15, mw=.05, mo=.0, mz=-.02, brow=.1, browt=-.7, sweat=1)); cam((-5.2, -4.5 + .95 * p, 1.66), (-5.0, -1.5, 1.66), 46, 3 - 5 * p, f=2.6, st=1.8)
     elif n == "part":
