@@ -1,6 +1,7 @@
 """night city: the broken bridge, the hanging bus, trucks, crane, crew, banana suit, chess club"""
 from sets import *
 from cel import _img
+import bus as BU
 X0 = 200.; XC = 420.
 NAVY, GOLD, TEAL = "#232c86", "#ffb81f", "#0f8a86"
 def quadobj(n, w, h, m, k=0, parent=None):
@@ -83,19 +84,7 @@ def bridge():
     for x, yy, L in ((-58, 70, 95), (34, 62, 90), (96, 80, 110), (-8, 90, 100)): o = quadobj("bm", 15, L, bm); [setattr(v, "co", (v.co.x, v.co.y + L / 2, 0)) for v in o.data.vertices]; o.location = (X0 + x, yy, -25); w.beams.append(o)
     w.obs += w.bb + w.beams
     # ---------------------------------------------------------------- bus, origin at the deck edge under its middle
-    B = empty("bus"); w.bus = B; Y_, D_ = cel("#ffc21a", "#e08a10"), cel("#1d1b45"); n0 = len(PROPS)
-    prop("b1", rbox((6.7, 2.3, 1.95), (.15, 0, 1.75), .22), Y_, B, 2.2); prop("b2", rbox((1.5, 2.05, 1.05), (4.15, 0, 1.25), .20), Y_, B, 2.2); prop("b3", rbox((8.0, 2.1, .26), (.75, 0, .72), .05), D_, B, 1.)
-    for z in (1.18, 1.42): prop("bs", rbox((6.72, 2.36, .07), (.15, 0, z), .02), D_, B, 0)
-    def sid(c, W_, H_): word(c, "SCHOOL BUS", W_ / 2, H_ * .78, H_ * .74, "Anton", INKC)
-    sm = flat("#ffffff", "busw", _img("busw", 900, 150, sid), alpha=True)
-    for s in (-1, 1):
-        o = quadobj("bw", 2.6, .36, sm, 0, B); o.location = (.15, s * 1.165, 2.56); o.rotation_euler = (math.pi / 2, 0, 0 if s < 0 else math.pi)
-        for i in range(6):
-            prop("wn", rbox((.80, .04, .72), (-2.60 + i * 1.02, s * 1.145, 2.02), .05), flat("#fff0a8", "wlit", None, 1.05), B, 1.6)
-            if i in (0, 1, 3, 4): prop("kh", ellipsoid((.20, .02, .22), (-2.60 + i * 1.02 + .08 * math.sin(i * 5), s * 1.172, 1.90)), flat("#8a5a3a"), B, 0); prop("kb", ellipsoid((.27, .018, .16), (-2.60 + i * 1.02 + .08 * math.sin(i * 5), s * 1.170, 1.72)), flat("#8a5a3a"), B, 0)
-        for x in (-2.0, 3.7): prop("wh", T.rbox((.1, .1, .1)), D_, B, 0).hide_render = True; V, F = lathe([(.30, -.16), (.50, -.14), (.52, 0), (.50, .14), (.30, .16)], 28); prop("wt", (np.stack([V[:, 0], V[:, 2], V[:, 1]], 1) + (x, s * .98, .52), F), D_, B, 1.4); V, F = lathe([(.24, -.19), (.24, .19)], 20); prop("wc", (np.stack([V[:, 0], V[:, 2], V[:, 1]], 1) + (x, s * .98, .52), F), cel("#cfc8ef"), B, .6)
-    prop("bd", rbox((.06, .95, 1.5), (-3.22, 0, 1.68), .04), cel("#ffd75a", "#e09a20"), B, 1.4); prop("bdw", rbox((.05, .66, .6), (-3.26, 0, 2.05), .04), flat("#fff0a8", "wlit"), B, 1.2); prop("bp", rbox((.18, 2.3, .26), (-3.32, 0, .78), .05), D_, B, 1.2); prop("bp", rbox((.20, 2.2, .26), (4.95, 0, .78), .05), cel("#cfc8ef"), B, 1.2); prop("ws", rbox((.05, 1.9, .8), (3.52, 0, 2.1), .04), flat("#bdf3ff", "wsh"), B, 1.4)
-    for y in (-.85, .85): prop("tl", rbox((.05, .26, .26), (-3.23, y, 1.1), .03), flat("#ff3b3b"), B, 1.); prop("hl", ellipsoid((.10, .20, .20), (4.90, y * .9, 1.3)), flat("#fffbe0", "hlb", None, 1.4), B, 1.); prop("tl2", rbox((.05, .26, .20), (-3.20, y, 2.55), .03), flat("#ff8a1f"), B, 1.)
+    B = empty("bus"); w.bus = B; n0 = len(PROPS); BU.build_bus(w, B)
     w.hg = [quadobj("hg", 2.6, 2.6, w.gh) for _ in range(2)]; w.obs += w.hg
     # ---------------------------------------------------------------- fire trucks (nose towards -X), crane
     def truck(nm):
@@ -103,9 +92,8 @@ def bridge():
         for y in (-.32, .32): prop("ld", tube([(-1.0, y, 2.36), (2.1, y, 2.36)], .05, 8), W_, E, .8)
         for x in np.arange(-.8, 2.0, .36): prop("lr", tube([(x, -.32, 2.36), (x, .32, 2.36)], .035, 6), W_, E, .5)
         for s in (-1, 1):
-            prop("pn", rbox((.95, .04, .6), (1.0, s * .955, 1.5), .03), cel("#dcd4f5"), E, 1.)
             for x in (-1.75, 1.2): V, F = lathe([(.25, -.15), (.42, -.13), (.44, 0), (.42, .13), (.25, .15)], 24); prop("wt", (np.stack([V[:, 0], V[:, 2], V[:, 1]], 1) + (x, s * .86, .44), F), cel("#1d1b45"), E, 1.2); V, F = lathe([(.2, -.17), (.2, .17)], 18); prop("wc", (np.stack([V[:, 0], V[:, 2], V[:, 1]], 1) + (x, s * .86, .44), F), cel(GOLD), E, .6)
-        prop("lb", rbox((.26, .5, .2), (-1.85, -.4, 2.44), .05), flat("#ff4a4a", "lbr", None, 1.3), E, .8); prop("lb", rbox((.26, .5, .2), (-1.85, .4, 2.44), .05), flat("#4ad0ff", "lbb", None, 1.3), E, .8); return E
+        prop("lb", rbox((.26, .5, .2), (-1.85, -.4, 2.44), .05), flat("#ff4a4a", "lbr", None, 1.3), E, .8); prop("lb", rbox((.26, .5, .2), (-1.85, .4, 2.44), .05), flat("#4ad0ff", "lbb", None, 1.3), E, .8); BU.truck_skin(E, nm); return E
     w.tr = [truck(f"tr{i}") for i in range(3)]; w.tg = [(quadobj("tr_r", 3.2, 3.2, gr), quadobj("tr_b", 3.2, 3.2, gb)) for _ in range(3)]; w.obs += [o for p in w.tg for o in p]
     C = empty("crane"); w.crane = C; G = cel(GOLD, "#d97a14"); prop("c1", rbox((3.6, 2.2, .7), (0, 0, .95), .1), G, C, 1.8); prop("c2", rbox((1.3, 1.3, 1.3), (-.6, 0, 1.95), .12), cel(TEAL), C, 1.8); prop("c3", rbox((.7, 1.34, .6), (-.25, 0, 2.1), .05), flat("#bdf3ff", "wsh"), C, 1.1)
     for s in (-1, 1): prop("tk", rbox((3.7, .5, .8), (0, s * 1.05, .42), .2), cel("#1d1b45"), C, 1.4)
@@ -116,10 +104,19 @@ def bridge():
         u0, u1 = k / 14, (k + 1) / 14; a = 1 - .5 * u0; b = 1 - .5 * u1; s = (-1) ** k
         for y in (-1, 1): prop("bx", tube([(u0 * L_, y * .28 * a, s * .25 * a), (u1 * L_, y * .28 * b, -s * .25 * b)], .035, 6), G, bo, .7)
     prop("bt", rbox((.5, .42, .4), (L_, 0, 0), .06), cel("#f23a2c"), bo, 1.2)
+    BU.crane_skin(C)
+    w.smk = [quadobj("smk", 1., 1., m) for m in (BU.smoke_mats() * 6)]; w.obs += w.smk
+    pw = blended(glow_img("pwarm", "#ffb84a", .42, 1.5)); w.pool = []
+    for x, y, _ in w.lamps: o = quadobj("pool", 7.5, 5.2, pw); o.location = (x, y * .80, .012); w.pool.append(o)
+    w.pr, w.pb = [quadobj("plr", 7, 6, blended(glow_img(k, q, .60, 1.4))) for k, q in (("pred", "#ff2f4f"), ("pblu", "#2fb4ff"))]; w.obs += w.pool + [w.pr, w.pb]
+    w.rail = [prop(f"rl{i}", tube([(-.9, 0, 0), (-.2, 0, .05), (.3, 0, -.04), (.9, 0, .03)], .05, 10), cel(GOLD, "#d98a1c"), None, .9) for i in range(5)]; w.chk = [prop(f"ck{i}", rbox((.5, .4, .28), (0, 0, 0), .06), cel(("#8d86e8", "#ff8a3a")[i % 3 == 0]), None, .9) for i in range(9)]; w.obs += w.rail + w.chk
     w.rope = [prop(f"rp{i}", tube([(0, 0, 0), (1, 0, 0)], .045, 8), cel("#ffe9b0", "#c99a5a"), None, .9) for i in range(4)]
     # barrier cones
     for x, y in ((-7.4, -4.1), (-14.5, 4.2), (-9.2, -4.2)): o = empty("cn"); o.location = (X0 + x, y, 0); prop("cn1", lathe([(.20, 0), (.20, .03), (.15, .04), (.045, .46), (.03, .47)], 20), cel("#ff6a2a"), o, 1.); prop("cn2", lathe([(.113, .17), (.082, .30)], 20), cel("#fff6ea"), o, 0); w.obs += list(o.children)
     w.obs += [o for E in [B, C, bo] + w.tr for o in E.children if not o.type == "EMPTY"]; w.props_from = n0
+    w.mic = empty("mic"); prop("m1", tube([(0, 0, -.13), (0, 0, .03)], [.017, .024], 14), cel("#241d5c"), w.mic, .7); prop("m2", ellipsoid((.040, .040, .046), (0, 0, .070)), cel("#3b3570", shine=.5), w.mic, .8); prop("m3", rbox((.085, .085, .062), (0, 0, -.005), .012), cel("#ff3f5f"), w.mic, .7)
+    def m7(c, W_, H_): rgb(c, "#ff3f5f"); c.paint(); word(c, "7", W_ / 2, H_ * .84, H_ * .9, "Lilita One", "#ffffff")
+    o = quadobj("m7", .07, .05, flat("#ffffff", "m7", _img("m7", 140, 100, m7)), 0, w.mic); o.location = (0, -.0435, -.005); o.rotation_euler = (math.pi / 2, 0, 0); w.mics = list(w.mic.children)
     w.ph = empty("ph"); prop("p1", rbox((.17, .022, .32), (0, 0, 0), .010), cel("#241d5c"), w.ph, .9)
     def scr(c, W_, H_):
         g = cairo.LinearGradient(0, 0, W_, H_); g.add_color_stop_rgb(0, *hexc("#0fa39b")); g.add_color_stop_rgb(1, *hexc("#123a8c")); c.set_source(g); c.paint(); word(c, "MOM", W_ / 2, H_ * .27, W_ * .36, "Lilita One", "#ffd23a", W_ * .03); word(c, "is calling", W_ / 2, H_ * .36, W_ * .13, "Gochi Hand", "#ffffff"); dot(c, W_ / 2, H_ * .55, W_ * .19, "#ffd3b0", W_ * .02); dot(c, W_ * .43, H_ * .55, W_ * .022, INKC); dot(c, W_ * .57, H_ * .55, W_ * .022, INKC); ink(c, W_ * .02); c.arc(W_ * .43, H_ * .515, W_ * .05, 3.6, 5.8); c.stroke(); c.arc(W_ * .57, H_ * .515, W_ * .05, 3.6, 5.8); c.stroke(); c.move_to(W_ * .44, H_ * .59); c.line_to(W_ * .56, H_ * .59); c.stroke()
@@ -167,6 +164,7 @@ def banana_extra(s):
         a = -math.pi / 2 + da; c_, n_ = math.cos(a), math.sin(a); u = np.linspace(0, 1, 16); rr = .13 + .24 * np.sin(u * 1.45); zz = 1.12 + .05 * np.sin(u * 3.0) - .17 * u ** 2.2; s.add(f"pl{k}", to_mesh("pl", tube([(c_ * r_, n_ * r_ * .88, z_) for r_, z_ in zip(rr, zz)], .012 + .052 * np.sin(np.clip(u * 1.02 + .18, 0, 1) * math.pi) ** .7, 16)), cel("#fff3b8", "#e8c060"), s.body, .9)
     for q in (-1, 1): s.add(f"sm{q}", to_mesh("sm", tube([(q * .125, -.178 + .10 * (1 - u) ** 3, .50 + .50 * u) for u in np.linspace(0, 1, 12)], .0055, 8)), flat("#a8640f"), s.body, 0)
 CAST.update(
+    rep=lambda: Kid("rep", skin="#c98352", hair=longhair, hairc="#3a2258", top="#ff4f7b", topsh="#b52f78", pants="#232a6a", shoes="#1d1b45", iris="#7a3fa8", lash=True),
     ban=lambda: Kid("ban", hair=banana_hair, hairc="#ffdc2e", brow="#4a2413", top="#ffdc2e", topsh="#e39a12", pants="#fff2c2", shoes="#ff4a2e", iris="#17a34a", extra=banana_extra),
     chief=lambda: Kid("chief", skin="#f0a878", hair=helmet("#e62f2f"), hairc="#8a8fa8", brow="#6b4a3a", top="#2b348f", pants="#232a6a", shoes="#1d1b45", h=1.22, wide=1.45, iris="#3a6fb0", extra=coat("#8a4a22")),
     ff1=lambda: Kid("ff1", skin="#8a5230", hair=helmet("#ffb81f"), hairc="#2b1714", top="#2b348f", pants="#232a6a", shoes="#1d1b45", h=1.12, wide=1.2, iris="#5a3a20", extra=coat()),
