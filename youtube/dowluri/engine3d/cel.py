@@ -49,7 +49,7 @@ def cel(col, shade=None, name=None, tex=None, shine=0.):
     dot = b.outputs["Value"]; gr = N("ShaderNodeMix"); gr.data_type = "RGBA"; gr.blend_type = "MULTIPLY"; gr.inputs[0].default_value = 1; L(x.outputs[2], gr.inputs[6]); gv = rng(dot, -.9, 1., .80, 1.07); cc = N("ShaderNodeCombineColor"); [L(gv, cc.inputs[i]) for i in range(3)]; L(cc.outputs[0], gr.inputs[7])
     lw = N("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .5; rim = mth("MULTIPLY", rng(lw.outputs["Facing"], .70, .80, 0, 1), rng(dot, -.25, -.45, 0, .42)); ad = N("ShaderNodeMix"); ad.data_type = "RGBA"; L(rim, ad.inputs[0]); L(gr.outputs[2], ad.inputs[6]); ad.inputs[7].default_value = (*lin(mix(c, "#ffe2b0", .55)), 1); fin = ad
     if shine:
-        sp = rng(dot, .84, .90, 0, shine); a2 = N("ShaderNodeMix"); a2.data_type = "RGBA"; L(sp, a2.inputs[0]); L(ad.outputs[2], a2.inputs[6]); a2.inputs[7].default_value = (*lin(mix(c, "#ffffff", .55)), 1); fin = a2
+        sp = rng(dot, .945, .968, 0, shine); a2 = N("ShaderNodeMix"); a2.data_type = "RGBA"; L(sp, a2.inputs[0]); L(ad.outputs[2], a2.inputs[6]); a2.inputs[7].default_value = (*lin(mix(c, "#ffdcb4", .50)), 1); fin = a2
     e = N("ShaderNodeEmission"); L(fin.outputs[2], e.inputs[0]); o = N("ShaderNodeOutputMaterial"); L(e.outputs[0], o.inputs[0]); _M[k] = m
     return m
 
