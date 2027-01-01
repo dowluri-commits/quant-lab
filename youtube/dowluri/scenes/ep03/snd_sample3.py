@@ -15,7 +15,7 @@ def put(bus, a, t, g, pan=0.):
     if m > 0: bus[i:i + m] += a[:m]
 def tone(f0, f1, d, dec=6., h=(1,)): t = np.arange(int(d * SR)) / SR; f = f0 * (f1 / f0) ** (t / d); ph = 2 * np.pi * np.cumsum(f) / SR; y = sum(a * np.sin((k + 1) * ph) for k, a in enumerate(h)) * np.exp(-dec * t); return fade(np.stack([y, y], 1).astype(np.float32), .002, .03)
 Z = lambda: np.zeros((n, 2), np.float32); vo, fx, lf, mu, hit = Z(), Z(), Z(), Z(), Z(); K = 3.3     # shots from "say" on sit 3.3 s later than in v3
-VT = dict(n01=1.27, n02=4.43, n03=5.72, c1=6.79, n04=7.58, c2=8.66, n05=9.28, n06=10.53, n07=11.84, n08=15.13, n09=16.42, c3=17.76, n10=18.98, n11=21.16, n12=22.09, n13=22.90, n14=23.72, n15=24.80, n16=26.74, n17=28.35, n18=29.30, n19=30.23, n20=33.38, n21=36.10)
+VT = dict(n01=1.27, n02=4.43, n03=5.72, c1=6.79, n04=7.56, c2=8.72, n05=9.28, n06=10.53, n07=11.80, n08=15.13, n09=16.42, c3=17.76, n10=18.98, n11=21.16, n12=22.09, n13=22.90, n14=23.72, n15=24.80, n16=26.74, n17=28.35, n18=29.30, n19=30.23, n20=33.47, n21=36.26)
 on0 = np.zeros(n, np.float32)
 for k, t in VT.items():
     raw = R(f"{S}sm3/v/{k}.wav"); a = trim(raw); ld = len(raw) - len(a); raw = raw[max(0, ld - int(.11 * SR)):]; t -= (len(raw) - len(a)) / SR; a = raw; a = hp(a, 75); a = filt(a, lambda f: 1 + .42 * np.exp(-((np.log2(np.maximum(f, 1) / 3400)) / .9) ** 2) - .20 * np.exp(-((np.log2(np.maximum(f, 1) / 320)) / .6) ** 2)); a = np.tanh(a / np.abs(a).max() * 1.7); put(vo, fade(a, .004, .03), t, -14); on0[max(0, int((t - .07) * SR)):int((t + len(a) / SR + .02) * SR)] = 1
