@@ -138,3 +138,8 @@ One frame per second plus every cut was viewed, and the narration was transcribe
 - Story: rule in the first 4 s, three quick rule jokes, body feels it, wish at the fountain, warm home, then danger (a parent at the table seems to wear a police badge).
 - Video 2 differs: dark busy patterned rooms, captions and counters all the time, shiny skin and detailed eyes. Next video: lighter, simpler, cleaner.
 - Idea proposed: "What If You Got STRONGER Every Time Someone LAUGHED at You?" Waiting for the user's yes before the 30 s sample.
+
+## To study later: KITO (@KITO-Histoire), sent by the user on 1 Jan 2027
+- 5 videos in 7 days, 21.7k subscribers: secret grandpa training 2.8M, alarm clock speed 1M, buy with your lifetime 667k, everyone thought you were weak 520k, became the boss 283k (20 h old). Length 18 to 26 min.
+- Titles: "What If You..." + one very specific impossible situation, key words in ALL CAPS. Thumbnails: one clear picture, 0 to 5 words, often one number (1000 KG, -50 YEARS).
+- EP03 title already fits this: "What If You Got STRONGER Every Time Someone LAUGHED at You?" Do not copy their white-head, red-hoodie character.
