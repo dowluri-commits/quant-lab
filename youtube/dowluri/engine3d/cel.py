@@ -153,7 +153,7 @@ class Face:
                 return _strip(np.clip(xs, cx - rx, cx + rx), np.minimum(iz + dz + hw(r), t), np.maximum(iz + dz - hw(r), b), e)
             out += [disc(0, 0, ir, .0066, .92), disc(0, 0, ir * .80, .0076, .92), disc(0, 0, ir * .46, .0086, .95), disc(-.015 * bx, .019 * bx, ir * .27, .0098), disc(.014 * bx, -.017 * bx, ir * .13, .0098)]
         for side in (-1, 1):
-            h = (F["browl"] if side == 1 and F["browl"] is not None else F["brow"]); cx = side * .112; xs = cx + _xs * .072; c = .146 * (.5 + .5 * bx) + h * .05 + side * _xs * F["browt"] * .038 - .016 * _xs ** 2; th = .0135 * np.sqrt(np.clip(1.06 - _xs ** 2, 0, 1)); out.append(_strip(xs, c + th, c - th, .034))
+            h = (F["browl"] if side == 1 and F["browl"] is not None else F["brow"]); cx = side * .112; xs = cx + _xs * .072; c = .146 * (.5 + .5 * bx) + h * .05 - side * _xs * F["browt"] * .038 - .016 * _xs ** 2; th = .0135 * np.sqrt(np.clip(1.06 - _xs ** 2, 0, 1)); out.append(_strip(xs, c + th, c - th, .034))
         w, o, sm = F["mw"], F["mo"], F["ms"]; xs = F["mx"] + _xs * w; cz = -.128 + F["mz"]; c = cz + sm * .055 * (_xs ** 2 - .45)
         d = o * .125 * np.sqrt(np.clip(1 - np.abs(_xs) ** 2.6, 0, 1)); t, b = c + d * .22, c - d * .78
         ow = F["mx"] + _xs * (w + .009); out.append(_strip(ow, t + .0085, b - .0085, .0040))
@@ -219,7 +219,7 @@ class Kid:
         s.arm, s.hand, s.cuff, s.leg, s.shoe = {}, {}, {}, {}, {}
         for q in (-1, 1):
             s.arm[q] = a(f"arm{q}", to_mesh("arm", s._arm(q, (q * .3, -.05, .6), 0, None)), s.slv, s.body); s.cuff[q] = a(f"cuff{q}", to_mesh("cuff", lathe([(.046, -.030), (.056, -.022), (.056, .014), (.048, .024)], 20)), cu, s.body, .7)
-            s.hand[q] = a(f"hand{q}", T._HM.setdefault(("relax", q), None) or s._hm("relax", q), s.skin, s.body, .8); s.hand[q]["pose"] = "relax"
+            s.hand[q] = a(f"hand{q}", s._hm("relax", q), s.skin, s.body, .8); s.hand[q]["pose"] = "relax"
             s.leg[q] = a(f"leg{q}", to_mesh("leg", s._leg(q, (q * .095, 0, .085))), s.pm, s.root)
             e = bpy.data.objects.new(name + "_f", None); bpy.context.scene.collection.objects.link(e); e.parent = s.root; s.shoe[q] = e
             a(f"sh{q}", clay(name + "shoe", [ellipsoid((.066, .112, .056), (0, -.060, -.018)), ellipsoid((.060, .068, .072), (0, .012, .004))], .009, 4, .4), cel(shoes), e); a(f"so{q}", to_mesh("so", rbox((.136, .246, .034), (0, -.050, -.066), .016)), cel("#fff6e6"), e, .7)
