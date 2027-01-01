@@ -100,7 +100,7 @@ def decor(st):
     # trophy shelf, fire bell, bags, balls, plants
     for y0 in (11.2, 3.6): st.box((.30, 1.5, .05), (HX - .16, y0, 2.10), soft("#c98a4f"), .01); [st.put(lathe([(.05, 0), (.05, .03), (.015, .05), (.015, .11), (.07, .17), (.085, .27), (.075, .27), (.05, .18)], 20, c=(HX - .20, y0 + (k - 1.5) * .34, 2.125)), soft(("#ffc93a", "#dfe6f0", "#e8954a", "#ffc93a")[k]), True) for k in range(4)]
     for s, y, c in ((-1, 5.6, "#e0342c"), (1, 7.7, "#58b368"), (-1, -1.4, "#4fb3ff"), (1, 1.95, "#ff6f91")): st.box((.22, .34, .46), (s * 1.80, y, .24), soft(c), .07); st.box((.09, .25, .20), (s * 1.67, y, .17), soft(mix(c, "#ffffff", .30)), .035); st.box((.01, .20, .014), (s * 1.622, y, .225), soft("#fff3d2"), .003); st.put(tube([(s * 1.80, y - .05, .46), (s * 1.80, y - .03, .53), (s * 1.80, y + .03, .53), (s * 1.80, y + .05, .46)], .014, 10), soft("#3b2a44"), True)
-    st.put(ellipsoid(.13, (-1.60, 9.05, .13)), soft("#ff7a2a"), True); st.put(ellipsoid(.11, (1.60, -.3, .11)), soft("#fff8ea"), True)
+    st.put(ellipsoid(.13, (-1.60, 9.05, .13)), soft("#ff7a2a"), True)
     for x, y in ((-1.72, 13.6), (1.72, 13.9), (-1.70, 9.6)):
         st.put(lathe([(.14, 0), (.20, .32), (.215, .33), (.215, .38), (.17, .38)], 24, c=(x, y, 0)), soft("#ff8f3a"), True)
         for k in range(9): a = k * TAU / 9; l = .45 + .15 * math.sin(k * 2.2); st.put(tube([(x, y, .34), (x + math.cos(a) * .12, y + math.sin(a) * .12, .34 + l * .7), (x + math.cos(a) * .34, y + math.sin(a) * .34, .34 + l)], [.03, .055, .006], 8), soft(("#4fa95a", "#6fc45a")[k % 2]), True)
@@ -117,6 +117,9 @@ def shafts(w):
     o.visible_shadow = False; w.shaft = o; r = random.Random(9); w.motes = [(r.uniform(-1.9, 1.9), r.uniform(-4, 9), r.uniform(.3, 2.6), r.uniform(0, 6), r.uniform(.003, .008)) for _ in range(70)]; s_ = ellipsoid(1., seg=6, rings=4); w.mv, w.nv = s_[0], len(s_[0]); w.mo = add("motes", to_mesh("motes", (np.tile(w.mv, (70, 1)), [tuple(i + k * w.nv for i in f) for k in range(70) for f in s_[1]])), flat("#fff3cf")); w.mo.visible_shadow = False
 def move_motes(w, T_):
     w.mo.data.vertices.foreach_set("co", np.concatenate([w.mv * r + (x + .15 * math.sin(T_ * .5 + p), y + .12 * math.sin(T_ * .4 + p * 2), z + .1 * math.sin(T_ * .6 + p * 3)) for x, y, z, p, r in w.motes]).astype(np.float32).ravel()); w.mo.data.update()
+def setprop(n, VF, col, parent=None, k=0):
+    """a moving piece that must match the set's own lighting"""
+    o = prop(n, VF, soft(col), parent, k, False); a = o.data.color_attributes.new("ao", "FLOAT_COLOR", "CORNER"); a.data.foreach_set("color", np.ones(len(o.data.loops) * 4, np.float32)); return o
 def hallway():
     st = Set("hall"); w = P(); wall = soft("#ffe3a8"); band = soft("#ff3f2e")
     st.grid((-HX, YA, 0), (2 * HX, 0, 0), (0, YB - YA, 0), soft("#ffffff", "hfloor", _img("hfloor", 1024, 1024, floor_tex("#fff0c9", "#ffb964", "#f09a45")), .9), (28, 130), (1.18, 5.76))
@@ -140,14 +143,14 @@ def hallway():
     for k in range(15): y = YA + .8 + k * 1.55; st.box((2 * HX + .2, .22, .16), (0, y, CEIL - .03), soft("#fff3d8"), .02)
     for s in (-1, 0, 1): st.box((.12, YB - YA, .12), (s * HX, (YA + YB) / 2, CEIL + .08), soft("#fff3d8"), .02)
     # bins, bench, plant
-    st.put(lathe([(.16, 0), (.19, .02), (.21, .58), (.225, .60), (.225, .64), (.19, .645)], 28, c=(1.72, 1.1, 0)), soft("#58b368"), True); st.box((.40, 1.5, .07), (1.66, 9.2, .46), soft("#c98a4f"), .02); [st.box((.34, .07, .44), (1.66, 9.2 + q * .6, .22), soft("#1b4bb0"), .01) for q in (-1, 1)]
+    st.put(lathe([(.16, 0), (.19, .02), (.21, .58), (.225, .60), (.225, .64), (.19, .645)], 28, c=(1.72, 12.7, 0)), soft("#58b368"), True); st.box((.40, 1.5, .07), (1.66, 9.2, .46), soft("#c98a4f"), .02); [st.box((.34, .07, .44), (1.66, 9.2 + q * .6, .22), soft("#1b4bb0"), .01) for q in (-1, 1)]
     decor(st); w.ob = st.finish(rays=14); shafts(w)
     # your locker, open inside, with a door that comes off
     L = empty("ld"); w.door = L; y = w.ly; x = -HX; inn = Set("inn"); inn.box((.02, LW - .03, 1.80), (x + .02, y, 1.05), soft("#5aa2ff"), .002); inn.box((.30, LW - .04, .02), (x + .17, y, 1.52), soft("#4a7fb5"), .002)
     for i, (c, h) in enumerate((("#ff5a36", .24), ("#ffe9c9", .28), ("#58b368", .22), ("#ffb31a", .26), ("#b34a8a", .2))): inn.box((.18, .05, h), (x + .19, y - .15 + i * .062, 1.53 + h / 2), soft(c), .006)
     inn.box((.2, .26, .16), (x + .2, y, .24), soft("#ff8f3a"), .03); inn.finish(rays=10)
-    prop("ldb", rbox((.05, LW - .030, 1.80), (0, 0, 0), .014), cel(LOCK), L, .8, False)
-    for z in (.67, .61, .55): prop("ldv", rbox((.012, .20, .020), (.028, 0, z), .004), cel(FRAME), L, 0, False)
+    setprop("ldb", rbox((.05, LW - .030, 1.80), (0, 0, 0), .014), "#ff8a1f", L, .8)
+    for z in (.67, .61, .55): setprop("ldv", rbox((.012, .20, .020), (.028, 0, z), .004), "#c9560a", L)
     prop("ldh", rbox((.022, .030, .15), (.036, LW * .32, .01), .006), cel("#f3f0e4"), L, .6, False); prop("ldn", rbox((.008, .11, .06), (.027, 0, .75), .002), cel("#fff3d2"), L, 0, False)
     w.doorhome = (x + .345, y, 1.05); L.location = w.doorhome; w.screws = [prop(f"scr{i}", lathe([(.010, 0), (.016, .004), (.016, .014)], 10), cel("#d9dde6"), None, .4) for i in range(4)]
     # table
