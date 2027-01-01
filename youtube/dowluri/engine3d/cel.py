@@ -7,8 +7,8 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 import toon3d as T
 from toon3d import clamp, lerp, smooth, back, key, wob, hexc, lin, ellipsoid, tube, lathe, rbox, join, to_mesh, clay, add, head_mesh, locks, aim, Static, TAU
-T.INK = (0.085, 0.045, 0.085)
-INKC = "#2a1626"
+T.INK = (0.045, 0.022, 0.150)
+INKC = "#1e1248"
 RX, RY, RZ = .300, .285, .292
 SH = (RX, RY, RZ, 2.0, 0.0)
 H = lambda c: hexc(c) if isinstance(c, str) else c
@@ -37,9 +37,9 @@ def cel(col, shade=None, name=None, tex=None, shine=0.):
     k = ("c", name or str(col), str(shade), shine)
     if k in _M: return _M[k]
     m = bpy.data.materials.new("cel" + str(len(_M))); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, L = nt.nodes.new, nt.links.new
-    c = H(col); sh = H(shade) if shade else tuple(x * y for x, y in zip(c, (.70, .62, .76)))
+    c = H(col); sh = H(shade) if shade else tuple(x * y for x, y in zip(c, (.66, .55, .86)))
     g = N("ShaderNodeNewGeometry"); kg = N("ShaderNodeGroup"); kg.node_tree = key_group(); b = N("ShaderNodeVectorMath"); b.operation = "DOT_PRODUCT"; L(g.outputs["Normal"], b.inputs[0]); L(kg.outputs[0], b.inputs[1])
-    r = N("ShaderNodeMapRange"); r.interpolation_type = "SMOOTHSTEP"; r.inputs[1].default_value = .02; r.inputs[2].default_value = .10; L(b.outputs["Value"], r.inputs[0])
+    r = N("ShaderNodeMapRange"); r.interpolation_type = "SMOOTHSTEP"; r.inputs[1].default_value = -.16; r.inputs[2].default_value = .34; L(b.outputs["Value"], r.inputs[0])
     x = N("ShaderNodeMix"); x.data_type = "RGBA"; L(r.outputs[0], x.inputs[0]); x.inputs[6].default_value = (*lin(sh), 1); x.inputs[7].default_value = (*lin(c), 1)
     if tex:
         ti = N("ShaderNodeTexImage"); ti.image = tex; L(ti.outputs[0], x.inputs[7]); q = N("ShaderNodeMix"); q.data_type = "RGBA"; q.blend_type = "MULTIPLY"; q.inputs[0].default_value = 1
@@ -200,7 +200,7 @@ class Kid:
         s.name, s.h, s.wide, s.objs, s.inkb = name, h, wide, [], .0085; E = lambda n: bpy.data.objects.new(name + n, None)
         s.root, s.body, s.neck = E("_r"), E("_b"), E("_n")
         for e in (s.root, s.body, s.neck): bpy.context.scene.collection.objects.link(e)
-        s.body.parent, s.neck.parent = s.root, s.body; s.skin = cel(skin, mix(tuple(x * y for x, y in zip(H(skin), (.86, .68, .66))), skin, .22)); s.top = cel(top, topsh); s.slv = cel(sleeves or top, None if sleeves else topsh); s.pm = cel(pants); a = s.add
+        s.body.parent, s.neck.parent = s.root, s.body; s.skin = cel(skin, mix(tuple(x * y for x, y in zip(H(skin), (.80, .62, .80))), skin, .22)); s.top = cel(top, topsh); s.slv = cel(sleeves or top, None if sleeves else topsh); s.pm = cel(pants); a = s.add
         a("head", to_mesh("head", ellipsoid((RX, RY, RZ), seg=72, rings=44)), s.skin, s.neck); s.f = Face(s, iris, brow or mix(hairc, "#000000", .15), skin, lash, es); s.f.ob.parent = s.neck; s.objs.append(s.f.ob)
         a("ears", to_mesh("ears", join([ellipsoid((.030, .045, .056), (q * (RX + .006), .03, -.035), 20, 14) for q in (-1, 1)])), s.skin, s.neck, .8)
         a("nose", to_mesh("nose", ellipsoid((.030, .030, .025), (0, -RY - .006, -.055), 20, 14)), cel(mix(skin, "#f0785a", .25)), s.neck, .55)
