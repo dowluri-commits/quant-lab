@@ -1,19 +1,24 @@
 """the places of the film"""
 from core import *
 from core import _img
+import themes as TH
 def tex(n, w, h, f, k=1., alpha=False): return flat("#ffffff", n, _img(n, w, h, f), k, alpha)
 def stex(n, w, h, f, spec=0.): return soft("#ffffff", n, _img(n, w, h, f), spec)
 def handprop(n, parts):
     """parts: (VF, material, ink). Returns an empty that carries them; parked when unused"""
     e = empty(n); [prop(n + str(i), vf, m, e, k, sm) for i, (vf, m, k, sm) in enumerate([(*q, True)[:4] for q in parts])]; G.reset.append(e); return e
 def checks(a, b, line): return O.floor_tex(a, b, line) if False else Q._f(a, b, line)
-def room(n, hw, yb, yf, H, wall, floor, band=None, base="#2a2350", nuv=(2, 2), rays=12):
-    wallc = dict(str="#f2694a", gym="#e8455a", cls="#ffc24a", bth="#ff9fb5", lib="#2f9f72", caf="#ffd45a", bdr="#1b5f8f", liv="#f2784a")[n]
-    st = Set(n); st.grid((-hw, yf, 0), (2 * hw, 0, 0), (0, yb - yf, 0), floor, (40, 40), nuv); st.grid((-hw, yb, 0), (2 * hw, 0, 0), (0, 0, H), wall, (40, 24)); st.grid((-hw, yf, 0), (0, yb - yf, 0), (0, 0, H), wall, (30, 20)); st.grid((hw, yb, 0), (0, yf - yb, 0), (0, 0, H), wall, (30, 20))
+def room(n, hw, yb, yf, H, wall=None, floor=None, band=None, base="#2a2350", nuv=(2, 2), rays=12):
+    """every room has its own wall, floor and ceiling (themes.py)"""
+    wl, ws, fl = TH.ROOMS[n](); st = Set(n); st.grid((-hw, yf, 0), (2 * hw, 0, 0), (0, yb - yf, 0), fl, (40, 40)); st.grid((-hw, yb, 0), (2 * hw, 0, 0), (0, 0, H), wl, (40, 24)); st.grid((-hw, yf, 0), (0, yb - yf, 0), (0, 0, H), ws, (30, 20)); st.grid((hw, yb, 0), (0, yf - yb, 0), (0, 0, H), ws, (30, 20))
     st.box((2 * hw, .06, .16), (0, yb - .03, .08), soft(base), .01); [st.box((.06, yb - yf, .16), (q * (hw - .03), (yb + yf) / 2, .08), soft(base), .01) for q in (-1, 1)]
-    cs = Set(n + "cl"); cs.grid((-hw, yf, H), (0, yb - yf, 0), (2 * hw, 0, 0), soft(hx(mix(wallc, "#fff6ea", .55))), (10, 10)); [cs.box((2 * hw, .22, .14), (0, y, H - .06), soft(hx(mix(wallc, "#fff6ea", .25))), .01) for y in np.arange(yf + 1, yb, 1.9)]; co = cs.finish(rays=6); co.visible_shadow = False
-    if band: st.box((2 * hw, .05, .14), (0, yb - .03, band[1]), soft(band[0]), .01); [st.box((.05, yb - yf, .14), (q * (hw - .03), (yb + yf) / 2, band[1]), soft(band[0]), .01) for q in (-1, 1)]
-    return st
+    cs = Set(n + "cl"); cm = TH.T("cl" + n, 1400, 1200, TH.ceil_tex(n))
+    if n == "caf":      # striped tent cloth, sagging between the poles
+        N_, m_ = 72, 20; V = np.array([(-hw + 2 * hw * i / m_, yf + (yb - yf) * j / N_, H - .05 - .30 * abs(math.sin(j / N_ * math.pi * 6))) for j in range(N_ + 1) for i in range(m_ + 1)]); cs.put((V, [(j * (m_ + 1) + i, (j + 1) * (m_ + 1) + i, (j + 1) * (m_ + 1) + i + 1, j * (m_ + 1) + i + 1) for j in range(N_) for i in range(m_)]), cm, True, uv=[(i / m_, j / N_) for j in range(N_ + 1) for i in range(m_ + 1)]); [cs.put(tube([(-hw, yf + (yb - yf) * k / 6, H - .04), (hw, yf + (yb - yf) * k / 6, H - .04)], .05, 8), soft("#14a89a"), True) for k in range(7)]
+    else:
+        cs.grid((-hw, yf, H), (0, yb - yf, 0), (2 * hw, 0, 0), cm, (10, 10))
+        if n in ("gym", "str"): [cs.box((2 * hw, .16, .16), (0, y, H - .08), soft("#ffb42e" if n == "gym" else "#14807f"), .01) for y in np.arange(yf + 1, yb, 1.9)]
+    co = cs.finish(rays=6); co.visible_shadow = False; return st
 hx = lambda c: "#%02x%02x%02x" % tuple(int(round(255 * clamp(q))) for q in c) if not isinstance(c, str) else c
 def outdoor_sky(n, top, bot, clouds="#ffffff", seed=3, sun=None):
     def f(c, w, h):
@@ -78,10 +83,10 @@ def goose_pose(g, loc, yaw=0, pitch=0, roll=0, walk_=0, flap=0., neck=0., sc=1.)
 HXD = Q.sets.HX
 @place("hall", "day", "#1e2390")
 def hall(w):
-    h = hallway(); w.h = h; w.nb = notebook(); w.pc_ = pencil_(); w.bin = trashcan(); w.taco = handprop("tac", [(door_taco(), cel("#ff8a1f", "#b8501a"), 1.)]); [setattr(m, "offset", 0) for o in w.taco.children for m in o.modifiers]
+    h = TH.hallway2(); w.h = h; w.nb = notebook(); w.pc_ = pencil_(); w.bin = trashcan(); w.taco = handprop("tac", [(door_taco(), cel("#ff8a1f", "#b8501a"), 1.)]); [setattr(m, "offset", 0) for o in w.taco.children for m in o.modifiers]
     for q in (-1, 1): [prop("tv", tube([(q * (.12 + .012 * k), -.12 + .0, .20 + .05 * k), (q * (.12 + .012 * k), .12, .20 + .05 * k)], .008, 6), cel("#c9560a"), w.taco, .2) for k in range(3)]
     h.shaft.hide_render = True; h.mo.hide_render = False; h.mo.visible_shadow = False; w.pud = [prop("lun", vf, m, None, .8) for vf, m in ((lathe([(.10, 0), (.13, .02), (.13, .025)], 24), cel("#ff6b57")), (ellipsoid((.05, .05, .05), (0, 0, 0)), cel("#e0342c")), (rbox((.14, .13, .05), (0, 0, 0), .02), cel("#f3c98a")), (rbox((.15, .14, .012), (0, 0, 0), .004), cel("#7ec850")), (rbox((.09, .06, .13), (0, 0, 0), .01), cel("#37a8ff")))]; G.reset += w.pud + [h.door, h.table] + h.screws
-    ew = Set("endw"); ew.grid((HXD, YA + .05, 0), (-2 * HXD, 0, 0), (0, 0, 3.35), soft("#ffe3a8"), (20, 14)); ew.box((2 * HXD, .08, .12), (0, YA + .10, 2.72), soft("#ff3f2e"), .01); ew.box((1.9, .1, 2.15), (0, YA + .10, 1.07), soft("#a83d12"), .02); [ew.box((.86, .1, 2.0), (q * .45, YA + .14, 1.0), soft("#ff7a14"), .02) for q in (-1, 1)]; [ew.box((.36, .06, .7), (q * .45, YA + .19, 1.35), flat("#bfe8ff"), .02) for q in (-1, 1)]; ew.finish(rays=8).visible_shadow = False
+    ew = Set("endw"); ew.grid((HXD, YA + .05, 0), (-2 * HXD, 0, 0), (0, 0, 3.35), TH.T("sbe", 1400, 1000, TH.swoosh()), (20, 14)); ew.box((1.9, .1, 2.15), (0, YA + .10, 1.07), soft("#5c1238"), .02); [ew.box((.86, .1, 2.0), (q * .45, YA + .14, 1.0), soft("#ff6a47"), .02) for q in (-1, 1)]; [ew.put(ellipsoid((.22, .03, .22), (q * .45, YA + .19, 1.42)), flat("#bfeee6"), True) for q in (-1, 1)]; ew.finish(rays=8).visible_shadow = False
     w.eyes = [handprop(f"gey{i}", [(ellipsoid((.085, .105, .02), (0, 0, 0)), flat("#ffffff"), .9), (ellipsoid((.036, .042, .012), (0, .01, .018)), flat(INKC), 0), (ellipsoid((.012, .014, .006), (-.014, .026, .030)), flat("#ffffff"), 0)]) for i in range(2)]
     w.d2 = handprop("d2", [(rbox((.06, 1.0, 1.90), (0, 0, 0), .02), cel("#e8622a", "#9c3324"), 1.1, False), (rbox((.075, .42, .62), (0, 0, .42), .02), flat("#bfe8ff"), .8, False), (ellipsoid((.05, .05, .05), (-.07, -.38, -.02)), cel("#ffcf33"), .8)]); w.knob = handprop("kno", [(ellipsoid((.05, .05, .05), (0, 0, 0)), cel("#ffcf33", "#c9801a"), .8), (tube([(0, 0, 0), (0, .10, 0)], .022, 8), cel("#dfe5f2"), .6)])
     G.crowd["hl"] = crowd_build("hc", [(x * .62 + .2 * math.sin(y * 9 + x), 3.4 + y * .85, 0, 8 * math.sin(x * 3 + y)) for y in range(5) for x in range(-2, 3)], 3)
@@ -91,7 +96,7 @@ def wm_pack(): pass
 # ------------------------------------------------------------------ 2. kitchen
 @place("kit", "day", "#1e2390")
 def kit(w):
-    k = kitchen(0.); w.k = k; [setattr(o, "location", (0, -400, 0)) for o in (k.under if hasattr(k.under, "location") else k.fridge,)]; G.reset += [k.jar, k.lid, k.broom]; k.fridge.location = (.55, .75, 0); w.bowl = cereal(); w.phn = phone(tex("chat", 300, 600, chatscr, 1.1)); w.bed = bed_obj(); w.k.isl.location = (0, -.72, 0); w.ray = None
+    k = TH.kitchen2(); w.k = k; [setattr(o, "location", (0, -400, 0)) for o in (k.under if hasattr(k.under, "location") else k.fridge,)]; G.reset += [k.jar, k.lid, k.broom]; k.fridge.location = (.55, .75, 0); w.bowl = cereal(); w.phn = phone(tex("chat", 300, 600, chatscr, 1.1)); w.bed = bed_obj(); w.k.isl.location = (0, -.72, 0); w.ray = None
     def pre(G_): k.isl.location = (-.65, -.72, 0); k.fridge.location = (.55, .75, 0); k.fridge.rotation_euler = (0, 0, 0)
     w.pre = pre; w.nwin = quadobj("nwn", 1.04, 1.0, tex("nwk", 420, 400, nightwin)); w.nwin.rotation_euler = (math.pi / 2, 0, 0); G.reset.append(w.nwin); w.rub = [prop("rb", rbox((.5, .34, .09), (0, 0, 0), .03), cel(("#d98f5a", "#118488", "#f1e9ff")[i % 3]), None, .9, False) for i in range(8)]; G.reset += w.rub
     def holef(c, W_, H_):
@@ -118,7 +123,7 @@ def stairs(w):
     st = room("str", 5, 3.2, -6, 5.2, soft("#f2694a"), stex("sfl", 512, 512, checks("#ffe3b8", "#17978f", "#ffcf33")), ("#ffcf33", 2.6), "#7a1f46")
     for i in range(9): st.box((.46, 2.3, .24 * (9 - i)), (-3.2 + i * .46, 1.6, .12 * (9 - i)), soft(("#fff1d6", "#ffe0b0")[i % 2]), .012); st.box((.10, 2.34, .05), (-3.2 + i * .46 + .20, 1.6, .24 * (9 - i) - .01), soft("#17978f"), .01)
     st.box((2.6, 2.3, 2.16), (-4.7, 1.6, 1.08), soft("#fff1d6"), .01); r_ = [(-3.9 + i * .46, .40, 2.95 - .24 * i) for i in range(10)]; st.put(tube(r_, .05, 10), soft("#ffcf33"), True); [st.put(tube([(x, .40, z - .95), (x, .40, z)], .028, 8), soft("#ffcf33"), True) for x, _, z in r_[::1]]
-    for i, x in enumerate((-.4, 1.2, 2.8)): st.quad((x, 3.14, 1.4), (.9, 0, 0), (0, 0, 1.13), soft("#ffffff", f"po{i}", _img(f"po{i}", 360, 454, poster((0, 4, 5)[i])))); st.box((1.0, .03, 1.23), (x + .45, 3.185, 1.965), soft("#fff6ea"), .01)
+    for i, x in enumerate((-.5, 1.0, 2.5)): st.quad((x, 3.17, 1.35), (.98, 0, 0), (0, 0, 1.23), flat("#ffffff", f"prt{i}", _img(f"prt{i}", 420, 526, TH.portrait(i)), alpha=True))
     st.put(lathe([(.16, 0), (.24, .40), (.26, .44), (.20, .44)], 24, c=(3.9, 2.4, 0)), soft("#17978f"), True); [st.put(tube([(3.9, 2.4, .4), (3.9 + math.cos(a) * .2, 2.4 + math.sin(a) * .2, 1.0), (3.9 + math.cos(a) * .55, 2.4 + math.sin(a) * .5, 1.25)], [.03, .06, .008], 8), soft("#3fae5a"), True) for a in np.arange(8) * TAU / 8]
     st.finish(rays=12); w.g = goose_obj(); w.fe = [prop("fe", clay("fe", [ellipsoid((.018, .06, .007), (0, 0, 0))], .006, 2, .5), cel("#ffffff", "#b9c4ea"), None, .5) for _ in range(10)]; G.reset += w.fe
 # ------------------------------------------------------------------ 4. gym
@@ -138,7 +143,7 @@ def gym(w):
     for x in (-1.9, -.2, 1.5): st.box((1.3, .05, .95), (x, 4.96, 4.45), soft("#fff6ea"), .02); st.box((1.16, .05, .82), (x, 4.94, 4.45), flat("#ffe9a8", None, None, 1.15), .01)
     for i, c_ in enumerate(("#2f7ff0", "#ffcf33", "#1aa3a3")): st.box((1.7, .30, .30 - 0), (5.4, 3.9 - i * 0, .16 + .31 * i), soft(c_), .06)
     for x, y, r_, c_ in ((4.4, 1.9, .16, "#ff7a1f"), (4.9, 2.4, .16, "#ff7a1f"), (4.7, 1.3, .22, "#2f7ff0"), (-5.9, .6, .16, "#ffcf33")): st.put(ellipsoid(r_, (x, y, r_)), soft(c_), True)
-    st.box((2.4, 1.5, .09), (0, .3, .045), soft("#1b7fd0"), .03); st.box((1.3, 1.9, .09), (-3.4, -1.4, .045), soft("#2f7ff0"), .03)
+    TH.holds(st, 7, -3.5, 4.6); st.box((2.4, 1.5, .09), (0, .3, .045), soft("#1b7fd0"), .03); st.box((1.3, 1.9, .09), (-3.4, -1.4, .045), soft("#2f7ff0"), .03)
     st.finish(rays=10)
     BB = empty("bar"); w.bar = BB; G.reset.append(BB); ax = lambda VF: (np.stack([np.array(VF[0])[:, 2], np.array(VF[0])[:, 0], np.array(VF[0])[:, 1]], 1), VF[1]); prop("b0", tube([(-1.25, 0, 0), (1.25, 0, 0)], .022, 12), cel("#dfe5f2", "#8f9ac4"), BB, .8)
     for q in (-1, 1):
@@ -199,11 +204,11 @@ def car_obj(n, col):
 def classroom(w):
     st = room("cls", 5.2, 3.6, -6, 3.9, soft("#ffc24a"), stex("cfl", 700, 700, checks("#ffe9c9", "#d9733f", "#a8452a")), ("#d8452f", 1.0), "#8a2f2f")
     def bb(c, W_, H_):
-        rgb(c, "#11624f"); c.paint(); c.set_source_rgba(1, 1, 1, .05); [(c.arc(W_ * x, H_ * y, 120, 0, TAU), c.fill()) for x, y in ((.2, .3), (.6, .7), (.85, .2))]; word(c, "2 + 2 =", W_ * .22, H_ * .36, H_ * .22, "Gochi Hand", "#fff6ea"); word(c, "fish", W_ * .46, H_ * .36, H_ * .20, "Gochi Hand", "#ffcf33"); word(c, "HOMEWORK: yes", W_ * .35, H_ * .78, H_ * .17, "Gochi Hand", "#ff9ec2"); c.set_source_rgb(*hexc("#fff6ea")); c.set_line_width(7); c.arc(W_ * .80, H_ * .45, H_ * .22, 0, TAU); c.stroke(); [(c.move_to(W_ * .80, H_ * .45), c.line_to(W_ * .80 + math.cos(a) * H_ * .22, H_ * .45 + math.sin(a) * H_ * .22), c.stroke()) for a in (0, 1.1, 2.4)]
+        rgb(c, "#c4472f"); c.paint(); c.set_source_rgba(1, 1, 1, .05); [(c.arc(W_ * x, H_ * y, 120, 0, TAU), c.fill()) for x, y in ((.2, .3), (.6, .7), (.85, .2))]; word(c, "2 + 2 =", W_ * .22, H_ * .36, H_ * .22, "Gochi Hand", "#fff6ea"); word(c, "fish", W_ * .46, H_ * .36, H_ * .20, "Gochi Hand", "#ffcf33"); word(c, "HOMEWORK: yes", W_ * .35, H_ * .78, H_ * .17, "Gochi Hand", "#ff9ec2"); c.set_source_rgb(*hexc("#fff6ea")); c.set_line_width(7); c.arc(W_ * .80, H_ * .45, H_ * .22, 0, TAU); c.stroke(); [(c.move_to(W_ * .80, H_ * .45), c.line_to(W_ * .80 + math.cos(a) * H_ * .22, H_ * .45 + math.sin(a) * H_ * .22), c.stroke()) for a in (0, 1.1, 2.4)]
     st.box((4.5, .08, 1.62), (-.2, 3.55, 2.05), soft("#a8542a"), .03); st.quad((-2.3, 3.49, 1.33), (4.2, 0, 0), (0, 0, 1.44), stex("bb", 1500, 514, bb)); st.box((4.3, .14, .05), (-.2, 3.47, 1.27), soft("#a8542a"), .01)
     for x in (3.3,): st.box((1.5, .08, 1.5), (x, 3.55, 2.15), soft("#fff6ea"), .03); st.quad((x - .66, 3.50, 1.49), (1.32, 0, 0), (0, 0, 1.32), tex("csky", 400, 400, winsky))
     st.box((1.7, .75, .08), (2.1, 2.1, .84), soft("#c9733a"), .02); [st.box((.08, .6, .80), (2.1 + q * .78, 2.1, .42), soft("#8a3f2a"), .01) for q in (-1, 1)]; st.put(ellipsoid(.10, (2.6, 2.0, .98)), soft("#e0342c"), True); [st.box((.34, .25, .06), (1.6, 2.1, .92 + .06 * k), soft(c_), .01, .15 * k) for k, c_ in enumerate(("#14a89a", "#ff6b57", "#3d4fe0"))]
-    st.put(ellipsoid(.24, (-3.9, 3.0, 1.25)), soft("#2f9fe0"), True); st.put(tube([(-3.9, 3.0, 0), (-3.9, 3.0, 1.0)], .05, 8), soft("#a8542a"), True)
+    TH.planets(st); st.put(ellipsoid(.24, (-3.9, 3.0, 1.25)), soft("#2f9fe0"), True); st.put(tube([(-3.9, 3.0, 0), (-3.9, 3.0, 1.0)], .05, 8), soft("#a8542a"), True)
     for x in (-2.4, -.8, .8, 2.4):
         for y in (-.2, -2.0): st.box((.95, .55, .06), (x, y, .74), soft("#1fa89a"), .03); [st.put(tube([(x + a * .40, y + b * .2, 0), (x + a * .40, y + b * .2, .72)], .022, 6), soft("#20264a"), True) for a in (-1, 1) for b in (-1, 1)]
     st.finish(rays=10)
@@ -219,10 +224,10 @@ def bath(w):
 @place("lib", "warm", "#ffcf8a")
 def lib(w):
     st = room("lib", 4.5, 3., -5, 4.2, soft("#1f7f5c"), stex("lfl", 600, 600, checks("#e8b06a", "#d99a52", "#a8652f")), ("#ffcf33", 3.7), "#0f4f3f"); r = random.Random(5); cols = ("#ff5a3a", "#ffcf33", "#14a8b0", "#ff8a1f", "#f2e6c9", "#e0346a", "#3d6fe0")
-    for X_, Y_ in ((-2.9, 2.7), (-.2, 2.7), (2.5, 2.7)):
-        st.box((2.5, .10, 3.3), (X_, Y_ + .18, 1.65), soft("#8a4426"), .01); [st.box((.10, .50, 3.3), (X_ + q * 1.22, Y_, 1.65), soft("#a8552f"), .015) for q in (-1, 1)]
+    for X_, Y_, c0, c1 in ((-2.9, 2.7, "#14a89a", "#0b5a66"), (-.2, 2.7, "#ffb42e", "#b8432f"), (2.5, 2.7, "#c23a66", "#5c1238")):
+        st.box((2.5, .10, 3.3), (X_, Y_ + .18, 1.65), soft(c1), .01); [st.put(tube([(X_ + q * 1.22 + .05 * math.sin(z_ * 5), Y_ - .22, z_) for z_ in np.linspace(0, 3.3, 24)], .075, 10), soft(c0), True) for q in (-1, 1)]; [st.put(ellipsoid((.20, .05, .17), (X_ + (q - 2.5) * .41, Y_ - .22, 3.34)), soft(c0), True) for q in range(6)]; [st.box((.10, .50, 3.3), (X_ + q * 1.22, Y_ + .02, 1.65), soft(c0), .015) for q in (-1, 1)]
         for k in range(6):
-            z = .10 + k * .62; st.box((2.4, .48, .06), (X_, Y_, z), soft("#a8552f"), .01); x = X_ - 1.12
+            z = .10 + k * .62; st.box((2.4, .48, .06), (X_, Y_, z), soft(c0), .01); x = X_ - 1.12
             while k < 5 and x < X_ + 1.05:
                 if r.random() < .08: x += .16; continue
                 b, h_ = r.uniform(.05, .10), r.uniform(.34, .50); st.box((b - .008, .30, h_), (x + b / 2, Y_ - .06, z + .03 + h_ / 2), soft(r.choice(cols)), .005); x += b
@@ -268,7 +273,7 @@ def bedroom(w):
     def nsk(c, W_, H_): g = cairo.LinearGradient(0, 0, 0, H_); g.add_color_stop_rgb(0, *hexc("#101a5a")); g.add_color_stop_rgb(1, *hexc("#2f5fb8")); c.set_source(g); c.paint(); r = random.Random(2); [dot(c, r.uniform(0, W_), r.uniform(0, H_), r.uniform(1, 3), "#ffffff") for _ in range(60)]; dot(c, W_ * .68, H_ * .34, W_ * .14, "#fff0b8")
     st.quad((.95, 2.11, 1.42), (1.5, 0, 0), (0, 0, 1.36), tex("nsk", 600, 540, nsk, 1.1)); st.box((.05, .1, 1.36), (1.7, 2.10, 2.1), soft("#fff6ea"), .0); [st.put(tube([(1.7 + q * .95, 2.02, 2.95), (1.7 + q * 1.0, 2.0, 2.1), (1.7 + q * .95, 2.02, 1.2)], [.15, .11, .15], 14), soft("#ff6b2a"), True) for q in (-1, 1)]
     for i, x in enumerate((-2.9, -2.0)): st.quad((x, 2.17, 1.75 + .1 * i), (.7, 0, 0), (0, 0, .88), soft("#ffffff", f"po{i}", _img(f"po{i}", 360, 454, poster(i * 2))))
-    st.box((.62, .5, .55), (1.25, 1.4, .28), soft("#a8552f"), .02); st.put(lathe([(.09, 0), (.10, .02), (.03, .05), (.03, .24)], 18, c=(1.35, 1.45, .55)), soft("#14a89a"), True); st.put(lathe([(.17, 0), (.10, .22)], 24, c=(1.35, 1.45, .76)), flat("#ffdf8a", None, None, 1.2), True); st.put(lathe([(1.0, .0), (1.05, .012), (0, .014)], 40, c=(.2, -1.2, 0)), soft("#ff6b2a"), True); st.put(lathe([(.7, .016), (0, .018)], 40, c=(.2, -1.2, 0)), soft("#ffcf33"), True); [st.put(ellipsoid(.13, (-2.6 + .4 * k, 1.2 + .2 * k, .13)), soft(c_), True) for k, c_ in enumerate(("#ff6b2a", "#ffcf33"))]
+    st.box((.62, .5, .55), (1.25, 1.4, .28), soft("#a8552f"), .02); st.put(lathe([(.09, 0), (.10, .02), (.03, .05), (.03, .24)], 18, c=(1.35, 1.45, .55)), soft("#14a89a"), True); st.put(lathe([(.17, 0), (.10, .22)], 24, c=(1.35, 1.45, .76)), flat("#ffdf8a", None, None, 1.2), True); st.put(lathe([(1.0, .0), (1.05, .012), (0, .014)], 40, c=(.2, -1.2, 0)), soft("#ff6b2a"), True); st.put((np.array([(.2 + .92 * math.cos(a), -1.2 + .92 * math.sin(a), .019) for a in np.arange(48) * TAU / 48]), [tuple(range(48))]), TH.T("moon", 700, 700, TH.moonrug), uv=[(.5 + .5 * math.cos(a), .5 + .5 * math.sin(a)) for a in np.arange(48) * TAU / 48]); [st.put(ellipsoid(.13, (-2.6 + .4 * k, 1.2 + .2 * k, .13)), soft(c_), True) for k, c_ in enumerate(("#ff6b2a", "#ffcf33"))]
     st.box((.9, .45, 1.1), (-2.7, 1.9, .55), soft("#14a89a"), .03); st.finish(rays=10)
     w.bed = bed_obj(); w.blk = blanket(); w.phs_ = [phone(vidscreen(v, i), f"v{i}") for i, v in enumerate(("10", "100", "9,999", "412,058", "3,000,000"))]; w.gl = blended(glow_img("gph", "#8fe9ff", .8)); w.pg = quadobj("pg", 1.7, 1.7, w.gl); w.lg = quadobj("lg", 2.4, 2.4, blended(glow_img("glamp", "#ffc44d", .65))); G.pools.append(w.pg)
     def pre(G_): at(w.bed, (-.45, .55, 0)); at(w.lg, (1.35, 1.25, .88)); G.boards += [w.lg]
