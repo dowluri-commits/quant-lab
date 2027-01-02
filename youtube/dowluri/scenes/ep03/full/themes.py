@@ -291,3 +291,17 @@ ROOMS = {  # wall back, wall side, floor (each with its pixel size)
     "bdr": lambda: (T("dw", 1900, 1000, whale), T("ds", 1900, 1000, whale), T("df", 1100, 1150, planks(("#b8653a", "#a85a34", "#c47345")), .2)),
     "liv": lambda: (T("vw", 1800, 810, arcs), T("vs", 1700, 810, arcs), T("vf", 1200, 1140, herring(("#b8653a", "#a3552f", "#c97a48"), "#5f2a24"), .3)),
 }
+
+def sunfloor(c, W, H):
+    """a painted sun with thousands of stones around it"""
+    rgb(c, "#f4b27a"); c.paint(); cx, cy = W / 2, H / 2; cols = ("#ffd9a0", "#ee8a5a", "#ffe9c8", "#d9614f", "#f7bd6a")
+    for j in range(40, 0, -1):
+        r0 = W * .0165 * j; n = max(8, int(j * 3.2)); off = (j % 2) * .5
+        for i in range(n): a0, a1 = TAU * (i + off) / n, TAU * (i + 1 + off) / n; c.new_path(); c.arc(cx, cy, r0, a0 + .035 / j * 4, a1); c.arc_negative(cx, cy, r0 - W * .0140, a1, a0 + .035 / j * 4); c.close_path(); rgb(c, cols[(j // 2 + (i * 5 // max(1, n // 8))) % 5]); c.fill()
+def schoolfront(c, W, H):
+    g = cairo.LinearGradient(0, 0, 0, H); g.add_color_stop_rgb(0, *hexc("#0f7f8f")); g.add_color_stop_rgb(1, *hexc("#14a89a")); c.set_source(g); c.paint()
+    wave(c, W, H, H * .70, H * .05, 5, .5, "#0f6a80"); wave(c, W, H, H * .84, H * .04, 7, 2., "#0c5570")
+    for x, k in ((.16, 1), (.84, -1)): goose(c, W * x, H * .58, H / 620, k)
+    for i, x in enumerate((.33, .43, .57, .67)): X = W * x; dot(c, X, H * .36, H * .125, ("#ffb42e", "#ff6a47")[i % 2]); dot(c, X, H * .36, H * .098, "#bff0ee"); line(c, [(X - H * .098, H * .36), (X + H * .098, H * .36)], ("#ffb42e", "#ff6a47")[i % 2], H * .018); line(c, [(X, H * .262), (X, H * .458)], ("#ffb42e", "#ff6a47")[i % 2], H * .018)
+    for k in range(18): star(c, W * (k + .5) / 18, H * (.08 + .03 * (k % 2)), H * .030, ("#ffb42e", "#fff3dc")[k % 2], 5)
+    word(c, "RIDGE HILL", W * .5, H * .20, H * .105, "Lilita One", "#fff3dc", H * .014)

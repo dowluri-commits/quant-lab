@@ -2,6 +2,7 @@
 from core import *
 from core import _img
 import themes as TH
+import towers as TW
 def tex(n, w, h, f, k=1., alpha=False): return flat("#ffffff", n, _img(n, w, h, f), k, alpha)
 def stex(n, w, h, f, spec=0.): return soft("#ffffff", n, _img(n, w, h, f), spec)
 def handprop(n, parts):
@@ -33,8 +34,7 @@ def winsky(c, w, h):
     g = cairo.LinearGradient(0, 0, 0, h); g.add_color_stop_rgb(0, *hexc("#2f9fff")); g.add_color_stop_rgb(1, *hexc("#c9f0ff")); c.set_source(g); c.paint(); [dot(c, w * (x + .07 * k), h * (y - .03 * abs(math.cos(k))), w * .075, "#ffffff") for x, y in ((.15, .35), (.55, .22)) for k in range(4)]; [dot(c, w * (.1 + .2 * k), h * 1.02, w * .17, ("#4fce3f", "#37b53a")[k % 2]) for k in range(6)]
 def skydome(st, m, R_=110, z0=-8, z1=58, n=36): V = [(R_ * math.cos(a), R_ * math.sin(a), z) for z in (z0, z1, z1 * 5) for a in np.linspace(-.35, math.pi + .35, n)]; st.put((np.array(V), [(i + 1, i, i + n, i + n + 1) for i in range(2 * n) if i % n < n - 1]), m, True, uv=[(1 - (i % n) / (n - 1), .004 if i < n else .992) for i in range(3 * n)])
 def backdome(st, m, R_=110, z0=-8, z1=58, n=36): V = [(R_ * math.cos(a), R_ * math.sin(a), z) for z in (z0, z1, z1 * 5) for a in np.linspace(math.pi - .35, TAU + .35, n)]; st.put((np.array(V), [(i + 1, i, i + n, i + n + 1) for i in range(2 * n) if i % n < n - 1]), m, True, uv=[(1 - (i % n) / (n - 1), .004 if i < n else .992) for i in range(3 * n)])
-def tree(st, x, y, k=1., c="#2fa85a", tr="#7a4324"):
-    st.put(tube([(x, y, 0), (x + .03 * k, y, .8 * k), (x, y, 1.7 * k)], [.17 * k, .12 * k, .09 * k], 12), soft(tr), True); r = random.Random(int(x * 7 + y * 3)); [st.put(ellipsoid((q * k, q * k, q * .9 * k), (x + a * k, y + b * k, z * k), 18, 12), soft(mix(c, "#d8f05a", r.uniform(0, .25))), True) for a, b, z, q in ((0, 0, 2.5, .85), (-.55, .1, 2.1, .58), (.55, -.05, 2.15, .60), (.1, -.3, 2.0, .5), (.15, .1, 3.1, .5))]
+def tree(st, x, y, k=1., c=None, tr=None): TW.tree2(st, x, y, k)
 def house(st, x, y, c, rf, w=5., h=3.1, d=4., door="#ff8a1f"):
     st.box((w, d, h), (x, y, h / 2), soft(c), .06); zz = h; V = np.array([(x - w / 2 - .35, y - d / 2 - .35, zz), (x + w / 2 + .35, y - d / 2 - .35, zz), (x + w / 2 + .35, y + d / 2 + .35, zz), (x - w / 2 - .35, y + d / 2 + .35, zz), (x - w / 2 - .1, y, zz + 1.9), (x + w / 2 + .1, y, zz + 1.9)]); st.put((V, [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4), (3, 2, 1, 0)]), soft(rf)); f = y - d / 2
     st.box((.95, .08, 1.8), (x, f - .02, .9), soft(door), .03); st.box((1.15, .06, 2.0), (x, f, 1.), soft("#fff6ea"), .02); st.box((1.5, .7, .14), (x, f - .35, .07), soft("#e7d3c0"), .02); st.put(ellipsoid(.05, (x + .34, f - .09, .9)), soft("#ffd23a"), True)
@@ -261,7 +261,7 @@ def caf(w):
 def lot(w):
     st = Set("lot"); skydome(st, outdoor_sky("lsky", "#1f8fff", "#c4ecff")); 
     def asp(c, W_, H_): rgb(c, "#5a6a9a"); c.paint(); r = random.Random(3); [(c.set_source_rgba(.2, .2, .4, .10), c.arc(r.uniform(0, W_), r.uniform(0, H_), r.uniform(2, 12), 0, TAU), c.fill()) for _ in range(500)]; rgb(c, "#ffffff"); [(c.rectangle(W_ * k / 8 - 5, H_ * .42, 10, H_ * .26), c.fill()) for k in range(1, 8)]
-    st.grid((-16, -14, 0), (32, 0, 0), (0, 26, 0), stex("asp", 1600, 1300, asp), (40, 30)); st.box((32, 12, .12), (0, 18, .0), soft("#5fc24a"), .01); st.box((14, 3, 5), (-1, 9, 2.5), soft("#ffd45a"), .05); st.box((14.4, 3.2, .4), (-1, 9, 5.1), soft("#ff5a3a"), .05); [st.box((1.6, .06, 1.5), (x, 7.47, 3.2), flat("#aee6ff"), .01) for x in (-6, -3.6, 1.6, 4)]; st.box((2.7, .1, 3.0), (-1, 7.47, 1.5), soft("#14a89a"), .02); st.box((2.3, .1, 2.8), (-1, 7.44, 1.4), flat("#3a2a5a"), .0); [tree(st, x, 14 + (x % 3), 1.5) for x in (-13, -9.5, 8.5, 12.5)]
+    st.grid((-16, -14, 0), (32, 0, 0), (0, 26, 0), stex("asp", 1600, 1300, asp), (40, 30)); st.box((32, 12, .12), (0, 18, .0), soft("#5fc24a"), .01); st.box((14, 3, 5), (-1, 9, 2.5), soft("#14808f"), .05); st.quad((-8, 7.485, 0), (14, 0, 0), (0, 0, 5), TH.T("front", 2240, 800, TH.schoolfront)); [st.put(ellipsoid((.62, .30, .42), (-7.5 + i * 1.18, 7.5, 5.05)), soft(("#ff6a47", "#ffb42e", "#c23a66")[i % 3]), True) for i in range(12)]; [(st.put(tube([(x, 7.2, 0), (x, 7.2, 5.6)], .42, 6), soft(c_)), st.put(lathe([(.46, 0), (.14, .8)], 6, c=(x, 7.2, 5.75)), soft("#f2cf9a")), st.put(lathe([(.14, 0), (.01, .28)], 6, c=(x, 7.2, 6.55)), soft("#3a2a6a")), st.put(lathe([(.52, 0), (.52, .5)], 12, c=(x, 7.2, .02)), soft("#ff8fb0"), True)) for x, c_ in ((-8.3, "#ffb42e"), (6.3, "#ff6a47"))]; st.box((2.7, .1, 3.0), (-1, 7.47, 1.5), soft("#14a89a"), .02); st.box((2.3, .1, 2.8), (-1, 7.44, 1.4), flat("#3a2a5a"), .0); [tree(st, x, 14 + (x % 3), 1.5) for x in (-13, -9.5, 8.5, 12.5)]
     w.cars = [car_obj(f"ca{i}", c_) for i, c_ in enumerate(("#ff5a3a", "#ffcf33", "#14b0a4", "#ff7ab0"))]; st.finish(rays=8, dist=1.4); w.odr = [prop("odr", rbox((1.12, .06, 2.7), (q * .56, 0, 1.36), .02), cel("#ff8a1f", "#b8501a"), None, 1.2, False) for q in (1, -1)]; w.bubble = None; w.phn = phone(vidscreen("10", 0), "p10")
     def pre(G_): [(at(c_, (x, 3.2, 0), (0, 0, math.pi / 2))) for c_, x in zip(w.cars, (-10, -6.5, 5.9, 9.9))]; [at(o, (-1 + q * -1.15, 7.36, 0), (0, 0, q * -1.9)) for o, q in zip(w.odr, (1, -1))]
     w.pre = pre
@@ -283,11 +283,11 @@ def suburb(w, n="sub", seed=1):
     st = Set(n); skydome(st, outdoor_sky("ssky", "#158bff", "#c9f1ff", seed=seed + 4)); gr = soft("#63c94a"); st.grid((-40, 4.2, 0), (80, 0, 0), (0, 60, 0), gr, (30, 20)); st.grid((-40, -16, 0), (80, 0, 0), (0, 11.4, 0), gr, (30, 10))
     def rd(c, W_, H_): rgb(c, "#55639a"); c.paint(); rgb(c, "#ffcf3a"); [(c.rectangle(W_ * (i + .2) / 8, H_ * .48, W_ * .07, H_ * .035), c.fill()) for i in range(8)]
     st.grid((-40, -4.6, .0), (80, 0, 0), (0, 7.0, 0), stex("rd", 1600, 400, rd), (60, 8), (4, 1)); [st.box((80, 1.7, .14), (0, y, .05), soft("#f0dcc4"), .02) for y in (3.3, -5.4)]
-    C_ = (("#ff8a5a", "#3d4fe0"), ("#ffd45a", "#e0342c"), ("#ff8fb0", "#14808f"), ("#6fd0e8", "#e8622a"), ("#fff1d6", "#2f8f5a"), ("#ffb03a", "#8a2f5a"), ("#8fd86a", "#b8452f")); [house(st, -24 + i * 8 + (1 if i % 2 else 0), 11 + (i % 3), *C_[(i + seed) % 7], door=("#ff8a1f", "#14a89a", "#ffcf33")[i % 3]) for i in range(7)]
+    C_ = (("#ff8a5a", "#3d4fe0"), ("#ffd45a", "#e0342c"), ("#ff8fb0", "#14808f"), ("#6fd0e8", "#e8622a"), ("#fff1d6", "#2f8f5a"), ("#ffb03a", "#8a2f5a"), ("#8fd86a", "#b8452f")); [TW.house2(st, -24 + i * 8 + (1 if i % 2 else 0), 11 + (i % 3), TW.HOUSES[(i + seed) % 7], ("#ff8a1f", "#7a5ae0", "#14a89a")[i % 3], 1.08) for i in range(7)]
     [tree(st, x, y, k, c_) for x, y, k, c_ in ((-19.5, 6.6, 1.2, "#2fa85a"), (-12.6, 7.0, 1.3, "#4fb84a"), (-3.6, 7.2, 1.1, "#2fa85a"), (12.7, 7.2, 1.3, "#4fb84a"), (20, 6.8, 1.2, "#2fa85a"), (-15, 19, 2.0, "#2f9f6a"), (5, 20, 2.1, "#2f9f6a"), (17, 21, 2.2, "#4fb84a"))]; [st.put(ellipsoid((.5, .4, .38), (x, 5.2, .25)), soft("#3fae4a"), True) for x in (-22, -16, -9.5, -1.5, 6.4, 9.6, 15.5)]
     for x in np.arange(-20, 21, .55):
         if 1.0 < x < 3.6: continue
-        st.box((.14, .05, .62), (x, 4.6, .38), soft("#ffffff"), .02)
+        cc = ("#ff6a47", "#ffb42e", "#14a89a", "#7a5ae0", "#ff7fa8")[int(round((x + 20) / .55)) % 5]; st.put(tube([(x, 4.6, .05), (x, 4.6, .62)], .085, 8), soft(cc), True); st.put(lathe([(.085, 0), (.03, .15), (.0, .19)], 8, c=(x, 4.6, .64)), soft("#ffe2b4"), True)
     st.box((18.8, .04, .08), (-9.6, 4.63, .48), soft("#ffffff"), .0); st.box((16, .04, .08), (12, 4.63, .48), soft("#ffffff"), .0); st.put(tube([(9, 2.9, 0), (9, 2.9, 3.6), (9, 2.3, 4.0), (9, 1.6, 4.0)], .06, 8), soft("#2f3f7a"), True); st.put(lathe([(.12, .0), (.13, .35), (.17, .40), (.10, .52)], 16, c=(-5.5, 2.9, .1)), soft("#e0342c"), True); [st.put(ellipsoid((3 + k, 3, 2.2 + .4 * k), (-34 + 15 * k, 44, .5)), soft(("#7fd25a", "#6ac24f")[k % 2]), True) for k in range(6)]; st.finish(rays=8, dist=1.3); return st
 @place("street", "out", "#6ac4ff")
 def street(w):
@@ -321,12 +321,13 @@ def still_tex(n, path, k=1.05):
 TVI = os.path.join(ROOT, "assets3d/ep03")
 @place("plaza", "sunset", "#ff9a6a")
 def plaza(w):
-    st = Set("plz"); skydome(st, outdoor_sky("psky", "#e0407a", "#ffc860", "#ffe0b0", 6, "#fff0b0"), 120); st.grid((-40, -40, 0), (80, 0, 0), (0, 80, 0), stex("pfl", 900, 900, checks("#ffd9a8", "#f2a56a", "#c96a4a")), (30, 30), (9, 9)); r = random.Random(3)
+    st = Set("plz"); skydome(st, outdoor_sky("psky", "#e0407a", "#ffc860", "#ffe0b0", 6, "#fff0b0"), 120); st.grid((-40, -40, 0), (80, 0, 0), (0, 80, 0), TH.T("pfl2", 3000, 3000, TH.sunfloor), (30, 30)); r = random.Random(3)
     def bw(i, a, b):
         def f(c, W_, H_): rgb(c, a); c.paint(); q = random.Random(i); [(rgb(c, q.choice((b, "#ffe9a8", hx(mix(a, "#4a1038", .35))))), c.rectangle(W_ * (x + .2) / 5, H_ * (y + .2) / 9, W_ / 5 * .6, H_ / 9 * .55), c.fill()) for x in range(5) for y in range(9)]
         return stex(f"bw{i}", 300, 560, f)
-    for i in range(11): x = -36 + i * 7.2; h_ = r.uniform(9, 19); y = 24 + 3 * (i % 2); m = bw(i % 5, *(("#e8583f", "#ffcf6a"), ("#14808f", "#ffdf8a"), ("#b8324f", "#ffb06a"), ("#f29a3a", "#fff1c9"), ("#2f5f9f", "#ffd27a"))[i % 5]); st.box((6.0, 5.6, h_), (x, y + 2.9, h_ / 2), soft("#8a3a5a"), .0); st.quad((x - 3.05, y, 0), (6.1, 0, 0), (0, 0, h_), m); st.box((6.5, 6.2, .5), (x, y + 2.9, h_ + .2), soft("#ffcf33"), .02)
-    for i in range(11): x = -36 + i * 7.2; h_ = r.uniform(8, 17); y = -24 - 3 * (i % 2); m = bw((i + 2) % 5, *(("#b8324f", "#ffb06a"), ("#f29a3a", "#fff1c9"), ("#2f5f9f", "#ffd27a"), ("#e8583f", "#ffcf6a"), ("#14808f", "#ffdf8a"))[i % 5]); st.box((6.0, 5.6, h_), (x, y - 2.9, h_ / 2), soft("#8a3a5a"), .0); st.quad((x + 3.05, y, 0), (-6.1, 0, 0), (0, 0, h_), m); st.box((6.5, 6.2, .5), (x, y - 2.9, h_ + .2), soft("#ffcf33"), .02)
+    kit = TW.Kit(st, False, tag="d"); KD = TW.order(40, 9)
+    for i in range(11): x = -36 + i * 7.2; h_ = r.uniform(9, 19); y = 27 + 3 * (i % 2); TW.tower(kit, KD[i], x, y, 0, 5.4, h_, i, TW.DAY)
+    for i in range(11): x = -36 + i * 7.2; h_ = r.uniform(8, 17); y = -27 - 3 * (i % 2); TW.tower(kit, KD[i + 12], x, y, 0, 5.4, h_, i + 12, TW.DAY)
     st.box((11, 5, 1.1), (0, 7.5, .55), soft("#c4283f"), .03); st.box((11.3, 5.2, .14), (0, 7.5, 1.14), soft("#ffcf33"), .03); [st.put(ellipsoid((.42, .12, .30), (-5.0 + k * 1.0, 4.92, .78)), soft(("#fff6ea", "#14a8b0")[k % 2]), True) for k in range(11)]
     for q in (-1, 1): st.box((.3, .3, 6), (q * 5.9, 9.4, 3.0), soft("#14808f"), .03)
     st.box((12.4, .3, .9), (0, 9.4, 6.2), soft("#14808f"), .05)

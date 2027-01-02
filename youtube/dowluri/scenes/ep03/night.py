@@ -25,6 +25,9 @@ def windows(i):
     return flat("#ffffff", f"win{i}", _img(f"win{i}", 224, 480, f))
 def skytex(c, w, h):
     g = cairo.LinearGradient(0, 0, 0, h); [g.add_color_stop_rgb(u, *hexc(k)) for u, k in ((0, "#0d1150"), (.60, "#1b2086"), (.76, "#3532ac"), (.86, "#6a4fd0"), (1, "#8a63dd"))]; c.set_source(g); c.paint(); r = random.Random(8)
+    for k in range(2):      # slow painted swirls in the air
+        x0, y0, s = w * (.40, .60)[k], h * (.30, .52)[k], h * (.10, .07)[k]
+        for q in range(4): c.set_source_rgba(*hexc(("#5a62e8", "#3f7fe0", "#8a63dd", "#2fa0c8")[(k + q) % 4]), .13); c.set_line_width(s * .13); c.set_line_cap(1); [(c.move_to if j == 0 else c.line_to)(x0 + math.cos(j * .16 + q * 1.57) * s * (.15 + j * .030) * 1.5, y0 + math.sin(j * .16 + q * 1.57) * s * (.15 + j * .030)) for j in range(46)]; c.stroke()
     for _ in range(420): a = r.random(); c.set_source_rgba(1, 1, 1, .35 + .6 * a); c.arc(r.uniform(0, w), r.uniform(0, h * .8), .6 + 1.5 * a ** 4, 0, TAU); c.fill()
 def moontex(c, w, h):
     dot(c, w / 2, h / 2, w * .46, "#fff3c4"); [dot(c, w * x, h * y, w * r, "#f5dd9a") for x, y, r in ((.36, .38, .09), (.60, .30, .05), (.62, .60, .11), (.38, .66, .05), (.50, .48, .04))]
@@ -44,13 +47,13 @@ def bridge():
     w = P(); w.obs = []; r = random.Random(21); far_ = Set("city"); y = X0
     N = 40; V = [(X0 + 260 * math.cos(a), 260 * math.sin(a), z) for z in (-70, 330) for a in np.linspace(-.25, math.pi + .25, N)]; far_.put((np.array(V), [(i + 1, i, i + N, i + N + 1) for i in range(N - 1)]), flat("#ffffff", "sky2", _img("sky2", 2048, 1400, skytex)), True, uv=[(2 * (i % N) / (N - 1), 0 if i < N else 1) for i in range(2 * N)])
     V = [(X0 + 260 * math.cos(a), 260 * math.sin(a), z) for z in (-70, 330) for a in np.linspace(math.pi - .25, TAU + .25, N)]; far_.put((np.array(V), [(i + 1, i, i + N, i + N + 1) for i in range(N - 1)]), flat("#ffffff", "sky2"), True, uv=[(2 * (i % N) / (N - 1), 0 if i < N else 1) for i in range(2 * N)])
-    i = 0
+    i = 0; import towers as TW; kit = TW.Kit(far_); KD = TW.order(400)
     for sgn in (1, -1):
         for row in range(7):
             x = -150 + 6 * (row % 2)
             while x < 175:
                 bw = r.uniform(8, 13); i += 1; yy = sgn * (34 + row * 15 + r.uniform(-2, 2)); hh = r.uniform(18, 30) + row * 4.2 + (r.random() < .12) * 12
-                building(far_, r, X0 + x, yy, -44, bw, r.uniform(8, 12), hh, i + row); x += bw + r.uniform(1.5, 4)
+                r.uniform(8, 12); kit.fade = .07 * row; TW.tower(kit, KD[i], X0 + x, yy, -44, bw * .92, hh, i + row); x += bw + r.uniform(1.5, 4)
     def water(c, W_, H_):
         rgb(c, "#1a2382"); c.paint(); q = random.Random(4)
         for _ in range(420): c.set_source_rgba(*hexc(q.choice(("#ffcf5a", "#7fe9f5", "#5a62d8", "#5a62d8"))), .55); c.rectangle(q.uniform(0, W_), q.uniform(0, H_), q.uniform(8, 46), 2.4); c.fill()
@@ -123,17 +126,34 @@ def bridge():
         rgb(c, "#6b3517"); c.arc(W_ / 2, H_ * .535, W_ * .20, 3.05, 6.37); c.close_path(); c.fill(); dot(c, W_ * .28, H_ * .84, W_ * .11, "#ff3f4f"); dot(c, W_ * .72, H_ * .84, W_ * .11, "#2fd27a")
     o = quadobj("ps", .146, .290, flat("#ffffff", "phs", _img("phs", 360, 720, scr)), 0, w.ph); o.location = (0, -.0125, 0); o.rotation_euler = (math.pi / 2, 0, 0); w.phs = list(w.ph.children)
     return w
+def shape2(c, P, col): [(c.move_to if i == 0 else c.line_to)(*q) for i, q in enumerate(P)]; c.close_path(); rgb(c, col); c.fill()
+def squig(c, W_, H_):
+    """old bus lining: squiggles, dots and little moons"""
+    rgb(c, "#ffcf86"); c.paint(); r = random.Random(6)
+    for i in range(16):
+        for j in range(6):
+            x, y = W_ * (i + .5 + .5 * (j % 2)) / 16, H_ * (j + .5) / 6; k = (i + j * 2) % 3; s = W_ / 62
+            if k == 0: [(c.move_to if q == 0 else c.line_to)(x - s * 1.4 + q * s * .28, y + s * .5 * math.sin(q * 1.25)) for q in range(11)]; rgb(c, "#f0784a"); c.set_line_width(s * .36); c.set_line_cap(1); c.stroke()
+            elif k == 1: dot(c, x, y, s * .52, "#14a08f")
+            else: dot(c, x, y, s * .62, "#fff3da"); dot(c, x + s * .3, y - s * .1, s * .52, "#ffcf86")
 def chess():
     w = P(); st = Set("chs"); X = XC; wall = soft("#ffd98a"); w.obs = []
-    st.grid((X - 3, 1.2, 0), (6, 0, 0), (0, 0, 2.3), wall, (30, 12)); st.grid((X - 3, -2.2, 0), (6, 0, 0), (0, 3.4, 0), soft("#2f3aa0"), (24, 14)); st.box((6, .10, .16), (X, 1.16, .82), soft(TEAL), .02); st.box((6, .12, .22), (X, 1.16, 2.2), soft(TEAL), .02); st.box((6, 3.4, .1), (X, -.5, 2.42), soft("#ffe9b8"), .02)
+    st.grid((X - 3, 1.2, 0), (6, 0, 0), (0, 0, 2.3), soft("#ffffff", "squig", _img("squig", 2000, 766, squig)), (30, 12)); st.grid((X - 3, -2.2, 0), (6, 0, 0), (0, 3.4, 0), soft("#2f3aa0"), (24, 14)); st.box((6, .10, .16), (X, 1.16, .82), soft(TEAL), .02); st.box((6, .12, .22), (X, 1.16, 2.2), soft(TEAL), .02); st.box((6, 3.4, .1), (X, -.5, 2.42), soft("#ffe9b8"), .02)
     def out(c, W_, H_):
         c.translate(W_ / 2, H_ / 2); c.rotate(.32); c.translate(-W_, -H_ / 2); g = cairo.LinearGradient(0, -H_, 0, H_ * 2); g.add_color_stop_rgb(0, *hexc("#10145c")); g.add_color_stop_rgb(.7, *hexc("#3b37b8")); c.set_source(g); c.rectangle(-W_, -2 * H_, 4 * W_, 5 * H_); c.fill(); q = random.Random(9); x = -W_ * .5
+        k_ = 0
         while x < W_ * 2.5:
-            b = q.uniform(50, 100); h = q.uniform(.2, .6) * H_; rgb(c, q.choice(("#232c86", "#1b4f8f", "#3a2f96"))); c.rectangle(x, H_ * 1.0 - h, b, H_ * 2); c.fill()
-            for i in range(4):
-                for j in range(12):
-                    if q.random() < .5: rgb(c, q.choice(("#ffdf6b", "#ffb02e", "#7fe9f5"))); c.rectangle(x + (i + .25) * b / 4, H_ - h + 12 + j * 20, b / 8, 10); c.fill()
-            x += b + 8
+            b = q.uniform(70, 110); h = q.uniform(.25, .6) * H_; t = H_ - h; col = ("#2f5fd0", "#0f8a94", "#7a3fc4", "#b0387f", "#c2503f")[k_ % 5]; rgb(c, col); m = x + b / 2; kd = k_ % 6; c.rectangle(x, t, b, H_ * 2); c.fill()
+            if kd == 0: shape2(c, [(x, t), (x + b, t), (m, t - b * 1.1)], "#f2cf9a"); shape2(c, [(m - b * .14, t - b * .8), (m + b * .14, t - b * .8), (m, t - b * 1.1)], "#3a2a6a")
+            elif kd == 1: dot(c, m, t, b * .85, "#e8503f"); rgb(c, col); c.rectangle(x - b * .4, t + 2, b * 1.8, b); rgb(c, "#3b37b8"); [dot(c, m + a * b, t - e * b, b * .13, "#fff3da") for a, e in ((-.45, .3), (.1, .55), (.5, .25))]
+            elif kd == 2: [dot(c, m, t - b * .36 * j, b * (.56 - .09 * j), cc) for j, cc in enumerate(("#ff9ec0", "#8ff0d8", "#fff0c0"))]; dot(c, m, t - b * 1.35, b * .13, "#e8324a")
+            elif kd == 3: rgb(c, "#ff9ec0"); c.rectangle(x - 5, t - 8, b + 10, 20); c.fill(); [(rgb(c, "#8ff0f2"), c.rectangle(x + b * u, t - 34, 8, 28), c.fill(), dot(c, x + b * u + 4, t - 42, 7, "#fff0a0")) for u in (.2, .48, .76)]
+            elif kd == 4: dot(c, m, t, b * .52, "#14a08f"); shape2(c, [(m - b * .25, t - b * .4), (m + b * .25, t - b * .4), (m, t - b * 1.1)], "#14a08f")
+            else: dot(c, m, t, b * .5, "#d9ccff"); shape2(c, [(m + b * .4, t - b * .2), (m + b * .95, t), (m + b * .4, t + b * .2)], "#ff8a2a"); dot(c, m + b * .18, t - b * .1, b * .07, "#1a1550")
+            for i in range(3):
+                for j in range(9):
+                    if q.random() < .6: dot(c, x + (i + .5) * b / 3, t + b * .62 + j * 30, b * .09, q.choice(("#ffe27a", "#ffb52e", "#8ff0f2")))
+            x += b + 26; k_ += 1
     om = flat("#ffffff", "chout", _img("chout", 1600, 300, out))
     for i in range(4): x = X - 2.1 + i * 1.4; st.box((1.16, .06, .96), (x, 1.17, 1.52), soft("#232c86"), .05); p0 = (x - .5, 1.13, 1.12); ob = (np.array([p0, (x + .5, 1.13, 1.12), (x + .5, 1.13, 1.92), (x - .5, 1.13, 1.92)]), [(0, 1, 2, 3)]); st.put(ob, om, uv=[(i / 4 + .02, 0), ((i + .8) / 4, 0), ((i + .8) / 4, 1), (i / 4 + .02, 1)])
     for x in (-2.25, -1.05, 1.05, 2.25): st.box((.22, 1.1, 1.05), (X + x, .45, .75), soft(TEAL), .09); st.box((.24, 1.12, .12), (X + x, .45, 1.25), soft(GOLD), .05)
