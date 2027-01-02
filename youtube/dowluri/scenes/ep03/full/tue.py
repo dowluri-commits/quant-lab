@@ -119,9 +119,9 @@ def c_film(t, p, D): w = G.w; crowd("c", 1, 1., 8); act("kid1", (.9, -.2), yaw=-
 # ---------------------------------------------------------------- the video goes online
 BX, BY = -.45, .55
 def phnight(i, loc, rot, sc=1.): w = G.w; at(w.phs_[i], loc, rot, sc)
-def inbed(nm="hero", lump=.20, **K): act(nm, (BX, BY - .78), pack=False, **{**dict(R=(-.20, -.10, .62), L=(.20, -.10, .62), head=(0, 0, 0), feet=((-.1, 0, 0, 62), (.1, 0, 0, 62))), **K}); tip(nm, -90, 0, .60); blanket_pose(G.w.blk, (BX, BY - .10, 0), lump + .36)
+def inbed(nm="hero", lump=.20, **K): act(nm, (BX, BY - .78), pack=False, **{**dict(R=(-.19, .06, .56), L=(.19, .06, .56), head=(0, 0, 0), feet=((-.1, 0, 0, 62), (.1, 0, 0, 62))), **K}); tip(nm, -90, 0, .60); blanket_pose(G.w.blk, (BX, BY, 0), lump + .36)
 def sitbed(**K): act("hero", (BX, BY + .62), z=.44, pack=False, **{**dict(hip=-.46, feet=((-.13, -.48, .02, -20), (.13, -.48, .02, -20))), **K}); blanket_pose(G.w.blk, (BX, BY, 0), .10)
-def holdphone(i, t, **K): sitbed(RW=(BX - .10, BY + .17, .93), LW=(BX + .12, BY + .17, .93), hr="grip", hl="grip", dirr=((.4, -.3, 1), (.7, .5, 0)), dirl=((-.4, -.3, 1), (-.7, .5, 0)), **K); phnight(i, (BX + .01, BY + .10, 1.03), (math.radians(20), 0, math.pi)); G.w.pg.location = (BX, BY + .50, 1.28); G.w.pg.scale = (1.5,) * 3; G.boards += [G.w.pg]
+def holdphone(i, t, **K): sitbed(RW=(BX - .10, BY + .17, .93), LW=(BX + .12, BY + .17, .93), hr="grip", hl="grip", dirr=((.4, -.3, 1), (.7, .5, 0)), dirl=((-.4, -.3, 1), (-.7, .5, 0)), **K); phnight(i, (BX + .01, BY + .10, 1.03), (math.radians(20), 0, math.pi)); G.w.pg.location = (BX, BY + 1.42, 1.24); G.w.pg.scale = (1.7,) * 3; G.boards += [G.w.pg]
 @S("And that night", "bed", cut="zoom")
 def v_night(t, p, D): holdphone(0, t, head=(0, 12, 0), face=F("calm", look=(0, -.6), open=blink(t, .8, o=.9))); cam((1.9 - 1.2 * smooth(p), -4.3 + 1.0 * smooth(p), 1.7), (-.1, 1, 1.15), 29, 2, st=9)
 @S("the video goes online", "bed", cut="punch")
@@ -146,7 +146,7 @@ def v_maya(t, p, D): w = G.w; s_ = tap(t, D * .6, .15); act("maya", (0, .2), LW=
 @S("Do internet laughs count", "note", cut="punch")
 def v_cnt(t, p, D): w = G.w; act("maya", (0, .2), L=(.20, -.30, 1.05), R=(-.20, -.30, 1.05), hr="flat", hl="flat", dirr=((.5, -.3, 1), (.9, 0, -.2)), dirl=((-.5, -.3, 1), (-.9, 0, -.2)), head=(0, 0, 2 * math.sin(t * 20)), face=F("shock", sweat=1, mo=.3 + .3 * smooth(p))); nb = w.nb; q = max(0, t - .1); at(nb, (.45 + .2 * q, -.1, max(.03, 1.0 + .8 * q - 4.9 * q * q)), (q * 4, q * 3, 0) if q < .55 else (-math.pi / 2, 0, .6)); orb((0, .2, 1.24), 2.2, 0, 50, 0, 0, .28, .003)
 @S("Yes", "bed", cut="slam")
-def v_yes(t, p, D): k = smooth(t / .2); inbed(lump=.24, mus=1., head=(0, 0, 0), face=F("shock")); hot("hero", k); red("hero", .4 * k); w = G.w; w.bed.location = (BX + .02 * math.sin(t * 70), BY, .02 * abs(math.sin(t * 60))); heat([(BX - .55, .3, .75, .9), (BX + .55, .3, .75, .9)], k); light("night", .9, .9); cam((.3, -1.6 + .2 * p, 1.95), (-.42, .95, .62), 38, -5, .02, st=6)
+def v_yes(t, p, D): k = smooth(t / .2); inbed(lump=.24, mus=1., R=(-.44, -.1, 1.02), L=(.44, -.1, 1.02), hr="hold", hl="hold", head=(0, 0, 0), face=F("shock")); hot("hero", k); red("hero", .4 * k); w = G.w; w.bed.location = (BX + .02 * math.sin(t * 70), BY, .02 * abs(math.sin(t * 60))); heat([(BX - .47, .68, .74, .62), (BX + .47, .68, .74, .62)], k); light("night", .9, .9); cam((.3, -1.6 + .2 * p, 1.95), (-.42, .95, .62), 38, -5, .02, st=6)
 @S("Your bed goes straight through the floor", "bed", cut="slam")
 def v_fall(t, p, D):
     w = G.w; q = max(0, t - .22); dz = -6.5 * q * q; u = smooth(q / .1); w.hl = getattr(w, "hl", None) or prop("hl", lathe([(0, .034), (.95, .034), (1.06, .07), (1.16, .012)], 26), cel("#120c2a", "#0a0820"), None, 1.); G.reset.append(w.hl) if w.hl not in G.reset else None

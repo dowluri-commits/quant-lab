@@ -110,7 +110,7 @@ def blanket_pose(o, loc, lump=.20, lift=0.):
     a, b = 16, 20; V = []
     for j in range(b + 1):
         v = j / b
-        for i in range(a + 1): u = i / a * 2 - 1; top = .43 + lump * math.exp(-(u / .42) ** 2) * smooth(v * 5) * (1 - .35 * v) + lift * math.sin(math.pi * v); x = u * .70; z = top - .30 * smooth((abs(u) - .80) / .2) - .24 * smooth((.05 - v) / .05); V.append((x, -1.12 + 1.55 * v, z + .006 * math.sin(u * 9 + v * 7)))
+        for i in range(a + 1): u = i / a * 2 - 1; top = .43 + lump * math.exp(-(u / .42) ** 2) * smooth(v * 5) * (1 - .35 * v) + lift * math.sin(math.pi * v); x = u * .70; z = top - .30 * smooth((abs(u) - .80) / .2) - .24 * smooth((.05 - v) / .05); V.append((x, -1.02 + 1.35 * v, z + .006 * math.sin(u * 9 + v * 7)))
     o.data.vertices.foreach_set("co", np.array(V, np.float32).ravel()); o.data.update(); o.location = XY(loc)
 # ------------------------------------------------------------------ 3. stairs with a goose
 @place("stairs", "warm", "#ffcf6a")
@@ -247,7 +247,7 @@ def caf(w):
     r = random.Random(8); wp = [cap((.17, -.02, -.10), .070)]; strand = []
     for k in range(46): a = r.uniform(-math.pi, math.pi); fr_ = abs(a + math.pi / 2) < .75; L_ = r.uniform(.16, .26) if fr_ else r.uniform(.45, .72); e0 = r.uniform(.5, .95); P_ = [(math.cos(a) * (.05 + .30 * math.sin(min(1.57, u * 2.1 + .2))), math.sin(a) * (.05 + .30 * math.sin(min(1.57, u * 2.1 + .2))) + .0, .345 - L_ * max(0, u - .18) ** 1.25 + .012 * math.sin(u * 15 + k)) for u in np.linspace(0, 1, 14)]; strand.append(tube(P_, .0145, 6))
     w.wig = handprop("wig", [(clay("wg", [cap((.20, .06, -.08), .068)], .0105, 3, .4), cel("#ffd873", "#d99a3a"), .8), (join(strand), cel("#ffe79a", "#d99a3a"), .6), (ellipsoid((.14, .12, .035), (0, -.02, .365)), cel("#e0342c", "#8f1a30"), .7), (ellipsoid(.055, (.05, -.05, .41)), cel("#8a4426"), .7), (ellipsoid(.050, (-.07, .01, .40)), cel("#8a4426"), .7)])
-    w.lace = prop("lc", tube([(0, 0, 0), (.03, 0, .05), (.07, 0, .06), (.11, 0, .02)], .008, 8), cel("#ffffff"), None, .5); w.lac2 = prop("lc2", tube([(0, 0, 0), (-.03, 0, .05), (-.07, 0, .06), (-.11, 0, .02)], .008, 8), cel("#ffffff"), None, .5); G.reset += [w.lace, w.lac2]; w.phn = phone(vidscreen("REC", 9), "pr")
+    w.lace = prop("lc", tube([(.011 * i, 0, .030 * math.sin(i * .95)) for i in range(13)], .0075, 8), cel("#ffffff"), None, .5); w.lac2 = prop("lc2", tube([(-.011 * i, 0, .030 * math.sin(i * .95)) for i in range(13)], .0075, 8), cel("#ffffff"), None, .5); G.reset += [w.lace, w.lac2]; w.phn = phone(vidscreen("REC", 9), "pr")
     w.dr = [prop("dr", rbox((1.16, .06, 2.7), (q * .58, 0, 1.36), .02), cel("#ff8a1f", "#b8501a"), None, 1.2, False) for q in (1, -1)]
     def pre(G_): [at(o, (6.0 + q * 1.16, 5.93, 0), (0, 0, math.pi)) for o, q in zip(w.dr, (1, -1))]
     w.pre = pre
